@@ -77,7 +77,7 @@ export default function SignUpPage() {
             About you <span>(optional)</span>
           </summary>
           <p className={styles.optionalWhy}>
-            Lets the atlas show how different groups see an argument, the way polls do. Readers only see totals, never your own votes.
+            Lets the atlas show what matters where you live and, once enough people join, how different groups see an argument. Readers only see totals, never your own votes.
           </p>
           <div className={styles.form}>
             <DemographicFields value={details} onChange={setDetails} />

@@ -7,7 +7,7 @@ import { claimsRouter } from "./routes/claims.ts";
 import { connectionsRouter } from "./routes/connections.ts";
 import { authInfoRouter } from "./routes/authInfo.ts";
 import { myVotesRouter } from "./routes/myVotes.ts";
-import { electoratesRouter } from "./routes/electorates.ts";
+import { areasRouter } from "./routes/areas.ts";
 
 const app = express();
 const port = process.env.PORT ? Number(process.env.PORT) : 4000;
@@ -25,7 +25,7 @@ app.use("/api", claimsRouter);
 app.use("/api", connectionsRouter);
 app.use("/api", authInfoRouter);
 app.use("/api", myVotesRouter);
-app.use("/api", electoratesRouter);
+app.use("/api", areasRouter);
 
 app.use((err: { status?: number; message?: string }, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   const status = err.status ?? 500;

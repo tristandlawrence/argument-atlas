@@ -104,7 +104,17 @@
 }
 
 /* No room for the links and the search. All claims has its own. */
-@media (max-width: 960px) {
+@media (max-width: 1080px) {
+  .header {
+    padding: 8px 16px;
+    gap: 8px 16px;
+  }
+
+  .nav {
+    gap: 14px;
+    font-size: 15px;
+  }
+
   .search {
     display: none;
   }

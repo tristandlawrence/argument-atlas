@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
 import { authClient, useSession } from "@/lib/authClient";
-import { DemographicFields, NO_DEMOGRAPHICS, type Demographics } from "@/components/DemographicFields";
+import { DemographicFields, MoreDemographicFields, NO_DEMOGRAPHICS, type Demographics } from "@/components/DemographicFields";
 import { Field } from "@/components/Field";
 import { PasswordField } from "@/components/PasswordField";
 import { OAUTH_PROVIDER_LABELS } from "@/lib/demographicOptions";
@@ -59,7 +59,7 @@ export default function AccountPage() {
         <PasskeySection />
       </Section>
       <LinkedAccountsSection />
-      <Section title="About you" note="All optional. Readers only see totals by group, never your own votes.">
+      <Section title="About you" note="All optional. Readers only see totals for groups of 20 or more, never your own answers or votes.">
         <DemographicsSection />
       </Section>
       <Section title="Your values" note="An estimate from how you rate claims. Only you can see it.">
@@ -101,6 +101,13 @@ function DemographicsSection() {
   return (
     <form className={formStyles.form} onSubmit={save}>
       <DemographicFields
+        value={details}
+        onChange={(next) => {
+          setDetails(next);
+          setStatus("idle");
+        }}
+      />
+      <MoreDemographicFields
         value={details}
         onChange={(next) => {
           setDetails(next);

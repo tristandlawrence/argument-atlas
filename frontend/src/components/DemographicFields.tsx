@@ -1,52 +1,114 @@
 import { Field } from "./Field";
-import { PostcodeElectorateField } from "./PostcodeElectorateField";
-import { AGE_RANGE_OPTIONS, EDUCATION_LEVEL_OPTIONS, GENDER_OPTIONS, RELATIONSHIP_STATUS_OPTIONS } from "@/lib/demographicOptions";
+import { AreaFields } from "./AreaFields";
+import { NO_AREAS, type Areas } from "@/lib/areas";
+import * as options from "@/lib/demographicOptions";
+import styles from "./DemographicFields.module.css";
 
-export type Demographics = {
-  postcode: string;
-  state: string;
-  federalElectorate: string;
-  gender: string;
-  ageRange: string;
-  educationLevel: string;
-  relationshipStatus: string;
+type Question<Key extends string> = { key: Key; label: string; options: readonly string[] };
+const questions = <Key extends string>(list: Question<Key>[]) => list;
+
+const BASIC = questions([
+  { key: "gender", label: "Gender", options: options.GENDER_OPTIONS },
+  { key: "ageRange", label: "Age range", options: options.AGE_RANGE_OPTIONS },
+  { key: "educationLevel", label: "Education level", options: options.EDUCATION_LEVEL_OPTIONS },
+  { key: "relationshipStatus", label: "Relationship status", options: options.RELATIONSHIP_STATUS_OPTIONS },
+]);
+
+const MORE = questions([
+  { key: "employmentStatus", label: "Work", options: options.EMPLOYMENT_OPTIONS },
+  { key: "householdIncome", label: "Household income a year, before tax", options: options.HOUSEHOLD_INCOME_OPTIONS },
+  { key: "housingTenure", label: "Your home", options: options.HOUSING_OPTIONS },
+  { key: "childrenAtHome", label: "Children under 18 at home", options: options.CHILDREN_OPTIONS },
+  { key: "birthplace", label: "Where you were born", options: options.BIRTHPLACE_OPTIONS },
+  { key: "homeLanguage", label: "Language spoken at home", options: options.LANGUAGE_OPTIONS },
+]);
+
+const SENSITIVE = questions([
+  { key: "federalVote2025", label: "Who you voted for first in the House of Representatives in 2025", options: options.FEDERAL_VOTE_OPTIONS },
+  { key: "leftRight", label: "Where you sit in politics, from left to right", options: options.LEFT_RIGHT_OPTIONS },
+  { key: "religion", label: "Religion", options: options.RELIGION_OPTIONS },
+  { key: "indigenousStatus", label: "Aboriginal or Torres Strait Islander", options: options.INDIGENOUS_OPTIONS },
+  { key: "unionMember", label: "Union member", options: options.UNION_OPTIONS },
+]);
+const AGREE: Record<(typeof SENSITIVE)[number]["key"], string> = {
+  federalVote2025: "I agree to Argument Atlas storing how I voted",
+  leftRight: "I agree to Argument Atlas storing where I sit in politics",
+  religion: "I agree to Argument Atlas storing my religion",
+  indigenousStatus: "I agree to Argument Atlas storing whether I’m Aboriginal or Torres Strait Islander",
+  unionMember: "I agree to Argument Atlas storing whether I’m in a union",
 };
 
-export const NO_DEMOGRAPHICS: Demographics = {
-  postcode: "",
-  state: "",
-  federalElectorate: "",
-  gender: "",
-  ageRange: "",
-  educationLevel: "",
-  relationshipStatus: "",
-};
+type AnswerKey = (typeof BASIC | typeof MORE | typeof SENSITIVE)[number]["key"];
+/** sensitiveConsent lists what they agreed to and when: "religion:2026-12-24,unionMember:2026-12-24". */
+export type Demographics = Areas & Record<AnswerKey | "sensitiveConsent", string>;
 
-const CHOICES: { key: "gender" | "ageRange" | "educationLevel" | "relationshipStatus"; label: string; options: readonly string[] }[] = [
-  { key: "gender", label: "Gender", options: GENDER_OPTIONS },
-  { key: "ageRange", label: "Age range", options: AGE_RANGE_OPTIONS },
-  { key: "educationLevel", label: "Education level", options: EDUCATION_LEVEL_OPTIONS },
-  { key: "relationshipStatus", label: "Relationship status", options: RELATIONSHIP_STATUS_OPTIONS },
-];
+export const NO_DEMOGRAPHICS = {
+  ...NO_AREAS,
+  ...Object.fromEntries([...BASIC, ...MORE, ...SENSITIVE].map((q) => [q.key, ""])),
+  sensitiveConsent: "",
+} as Demographics;
+
+type FieldsProps = { value: Demographics; onChange: (next: Demographics) => void };
+
+function Choice({ question, value, onChange }: FieldsProps & { question: Question<AnswerKey> }) {
+  return (
+    <Field label={question.label}>
+      {(props) => (
+        <select {...props} value={value[question.key]} onChange={(e) => onChange({ ...value, [question.key]: e.target.value })}>
+          <option value="">Prefer not to say</option>
+          {question.options.map((o) => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
+  );
+}
 
 /** The optional details behind the aggregate breakdowns; the same fields at sign-up and on the account page. */
-export function DemographicFields({ value, onChange }: { value: Demographics; onChange: (next: Demographics) => void }) {
+export function DemographicFields(props: FieldsProps) {
   return (
     <>
-      <PostcodeElectorateField {...value} onChange={(place) => onChange({ ...value, ...place })} />
-      {CHOICES.map((c) => (
-        <Field key={c.key} label={c.label}>
-          {(props) => (
-            <select {...props} value={value[c.key]} onChange={(e) => onChange({ ...value, [c.key]: e.target.value })}>
-              <option value="">Prefer not to say</option>
-              {c.options.map((o) => (
-                <option key={o} value={o}>
-                  {o}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
+      <AreaFields value={props.value} onChange={(areas) => props.onChange({ ...props.value, ...areas })} />
+      {BASIC.map((q) => (
+        <Choice key={q.key} question={q} {...props} />
+      ))}
+    </>
+  );
+}
+
+/** The rest of what Australian pollsters ask. On the account page only, so that sign-up stays short. */
+export function MoreDemographicFields(props: FieldsProps) {
+  const { value, onChange } = props;
+  const consents = value.sensitiveConsent.split(",").filter(Boolean);
+  const agreedTo = (key: string) => consents.some((c) => c.startsWith(`${key}:`));
+
+  function agree(key: AnswerKey, agreed: boolean) {
+    const others = consents.filter((c) => !c.startsWith(`${key}:`));
+    const next = agreed ? [...others, `${key}:${new Date().toISOString().slice(0, 10)}`] : others;
+    // Taking consent back takes the answer with it.
+    onChange({ ...value, sensitiveConsent: next.join(","), ...(agreed ? {} : { [key]: "" }) });
+  }
+
+  return (
+    <>
+      {MORE.map((q) => (
+        <Choice key={q.key} question={q} {...props} />
+      ))}
+      <div className={styles.sensitive}>
+        <h3>Sensitive questions</h3>
+        <p>The law gives these extra protection, so each one stays closed until you agree to it. Untick a box to delete that answer.</p>
+      </div>
+      {SENSITIVE.map((q) => (
+        <div className={styles.question} key={q.key}>
+          <label className={styles.agree}>
+            <input type="checkbox" checked={agreedTo(q.key)} onChange={(e) => agree(q.key, e.target.checked)} />
+            {AGREE[q.key]}
+          </label>
+          {agreedTo(q.key) && <Choice question={q} {...props} />}
+        </div>
       ))}
     </>
   );

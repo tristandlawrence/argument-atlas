@@ -272,13 +272,36 @@ model User {
   createdAt          DateTime    @default(now())
   updatedAt          DateTime    @updatedAt
   twoFactorEnabled   Boolean?    @default(false)
-  postcode           String?
-  state              String?
-  federalElectorate  String?
-  gender             String?
-  ageRange           String?
-  educationLevel     String?
-  relationshipStatus String?
+  // Where they live, worked out from an address in their browser. The address is never sent here.
+  postcode             String?
+  state                String?
+  federalElectorate    String?
+  stateElectorate      String?
+  upperHouseElectorate String?
+  council              String?
+  ward                 String?
+  neighbourhood        String?
+  region               String?
+  remoteness           String?
+  areasEdition         String?
+  // About them
+  gender               String?
+  ageRange             String?
+  educationLevel       String?
+  relationshipStatus   String?
+  employmentStatus     String?
+  householdIncome      String?
+  housingTenure        String?
+  childrenAtHome       String?
+  birthplace           String?
+  homeLanguage         String?
+  // Sensitive: each is kept only if sensitiveConsent names it, with the date they agreed
+  federalVote2025      String?
+  leftRight            String?
+  religion             String?
+  indigenousStatus     String?
+  unionMember          String?
+  sensitiveConsent     String?
   sessions           Session[]
   accounts           Account[]
   twofactors         TwoFactor[]
@@ -370,10 +393,8 @@ model Passkey {
   @@map("passkey")
 }
 
-// Reference data for the sign-up postcode → electorate lookup, sourced from
-// the AEC. Some postcodes span more than one federal electorate, hence the
-// array rather than a single value — the sign-up flow asks the person to
-// confirm which one applies when there's more than one option.
+// No longer used: src/lib/areas.ts replaced it. Kept because removing a table
+// that holds data stops `npm run local` updating.
 model Postcode {
   postcode          String   @id
   state             String

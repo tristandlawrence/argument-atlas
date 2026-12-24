@@ -13,7 +13,7 @@ export * from "./src/components/ContestedBanner";
 export * from "./src/components/EditPanel";
 export * from "./src/components/HoverCard";
 export * from "./src/components/OAuthButtonRow";
-export * from "./src/components/PostcodeElectorateField";
+export * from "./src/components/AreaFields";
 export * from "./src/components/RateClaim";
 export * from "./src/components/ScoreBar";
 export * from "./src/components/SiteHeader";

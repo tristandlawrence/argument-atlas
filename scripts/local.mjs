@@ -211,7 +211,6 @@ async function main() {
   if (seeded === null) {
     say("Loading the example debates");
     await run("npm", ["run", "--silent", "seed"], BACKEND, databaseEnv);
-    await run("npm", ["run", "--silent", "seed:postcodes"], BACKEND, databaseEnv);
     writeNote("seeded", seed);
   }
 

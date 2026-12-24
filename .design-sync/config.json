@@ -14,7 +14,7 @@
     "EvidenceBadge": "src/components/ClassificationBadge.tsx",
     "HoverCard": "src/components/HoverCard.tsx",
     "OAuthButtonRow": "src/components/OAuthButtonRow.tsx",
-    "PostcodeElectorateField": "src/components/PostcodeElectorateField.tsx",
+    "AreaFields": "src/components/AreaFields.tsx",
     "RateClaim": "src/components/RateClaim.tsx",
     "ScoreBar": "src/components/ScoreBar.tsx",
     "SiteHeader": "src/components/SiteHeader.tsx",

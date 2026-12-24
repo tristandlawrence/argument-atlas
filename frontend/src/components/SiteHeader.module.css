@@ -39,6 +39,7 @@
   font-weight: 500;
   padding: 10px 0;
   border-bottom: 2px solid transparent;
+  white-space: nowrap;
 }
 
 .navLink:hover {
@@ -102,6 +103,23 @@
   display: none;
 }
 
+/* No room for the links and the search. All claims has its own. */
+@media (max-width: 1080px) {
+  .header {
+    padding: 8px 16px;
+    gap: 8px 16px;
+  }
+
+  .nav {
+    gap: 14px;
+    font-size: 15px;
+  }
+
+  .search {
+    display: none;
+  }
+}
+
 @media (max-width: 720px) {
   .header {
     padding: 6px 16px;
@@ -122,7 +140,7 @@
     height: var(--tab-bar);
     padding-bottom: env(safe-area-inset-bottom, 0px);
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     background: var(--surface);
     border-top: 1px solid var(--rule);
   }

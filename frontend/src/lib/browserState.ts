@@ -8,6 +8,7 @@ export type BrowserState = {
   view: View;
   q: string;
   tag: string | null;
+  place: string | null;
   types: string[];
   evidence: string[];
   quadrants: string[];
@@ -23,6 +24,7 @@ export const NO_FILTERS: BrowserState = {
   view: "cards",
   q: "",
   tag: null,
+  place: null,
   types: [],
   evidence: [],
   quadrants: [],
@@ -36,6 +38,7 @@ export function toParams(s: BrowserState) {
   if (s.view !== "cards") p.set("view", s.view);
   if (s.q) p.set("q", s.q);
   if (s.tag) p.set("tag", s.tag.toLowerCase());
+  if (s.place) p.set("place", s.place.toLowerCase());
   if (s.types.length) p.set("type", s.types.join(",").toLowerCase());
   if (s.evidence.length) p.set("evidence", s.evidence.join(",").toLowerCase());
   if (s.quadrants.length) p.set("quadrant", s.quadrants.join(",").toLowerCase());
@@ -57,6 +60,7 @@ export function fromParams(p: URLSearchParams): BrowserState {
     view: p.get("view") === "table" ? "table" : "cards",
     q: p.get("q") ?? "",
     tag: p.get("tag")?.toUpperCase() || null,
+    place: p.get("place")?.toUpperCase() || null,
     types: upper(p.get("type")),
     evidence: upper(p.get("evidence")),
     quadrants: upper(p.get("quadrant")),

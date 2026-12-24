@@ -9,6 +9,7 @@ import {
   challengeCounts,
   claimSummary,
   contentiousStatus,
+  stageStatus,
   voiceSummary,
   strengthDefinition,
   strengthDistribution,
@@ -20,12 +21,20 @@ import {
 
 export const claimsRouter = Router();
 
+/** Enough of a group to name it and link to its page. */
+export const GROUP_REF = { slug: true, name: true, kind: true, color: true };
+
 const DETAIL_INCLUDE = {
   timeline: { orderBy: { sortOrder: "asc" as const } },
   evidenceItems: { orderBy: { createdAt: "asc" as const } },
   votes: true,
   revisions: { orderBy: { createdAt: "desc" as const } },
-  voices: { include: { votes: true }, orderBy: { createdAt: "asc" as const } },
+  // Newest first, and pieces with no date last.
+  voices: { include: { votes: true, group: { select: GROUP_REF } }, orderBy: [{ publishedOn: { sort: "desc" as const, nulls: "last" as const } }, { createdAt: "asc" as const }] },
+  positions: { include: { group: { select: GROUP_REF } }, orderBy: { sortOrder: "asc" as const } },
+  proposedBy: { select: GROUP_REF },
+  wayOf: { select: { slug: true, title: true } },
+  ways: { include: { proposedBy: { select: GROUP_REF }, _count: { select: { votes: true } }, arguedBy: { select: { relation: true } } }, orderBy: { proposedBy: { name: "asc" as const } } },
   usedIn: {
     include: {
       toClaim: { include: { votes: true, arguedBy: { include: { fromClaim: true } } } },
@@ -111,6 +120,15 @@ function buildDownwardRow(conn: {
   };
 }
 
+/**
+ * A debate is a claim with arguments beneath it that is not one party's version of another claim, and that either
+ * argues in nothing else or has been given a stage by the editors. The stage lets a debate also be an argument in a
+ * larger one, as parking rules are in the debate about activity centres.
+ */
+function isDebate(c: { stage: string | null; wayOfId: string | null }, usedInCount: number, arguedByCount: number) {
+  return arguedByCount > 0 && !c.wayOfId && (usedInCount === 0 || c.stage !== null);
+}
+
 const CLAIM_TYPES = ["FACT", "OPINION", "VALUE", "PROPOSAL"];
 
 claimsRouter.get("/claims", async (req, res) => {
@@ -133,6 +151,11 @@ claimsRouter.get("/claims", async (req, res) => {
       evidenceStrength: true,
       contestedAt: true,
       createdAt: true,
+      place: true,
+      stage: true,
+      reviewOn: true,
+      wayOfId: true,
+      proposedBy: { select: GROUP_REF },
       votes: { select: { agree: true, wellConstructed: true } },
       arguedBy: {
         select: {
@@ -160,12 +183,15 @@ claimsRouter.get("/claims", async (req, res) => {
         evidenceStrength: c.evidenceStrength,
         contestedAt: c.contestedAt,
         createdAt: c.createdAt,
+        place: c.place,
+        stage: stageStatus(c),
+        proposedBy: c.proposedBy,
         ...voteStats(c.votes),
         supportsCount: c.arguedBy.filter((a) => a.relation === "SUPPORTS").length,
         contradictsCount: c.arguedBy.filter((a) => a.relation === "CONTRADICTS").length,
         usedInCount: c._count.usedIn,
         voiceCount: c._count.voices,
-        isRoot: c._count.usedIn === 0 && c.arguedBy.length > 0,
+        isRoot: isDebate(c, c._count.usedIn, c.arguedBy.length),
         isTurningPoint: c.usedIn.some((u) => u.contentiousAsOf),
         turnsOn: contentious
           ? {
@@ -203,6 +229,8 @@ claimsRouter.get("/graph", async (_req, res) => {
         title: true,
         type: true,
         tags: true,
+        stage: true,
+        wayOfId: true,
         _count: { select: { votes: true, usedIn: true, arguedBy: true } },
       },
     }),
@@ -220,16 +248,22 @@ claimsRouter.get("/graph", async (_req, res) => {
       raterCount: c._count.votes,
       arguedByCount: c._count.arguedBy,
       usedInCount: c._count.usedIn,
-      isRoot: c._count.usedIn === 0 && c._count.arguedBy > 0,
+      isRoot: isDebate(c, c._count.usedIn, c._count.arguedBy),
     })),
-    edges: connections.map((e) => ({
-      id: e.id,
-      from: e.fromClaimId,
-      to: e.toClaimId,
-      relation: e.relation,
-      strength: e.statedStrength,
-      contentious: !!e.contentiousAsOf,
-    })),
+    edges: [
+      ...connections.map((e) => ({
+        id: e.id,
+        from: e.fromClaimId,
+        to: e.toClaimId,
+        relation: e.relation as string,
+        strength: e.statedStrength as string,
+        contentious: !!e.contentiousAsOf,
+      })),
+      // Neither for nor against, so it has a relation of its own.
+      ...claims.flatMap((c) =>
+        c.wayOfId ? [{ id: `way-${c.id}`, from: c.id, to: c.wayOfId, relation: "WAY_OF", strength: "RELEVANT", contentious: false }] : [],
+      ),
+    ],
   });
 });
 
@@ -266,6 +300,31 @@ claimsRouter.get("/claims/:idOrSlug", async (req, res) => {
       ? { reason: fresh.contestedReason, since: fresh.contestedAt, until: fresh.contestedUntil }
       : null,
     ageLabel: ageLabel(fresh.createdAt),
+    place: fresh.place,
+    stage: stageStatus(fresh),
+    wayOf: fresh.wayOf
+      ? { ...fresh.wayOf, proposedBy: fresh.proposedBy, proposedOn: fresh.proposedOn, target: fresh.target, status: fresh.proposalStatus }
+      : null,
+    ways: fresh.ways.map((w) => ({
+      slug: w.slug,
+      title: w.title,
+      proposedBy: w.proposedBy,
+      proposedOn: w.proposedOn,
+      target: w.target,
+      status: w.proposalStatus,
+      raterCount: w._count.votes,
+      supportsCount: w.arguedBy.filter((a) => a.relation === "SUPPORTS").length,
+      contradictsCount: w.arguedBy.filter((a) => a.relation === "CONTRADICTS").length,
+    })),
+    positions: fresh.positions.map(({ id, group, stance, summary, asOf, sourceTitle, url }) => ({
+      id,
+      group,
+      stance,
+      summary,
+      asOf,
+      sourceTitle,
+      url,
+    })),
     timeline: fresh.timeline.map((t) => ({ label: t.label, text: t.text })),
     evidenceItems: fresh.evidenceItems,
     stats: {
@@ -424,14 +483,26 @@ claimsRouter.post("/claims/:id/contest", async (req, res) => {
 const VOICE_STANCES = ["SUPPORTS", "CONTRADICTS", "MIXED"];
 
 claimsRouter.post("/claims/:id/voices", async (req, res) => {
-  const { title, outlet, author, url, kind, stance } = req.body;
+  const { title, outlet, author, url, kind, stance, publishedOn, adds, isNew } = req.body;
   if (!title || !outlet || !url || !stance) {
     return res.status(400).json({ error: "title, outlet, url and stance are required" });
   }
   if (!VOICE_STANCES.includes(stance)) return res.status(400).json({ error: "stance must be SUPPORTS, CONTRADICTS or MIXED" });
   if (!/^https?:\/\//.test(url)) return res.status(400).json({ error: "url must start with http:// or https://" });
+  if (publishedOn && !/^\d{4}-\d{2}-\d{2}$/.test(publishedOn)) return res.status(400).json({ error: "publishedOn must be YYYY-MM-DD" });
   const voice = await prisma.voice.create({
-    data: { claimId: req.params.id, title, outlet, author: author || null, url, kind: kind || "article", stance },
+    data: {
+      claimId: req.params.id,
+      title,
+      outlet,
+      author: author || null,
+      url,
+      kind: kind || "article",
+      stance,
+      publishedOn: publishedOn ? new Date(publishedOn) : null,
+      adds: adds || null,
+      isNew: !!adds && isNew === true,
+    },
   });
   res.status(201).json(voice);
 });
@@ -442,14 +513,27 @@ claimsRouter.delete("/claims/:id/voices/:voiceId", async (req, res) => {
   res.status(204).end();
 });
 
+// One article can be attached to several claims. A rating is of the article, so it counts wherever the article appears.
 claimsRouter.post("/voices/:id/vote", async (req, res) => {
   const voterId = requireVoterId(req);
-  const { agree, wellConstructed } = req.body;
-  const vote = await prisma.voiceVote.upsert({
-    where: { voiceId_voterId: { voiceId: req.params.id, voterId } },
-    create: { voiceId: req.params.id, voterId, agree: !!agree, wellConstructed: !!wellConstructed },
-    update: { agree: !!agree, wellConstructed: !!wellConstructed },
-  });
+  const { agree, wellConstructed, newArgument } = req.body;
+  const voice = await prisma.voice.findUnique({ where: { id: req.params.id }, select: { url: true } });
+  if (!voice) return res.status(404).json({ error: "Voice not found" });
+  const vote = {
+    agree: !!agree,
+    wellConstructed: !!wellConstructed,
+    newArgument: typeof newArgument === "boolean" ? newArgument : null,
+  };
+  const same = await prisma.voice.findMany({ where: { url: voice.url }, select: { id: true } });
+  await prisma.$transaction(
+    same.map(({ id: voiceId }) =>
+      prisma.voiceVote.upsert({
+        where: { voiceId_voterId: { voiceId, voterId } },
+        create: { voiceId, voterId, ...vote },
+        update: vote,
+      }),
+    ),
+  );
   res.json(vote);
 });
 

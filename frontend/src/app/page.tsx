@@ -5,6 +5,7 @@ import { ListCarousel, type Slide } from "@/components/ListCarousel";
 import { BY } from "@/lib/browserState";
 import { toCards } from "@/lib/claimCards";
 import { loadClaims, loadGraph } from "@/lib/data.server";
+import { inPlace, PLACE_LABEL, PLACES } from "@/lib/places";
 import { SLICES } from "@/lib/slices";
 import styles from "./home.module.css";
 
@@ -31,12 +32,23 @@ export default async function Home() {
     };
   }).filter((s) => s.count > 0);
 
+  const debates = claims.filter((c) => c.isRoot);
+  const places = PLACES.map((p) => ({ key: p, count: debates.filter((c) => inPlace(c.place, p)).length })).filter((p) => p.count > 0);
+
   return (
     <main className={styles.main}>
       <section className={styles.hero}>
         <h1 className={styles.heading}>Arguments worth having</h1>
         <p className={styles.lede}>Public debates, taken apart so you can see what each side rests on, and where it currently turns.</p>
       </section>
+      <nav className={styles.places} aria-label="Debates by place">
+        <span>Debates about</span>
+        {places.map((p) => (
+          <Link key={p.key} href={`/claims?status=root&place=${p.key.toLowerCase()}`}>
+            {PLACE_LABEL[p.key]} <span>({p.count})</span>
+          </Link>
+        ))}
+      </nav>
       <ListCarousel slides={slides} />
       <div className={styles.browse}>
         <Link href="/claims">Browse all {claims.length} claims</Link>

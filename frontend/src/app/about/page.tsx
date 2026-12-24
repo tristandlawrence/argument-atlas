@@ -11,7 +11,7 @@ const PRINCIPLES: { title: string; body: string }[] = [
   { title: "Structure over time.", body: "A debate here is not a feed that scrolls away. It is something that lasts, that people return to, and that gets better each time someone improves it." },
   { title: "Community over individual.", body: "Arguments are looked after together. What matters is whether a point is well made, not who made it first." },
   { title: "Weak arguments fade on their own.", body: "Nobody here stamps a claim \u201cdebunked\u201d. If an argument is weak, people can see that for themselves, and the community\u2019s view is the verdict." },
-  { title: "Your views are counted, never exposed.", body: "We ask a little about who you are so the overall picture means something. Your own opinions are never shown to anyone else, shared or sold. If you want to see what they add up to, you can, and only you can." },
+  { title: "Your views are counted, never exposed.", body: "We group people\u2019s ratings, with names removed, to help inform debate, and never show a group of fewer than 20 people. We will never share how you rated a claim or what you tell us about yourself. If you look at the estimate of your own values, only you see it." },
   { title: "This is for the public good.", body: "The aim is a country that argues better: debates that are easier to follow, closer to the facts, and closer to what communities actually need." },
   { title: "Facts matter.", body: "Claims should carry their evidence, and where evidence is missing we say so, as an invitation to find it." },
   { title: "Taking part is valued.", body: "Reading carefully, giving an honest rating, and improving someone else\u2019s argument are all real contributions, and the site treats them that way." },

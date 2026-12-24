@@ -1,17 +1,17 @@
 import { TwoAxisPlot } from "frontend";
 
-const dots = [
-  { left: 20, top: 30 },
-  { left: 55, top: 60 },
-  { left: 70, top: 25 },
-  { left: 40, top: 75 },
-  { left: 60, top: 45 },
+const positions = [
+  { agree: 1, well: 4, count: 2 },
+  { agree: 2, well: 4, count: 3 },
+  { agree: 3, well: 3, count: 1 },
+  { agree: 4, well: 4, count: 5 },
+  { agree: 5, well: 2, count: 1 },
 ];
 
 export function Full() {
   return (
     <div style={{ width: 220 }}>
-      <TwoAxisPlot dots={dots} variant="full" />
+      <TwoAxisPlot positions={positions} variant="full" />
     </div>
   );
 }
@@ -19,7 +19,15 @@ export function Full() {
 export function Mini() {
   return (
     <div style={{ width: 96 }}>
-      <TwoAxisPlot dots={dots} variant="mini" />
+      <TwoAxisPlot positions={positions} variant="mini" />
+    </div>
+  );
+}
+
+export function Card() {
+  return (
+    <div style={{ width: 320 }}>
+      <TwoAxisPlot positions={positions} variant="card" />
     </div>
   );
 }

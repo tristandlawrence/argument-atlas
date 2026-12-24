@@ -13,6 +13,8 @@ import {
   strengthDefinition,
   strengthDistribution,
   strengthMark,
+  isScore,
+  SCALE,
   voteStats,
 } from "../lib/serialize.ts";
 
@@ -56,7 +58,7 @@ function buildUpwardRow(
     contentiousAsOf: Date | null;
     strengthVotes: { value: string }[];
     challenges: { kind: string }[];
-    toClaim: Parameters<typeof claimSummary>[0] & { tags: string[]; votes: { id: string; agree: boolean; wellConstructed: boolean }[] };
+    toClaim: Parameters<typeof claimSummary>[0] & { tags: string[]; votes: { id: string; agree: number; wellConstructed: number }[] };
   },
   thisClaim: { tags: string[] }
 ) {
@@ -145,11 +147,6 @@ claimsRouter.get("/claims", async (req, res) => {
   // product uses, without a second request per claim.
   res.json(
     claims.map((c) => {
-      const raterCount = c.votes.length;
-      const agreePct = raterCount ? Math.round((c.votes.filter((v) => v.agree).length / raterCount) * 100) : null;
-      const wellPct = raterCount ? Math.round((c.votes.filter((v) => v.wellConstructed).length / raterCount) * 100) : null;
-      // Who agrees and who thinks it well made are only interesting together, which two percentages can't show.
-      const people = (agree: boolean, well: boolean) => c.votes.filter((v) => v.agree === agree && v.wellConstructed === well).length;
       const contentious = c.arguedBy.find((a) => a.contentiousAsOf);
       return {
         id: c.id,
@@ -161,10 +158,7 @@ claimsRouter.get("/claims", async (req, res) => {
         evidenceStrength: c.evidenceStrength,
         contestedAt: c.contestedAt,
         createdAt: c.createdAt,
-        raterCount,
-        agreePct,
-        wellConstructedPct: wellPct,
-        raters: { agreeWell: people(true, true), agreePoor: people(true, false), disagreeWell: people(false, true), disagreePoor: people(false, false) },
+        ...voteStats(c.votes),
         supportsCount: c.arguedBy.filter((a) => a.relation === "SUPPORTS").length,
         contradictsCount: c.arguedBy.filter((a) => a.relation === "CONTRADICTS").length,
         usedInCount: c._count.usedIn,
@@ -373,10 +367,13 @@ claimsRouter.patch("/claims/:id", async (req, res) => {
 claimsRouter.post("/claims/:id/vote", async (req, res) => {
   const voterId = requireVoterId(req);
   const { agree, wellConstructed } = req.body;
+  if (!isScore(agree) || !isScore(wellConstructed)) {
+    return res.status(400).json({ error: `agree and wellConstructed must be whole numbers from 1 to ${SCALE}` });
+  }
   const vote = await prisma.claimVote.upsert({
     where: { claimId_voterId: { claimId: req.params.id, voterId } },
-    create: { claimId: req.params.id, voterId, agree: !!agree, wellConstructed: !!wellConstructed },
-    update: { agree: !!agree, wellConstructed: !!wellConstructed },
+    create: { claimId: req.params.id, voterId, agree, wellConstructed },
+    update: { agree, wellConstructed },
   });
   res.json(vote);
 });

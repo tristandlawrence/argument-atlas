@@ -12,7 +12,7 @@ This is the single source of truth for the product. Sections are marked **(build
 
 **Revision note, 24 December 2026 (design review).** The debate page becomes a **weighing sheet**: arguments sit in rows by strength with the two sides facing each other, and they move above the background. The homepage leads with the debates. Phones get a bottom tab bar, both sides of the argument at once with a swipe to zoom in on either, and touch-sized controls. Text has a 12px floor and muted text is darkened to meet contrast, which adds two ink tokens to the palette.
 
-**Revision note, 24 December 2026 (design review, second part).** The claims list, graph, sign-in, account and edit screens are redrawn. The homepage becomes a carousel of lists, and claims become cards. The claims browser shows 20 at a time, with a plain list of filters on a desktop and a sheet on phones. The graph gives each debate its own region, can be zoomed, and opens a claim's details in place. Sign-in puts the email form first and shows only the providers that work, which reverses the earlier rule to show the others as "coming soon". Cards draw arguments as documents and raters as people, and hide ratings from signed-in people until they vote. The edit panel warns before losing changes and says whether a save worked.
+**Revision note, 24 December 2026 (design review, second part).** The claims list, graph, sign-in, account and edit screens are redrawn. The homepage becomes a carousel of lists, and claims become cards. The claims browser shows 20 at a time, with a plain list of filters on a desktop and a sheet on phones. The graph gives each debate its own region, can be zoomed, and opens a claim's details in place. Sign-in puts the email form first and shows only the providers that work, which reverses the earlier rule to show the others as "coming soon". Claims are rated on two five-point scales. Cards draw arguments as documents and raters on the graph, and hide ratings from signed-in people until they vote. The edit panel warns before losing changes and says whether a save worked.
 
 ---
 
@@ -374,10 +374,10 @@ Two pages, two jobs.
 
 **The claim card** is the same on the homepage and in the claims browser, and the whole card is a link. It shows the type (with the graph's marks, and how strong the evidence is for a Fact), the topic, the title, and the claim it turns on if it has one. A claim used in an argument says what it is for or against, and how strongly, because most claims have nothing beneath them. Debates carry a heavy top rule.
 
-A card can carry two graphics, both the same way round, with for and agree on the left of a centre line:
+A card can carry two graphics:
 
-- **Arguments** are small documents, one each, green for and red against, taller for stronger, labelled "5 arguments for" and "5 arguments against". They show how the case is built, not who is winning.
-- **Raters** are people, green for agree and red for disagree, paler if they don't think the claim is well made, with the percentages beside them. Up to ten raters are drawn one each; past that ten people stand for everyone, so the row never outgrows the card.
+- **Arguments** are small documents, one each, green for and red against, taller for stronger, with for on the left of a centre line and against on the right, labelled "5 arguments for" and "5 arguments against". They show how the case is built, not who is winning.
+- **Raters** are the graph: one dot per person, placed by their two answers, red behind disagree and green behind agree, with the share of each beneath. On the phone summary, where there is no room for it, they are a row of people: green for agree, red for disagree and grey for in between, paler if they don't rate the claim well made, with the percentages at either end. Up to ten raters are drawn one each; past that ten people stand for everyone, so the row never outgrows the card.
 
 Each graphic shows when it is interesting: arguments when there are two or more, raters when there are at least five and either 30 to 70% agree or agreement and "well made" are 25 points or more apart. Otherwise the card says the same thing in words. Readers can choose **Always** or **Never** instead, and the choice is remembered on that device.
 
@@ -497,16 +497,18 @@ The two bands must remain visually distinct. Their job is to keep apart "is this
 
 Each vote captures independent signals on a claim, kept deliberately separate from connection-strength voting (which is cast only from the hover card or the claim's own page).
 
-### The two core signals **(build status: shipped as binary)**
+### The two core signals **(build status: shipped, on five-point scales)**
 
 - **Signal 1 — "Do you agree?"** Captures the personal effect of the claim — whether it moved the user — independent of how well it is constructed. This is the core opinion-polling signal.
 - **Signal 2 — "Is this well constructed?"** Captures perceived quality, independent of personal agreement. A user who was not persuaded can still rate a claim as well-constructed (the "steelman" signal — valuable for policy analysis).
 
-**Scale.** The original spec called for a 5-point scale per signal with a thumbs-based quick-vote plus an optional refinement modal. The shipped implementation uses a plain **yes/no vote per signal, displayed as a percentage** of respondents — a deliberate simplification agreed with the project owner, trading distributional nuance for a much lower-friction voting UI. The two-axis scatterplot (below) still reads as a distribution because it plots the *aggregate* percentages across many binary votes, not a single respondent's 5-point position.
+**Scale.** Each signal is answered from 1 to 5, as the original spec called for: strongly disagree to strongly agree, and very poorly to very well made. This replaces the yes/no vote, which left the graph with only four places to put anyone. A vote is saved once both are answered. **4 and 5 count as yes** wherever a percentage is shown or a claim is placed in a quadrant, 1 and 2 count as no, and 3 is neither, so "agree" and "disagree" need not add to 100%. Votes cast as yes or no become 4 or 2, the middle of each half, because how strongly people felt was never asked (`backend/prisma/claim-votes-to-scale.sql`, run once before `prisma db push`). Voices are still rated yes or no.
 
 **Signal wording by claim type** *(Phase 2)*. "Do you agree?" reads oddly against a Fact. The label adapts to type while the stored field stays `agree`: Fact → "Is this accurate?"; Opinion and Value → "Do you agree?"; Proposal → "Should this happen?". Signal 2 reads "Is this well made?" for every type.
 
 ### Unsure **(Phase 2)**
+
+*To revisit: a 3 on the scale now gives people somewhere to stand that is not a side. "In between" and "I don't know" are different answers, so whether this is still needed is open.*
 
 Each signal gains a third option, **Unsure**, stored as `null` on the vote. A respondent who is forced to pick a side is a respondent whose persuadability has been thrown away, and persuadability is what a polling supplement most wants to see. Unsure votes count in the rater total, are reported as their own percentage, and are excluded from the agree/well-made percentages used for the plot. The vote control presents all three options with equal weight; Unsure is never styled as the default or the dismissal.
 
@@ -556,8 +558,10 @@ A **voice** is a public piece that makes the argument: an op-ed, explainer, spee
 ### Scatterplot (results view) **(build status: shipped)**
 
 - X-axis: agreement · Y-axis: quality — **both axes must be labelled**
+- Each dot is one rater, at the pair of answers they gave. People who gave the same pair gather around the same point. Nobody is moved at random, and nobody is left out
+- The left half is red and the right half green, for disagree and agree; the dots are ink
 - Quadrant overlay: **Compelling** (at least 75% agree and most judge it well made, the consensus pick), **Divided** (well made, with 50 to 74% agreeing: short of consensus), **Steelman** (low agreement/high quality — well-argued but didn't move people, uniquely valuable for policy analysis), **Partisan** (high agreement/low quality), **Weak** (low/low — broadly dismissed, no special label or moderation action; the score is the signal)
-- On a claim's own plot each dot is one rater, so the top-right corner reads **Persuaded** and only becomes **Compelling** when the claim meets the 75% rule
+- On a claim's own plot the top-right corner reads **Persuaded** and only becomes **Compelling** when the claim meets the 75% rule
 - Rater count appears exactly once per page, in the stats row beneath the plot
 - A miniature, cached version of the same plot appears on hover cards and rows without a live fetch
 
@@ -721,10 +725,10 @@ Current schema (`backend/prisma/schema.prisma`), renamed from the original Conte
 - Never joined to evidence strength
 
 ### VoiceVote
-- `agree`, `wellConstructed`; one per (voice, voter). Same signals as `ClaimVote`; subject to the same Phase 2 changes (Unsure, history)
+- `agree`, `wellConstructed`; one per (voice, voter). Same signals as `ClaimVote`, but yes or no; subject to the same Phase 2 changes (Unsure, history)
 
 ### ClaimVote
-- `agree` (boolean, *nullable from Phase 2 for Unsure*), `wellConstructed` (boolean, *nullable from Phase 2*)
+- `agree` (1 to 5), `wellConstructed` (1 to 5), *each nullable from Phase 2 if Unsure is kept*
 - One per (claim, voter)
 - *(Phase 2)* `revisionId` — the claim revision the vote was cast against; votes whose revision predates the latest Substantive revision are archived
 

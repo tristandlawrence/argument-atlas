@@ -3,6 +3,7 @@ import { ArgumentMarks } from "./ArgumentMarks";
 import { CardFaces } from "./CardFaces";
 import { RaterMarks } from "./RaterMarks";
 import { ResultsGate } from "./ResultsGate";
+import { TwoAxisPlot } from "./TwoAxisPlot";
 import { isCaseInteresting, isRatingInteresting, type CardClaim } from "@/lib/claimCards";
 import { EVIDENCE_LABEL, QUADRANT_COPY, STRENGTH_LABEL, TYPE_LABEL } from "@/lib/copy";
 import { quadrantOf, showTurnsOn } from "@/lib/types";
@@ -19,7 +20,7 @@ export function ClaimCard({ c }: { c: CardClaim }) {
   const quadrant = quadrantOf(c);
   const role = c.arguesIn[0];
   // Few claims have enough raters for a percentage to mean much, so say how many people that is.
-  const agree = c.raters.agreeWell + c.raters.agreePoor;
+  const agree = c.positions.filter((p) => p.agree >= 4).reduce((n, p) => n + p.count, 0);
   const people = `${c.raterCount} ${c.raterCount === 1 ? "person has" : "people have"} rated this`;
 
   const title = (
@@ -37,7 +38,7 @@ export function ClaimCard({ c }: { c: CardClaim }) {
         <ResultsGate claimId={c.id} instead={<p className={styles.words}>{people}</p>}>
           <div data-quiet={!isRatingInteresting(c) || undefined} className={styles.graphic}>
             <div className={styles.figure}>
-              <RaterMarks raters={c.raters} compact />
+              <RaterMarks positions={c.positions} />
             </div>
             <p className={styles.words}>
               {agree} of {c.raterCount} agree
@@ -90,7 +91,7 @@ export function ClaimCard({ c }: { c: CardClaim }) {
           <ResultsGate claimId={c.id} instead={<p className={styles.stats}>{people}</p>}>
             <div data-quiet={!isRatingInteresting(c) || undefined} className={styles.graphic}>
               <div className={styles.figure}>
-                <RaterMarks raters={c.raters} />
+                <TwoAxisPlot positions={c.positions} variant="card" />
               </div>
               <p className={styles.stats}>
                 <span className={styles.words}>

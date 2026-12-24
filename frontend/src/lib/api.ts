@@ -1,4 +1,4 @@
-import type { ChallengeKind, ClaimDetail, ClaimListItem, ConnectionStrength, GraphData, VoiceStance } from "./types";
+import type { ChallengeKind, ClaimDetail, ClaimListItem, ConnectionStrength, GraphData, Score, VoiceStance } from "./types";
 import { authClient } from "./authClient";
 import { noteVote } from "./myVotes";
 import { DATA_URL, IS_STATIC } from "./static";
@@ -59,7 +59,7 @@ export async function fetchClaim(idOrSlug: string): Promise<ClaimDetail | null> 
   return json(res);
 }
 
-export async function voteClaim(claimId: string, agree: boolean, wellConstructed: boolean) {
+export async function voteClaim(claimId: string, agree: Score, wellConstructed: Score) {
   if (IS_STATIC) return READ_ONLY;
   const vote = await json(
     await fetch(`${API_URL}/claims/${claimId}/vote`, {

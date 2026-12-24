@@ -32,9 +32,9 @@ export const EVIDENCE_LABEL: Record<string, string> = {
 };
 
 export const AGREE_TOOLTIP =
-  "Share of raters who agree the claim is true — independent of how well it is argued.";
+  "Share of raters who agree the claim is true (4 or 5 out of 5), independent of how well it is argued.";
 export const WELL_CONSTRUCTED_TOOLTIP =
-  "Share of raters who judge the claim argued properly — evidence, logic, clarity. You can rate it well made and still disagree.";
+  "Share of raters who judge the claim argued properly (4 or 5 out of 5): evidence, logic, clarity. You can rate it well made and still disagree.";
 
 export const STRENGTH_DEFINITIONS: Record<string, { supports: string; contradicts: string }> = {
   DECISIVE: {

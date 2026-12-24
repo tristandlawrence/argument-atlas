@@ -1,42 +1,49 @@
-import type { Raters } from "@/lib/types";
+import type { Position } from "@/lib/types";
 import styles from "./Marks.module.css";
 
 /** Up to ten raters are drawn one by one. Past that, ten people stand for everyone, so the row never outgrows a card. */
 const SAMPLE = 10;
 
 /**
- * Who rated a claim: agree in green on the left of the line, disagree in red on the right, paler if they don't
- * think it well made.
+ * Who rated a claim, on one line: agree in green on the left, disagree in red on the right, and anyone in between in
+ * grey in the middle. People are paler if they don't rate it well made. The graph (TwoAxisPlot) says how strongly.
  */
-export function RaterMarks({ raters, compact }: { raters: Raters; /** One line, with the percentages at either end. */ compact?: boolean }) {
-  const { agreeWell, agreePoor, disagreeWell, disagreePoor } = raters;
-  const total = agreeWell + agreePoor + disagreeWell + disagreePoor;
-  const [aw, ap, dw, dp] =
-    total > SAMPLE ? sample([agreeWell, agreePoor, disagreeWell, disagreePoor], total) : [agreeWell, agreePoor, disagreeWell, disagreePoor];
-  const agree = Math.round(((agreeWell + agreePoor) / total) * 100);
-  const people = (n: number, well: boolean, says: string) =>
-    Array.from({ length: n }, (_, i) => <Person key={`${well}${i}`} well={well} says={`${says}, ${well ? "well made" : "not well made"}`} />);
+export function RaterMarks({ positions }: { positions: Position[] }) {
+  const people = (side: (agree: number) => boolean, well: boolean) =>
+    positions.filter((p) => side(p.agree) && p.well >= 4 === well).reduce((n, p) => n + p.count, 0);
+  const counts = [agrees, neither, disagrees].flatMap((side) => [people(side, true), people(side, false)]);
+  const total = counts.reduce((a, b) => a + b, 0);
+  const pct = (i: number) => Math.round(((counts[i] + counts[i + 1]) / total) * 100);
+  const drawn = total > SAMPLE ? sample(counts, total) : counts;
+  const row = (i: number, says: string) => (
+    <>
+      <People n={drawn[i]} says={`${says}, well made`} />
+      <People n={drawn[i + 1]} says={`${says}, not rated well made`} pale />
+    </>
+  );
 
   return (
-    <div className={`${styles.wrap} ${compact ? styles.compact : ""}`}>
-      <span className={`${styles.side} ${styles.left} ${styles.supports}`}>
-        {people(aw, true, "Agrees")}
-        {people(ap, false, "Agrees")}
+    <div className={styles.raters}>
+      <span className={`${styles.label} ${styles.supportsInk}`} title="Agree">
+        {pct(0)}%
       </span>
-      <span className={styles.line} />
-      <span className={`${styles.side} ${styles.contradicts}`}>
-        {people(dw, true, "Disagrees")}
-        {people(dp, false, "Disagrees")}
-      </span>
-      <span className={`${styles.label} ${styles.left} ${styles.supportsInk}`}>
-        {agree}%{compact ? "" : " agree"}
-      </span>
-      <span className={`${styles.label} ${styles.contradictsInk}`}>
-        {100 - agree}%{compact ? "" : " disagree"}
+      <span className={`${styles.side} ${styles.left} ${styles.supports}`}>{row(0, "Agrees")}</span>
+      {drawn[2] + drawn[3] > 0 ? (
+        <span className={`${styles.side} ${styles.neither}`}>{row(2, "In between")}</span>
+      ) : (
+        <span className={styles.line} />
+      )}
+      <span className={`${styles.side} ${styles.contradicts}`}>{row(4, "Disagrees")}</span>
+      <span className={`${styles.label} ${styles.contradictsInk}`} title="Disagree">
+        {pct(4)}%
       </span>
     </div>
   );
 }
+
+const agrees = (n: number) => n >= 4;
+const neither = (n: number) => n === 3;
+const disagrees = (n: number) => n <= 2;
 
 /** Shares ten places out in proportion, giving the odd ones to whoever rounding short-changed most. */
 function sample(counts: number[], total: number) {
@@ -48,12 +55,12 @@ function sample(counts: number[], total: number) {
   return places;
 }
 
-function Person({ well, says }: { well: boolean; says: string }) {
-  return (
-    <svg width="11" height="20" viewBox="0 0 11 20" className={well ? undefined : styles.pale} role="img" aria-label={says}>
+function People({ n, says, pale }: { n: number; says: string; pale?: boolean }) {
+  return Array.from({ length: n }, (_, i) => (
+    <svg key={i} width="11" height="20" viewBox="0 0 11 20" className={pale ? styles.pale : undefined} role="img" aria-label={says}>
       <title>{says}</title>
       <circle cx="5.5" cy="4" r="3.5" fill="currentColor" />
       <path d="M.5 20V13.5a5 5 0 0 1 10 0V20Z" fill="currentColor" />
     </svg>
-  );
+  ));
 }

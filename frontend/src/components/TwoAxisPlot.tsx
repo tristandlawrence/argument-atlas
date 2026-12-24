@@ -1,23 +1,45 @@
-import type { Voice } from "@/lib/types";
+import type { Position, Voice } from "@/lib/types";
 import styles from "./TwoAxisPlot.module.css";
 
 const STANCE_LABEL: Record<Voice["stance"], string> = { SUPPORTS: "for", CONTRADICTS: "against", MIXED: "mixed" };
 
+/** Drawing sizes: "card" is wide, to sit in a claim card; "mini" goes beside a hover card's score bars. */
+const SHAPE = {
+  // The full graph names its corners, so people stay clear of the top and bottom edges.
+  full: { w: 300, h: 300, dot: 5, clear: 20 },
+  card: { w: 300, h: 140, dot: 4, clear: 0 },
+  mini: { w: 100, h: 100, dot: 4, clear: 0 },
+};
+const STEPS = 5;
+
+/**
+ * Everyone who rated a claim, placed by their two answers: agreement across, how well made it is up. Each answer has
+ * five steps, so people who gave the same pair gather around the same point.
+ */
 export function TwoAxisPlot({
-  dots,
+  positions,
   voices = [],
   variant = "full",
   compelling = false,
 }: {
-  dots: { left: number; top: number }[];
+  positions: Position[];
   /** Rated voices appear as rings at their aggregate position. Full variant only. */
   voices?: Voice[];
-  variant?: "mini" | "full";
+  variant?: "mini" | "card" | "full";
   /** Names the top-right corner "Compelling", which a claim has to earn; each dot there is only one persuaded rater. */
   compelling?: boolean;
 }) {
-  const dotSize = variant === "mini" ? 5 : 7;
+  const { w, h, dot, clear } = SHAPE[variant];
   const placed = variant === "full" ? voices.filter((v) => v.plot) : [];
+  const total = positions.reduce((n, p) => n + p.count, 0);
+  const share = (side: (agree: number) => boolean) =>
+    Math.round((positions.filter((p) => side(p.agree)).reduce((n, p) => n + p.count, 0) / Math.max(1, total)) * 100);
+
+  // The largest gathering has to fit its step, and every dot is the same size, so one scale covers them all.
+  const step = { x: w / STEPS, y: (h - clear * 2) / STEPS };
+  const reach = Math.max(...positions.flatMap((p) => gather(p.count).map(({ x, y }) => Math.hypot(x, y) + 1)), 1) * dot;
+  const r = dot * Math.min(1, Math.min(step.x, step.y) / 2 / reach);
+
   return (
     <div className={styles.wrap}>
       {variant === "full" && (
@@ -26,13 +48,29 @@ export function TwoAxisPlot({
         </div>
       )}
       <div className={styles.plotColumn}>
-        <div className={styles.plot}>
-          <div className={`${styles.quadrant} ${styles.qSteelman}`} />
-          <div className={`${styles.quadrant} ${styles.qCompelling}`} />
-          <div className={`${styles.quadrant} ${styles.qWeak}`} />
-          <div className={`${styles.quadrant} ${styles.qPartisan}`} />
-          <div className={styles.vLine} />
-          <div className={styles.hLine} />
+        {variant === "card" && <div className={styles.edge}>Well made</div>}
+        <div className={styles.plot} style={{ aspectRatio: `${w} / ${h}` }}>
+          <svg
+            viewBox={`0 0 ${w} ${h}`}
+            className={styles.drawing}
+            role="img"
+            aria-label={`${total} raters: ${share((a) => a >= 4)}% agree, ${share((a) => a <= 2)}% disagree`}
+          >
+            <rect width={w / 2} height={h} className={styles.disagree} />
+            <rect x={w / 2} width={w / 2} height={h} className={styles.agree} />
+            <path d={`M${w / 2} 0V${h}M0 ${h / 2}H${w}`} className={styles.axes} />
+            {positions.flatMap((p) =>
+              gather(p.count).map(({ x, y }, i) => (
+                <circle
+                  key={`${p.agree}${p.well}${i}`}
+                  cx={round((p.agree - 0.5) * step.x + x * r)}
+                  cy={round(h - clear - (p.well - 0.5) * step.y + y * r)}
+                  r={round(r)}
+                  className={styles.dot}
+                />
+              )),
+            )}
+          </svg>
           {variant === "full" && (
             <>
               <span className={`${styles.corner} ${styles.cornerTL}`}>STEELMAN</span>
@@ -41,13 +79,6 @@ export function TwoAxisPlot({
               <span className={`${styles.corner} ${styles.cornerBR}`}>PARTISAN</span>
             </>
           )}
-          {dots.map((dot, i) => (
-            <span
-              key={i}
-              className={styles.dot}
-              style={{ left: `${dot.left}%`, top: `${dot.top}%`, width: dotSize, height: dotSize }}
-            />
-          ))}
           {placed.map((v) => {
             const { left, top } = v.plot!;
             return (
@@ -74,6 +105,13 @@ export function TwoAxisPlot({
             );
           })}
         </div>
+        {variant === "card" && (
+          <div className={styles.shares}>
+            <span className={styles.disagreeInk}>{share((a) => a <= 2)}% disagree</span>
+            <span className={styles.edge}>Poorly made</span>
+            <span className={styles.agreeInk}>{share((a) => a >= 4)}% agree</span>
+          </div>
+        )}
         {variant === "full" && (
           <div className={styles.footerAxis}>
             <span>DISAGREE</span>
@@ -85,3 +123,14 @@ export function TwoAxisPlot({
     </div>
   );
 }
+
+const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+
+/** Places for people who gave the same answers, in dot radiuses around their middle: a sunflower, so any number fits evenly. */
+function gather(n: number) {
+  const seeds = Array.from({ length: n }, (_, i) => ({ x: 2.3 * Math.sqrt(i) * Math.cos(i * GOLDEN), y: 2.3 * Math.sqrt(i) * Math.sin(i * GOLDEN) }));
+  const middle = { x: seeds.reduce((t, p) => t + p.x, 0) / n, y: seeds.reduce((t, p) => t + p.y, 0) / n };
+  return seeds.map((p) => ({ x: p.x - middle.x, y: p.y - middle.y }));
+}
+
+const round = (n: number) => Math.round(n * 100) / 100;

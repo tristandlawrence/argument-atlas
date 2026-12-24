@@ -179,18 +179,16 @@ model VoiceVote {
   @@unique([voiceId, voterId])
 }
 
-// Two independent signals, per delta §6. Modelled as booleans (a deliberate
-// deviation from the reference mockups' "out of 5" score bars — see
-// requirements-delta.md §5/§6 vs. the shipped UI copy, resolved with the
-// project owner in favour of a plain yes/no vote displayed as a percentage).
-
+// Two independent signals, each on a five-point scale so that people can be
+// placed on the claim's graph by how strongly they answered.
 model ClaimVote {
   id              String   @id @default(cuid())
   claimId         String
   claim           Claim    @relation(fields: [claimId], references: [id])
   voterId         String
-  agree           Boolean
-  wellConstructed Boolean
+  // Each 1 to 5; see SCALE in src/lib/serialize.ts
+  agree           Int
+  wellConstructed Int
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 

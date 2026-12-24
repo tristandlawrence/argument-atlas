@@ -6,7 +6,7 @@ import { SourceReader, type SourcePreview } from "./SourceReader";
 import { TwoAxisPlot } from "./TwoAxisPlot";
 import { voteClaim, voteVoice } from "@/lib/api";
 import { IS_STATIC } from "@/lib/static";
-import { quadrantOf, type Voice, type VoteStats } from "@/lib/types";
+import { quadrantOf, type Score, type Voice, type VoteStats } from "@/lib/types";
 import styles from "./RateClaim.module.css";
 
 const STANCE: Record<Voice["stance"], { label: string; color: string }> = {
@@ -14,6 +14,9 @@ const STANCE: Record<Voice["stance"], { label: string; color: string }> = {
   CONTRADICTS: { label: "AGAINST", color: "var(--contradicts-ink)" },
   MIXED: { label: "MIXED", color: "var(--accent-ink)" },
 };
+
+const AGREE = ["Strongly disagree", "Disagree", "In between", "Agree", "Strongly agree"];
+const WELL_MADE = ["Very poorly", "Poorly", "In between", "Well", "Very well"];
 
 export function RateClaim({
   claimId,
@@ -32,10 +35,10 @@ export function RateClaim({
   source?: SourcePreview | null;
   onCloseSource?: () => void;
 }) {
-  const [agree, setAgree] = useState<boolean | null>(null);
-  const [well, setWell] = useState<boolean | null>(null);
+  const [agree, setAgree] = useState<Score | null>(null);
+  const [well, setWell] = useState<Score | null>(null);
 
-  async function set(nextAgree: boolean | null, nextWell: boolean | null) {
+  async function set(nextAgree: Score | null, nextWell: Score | null) {
     setAgree(nextAgree);
     setWell(nextWell);
     if (nextAgree !== null && nextWell !== null) {
@@ -47,48 +50,8 @@ export function RateClaim({
   const controls = (
     <>
       {IS_STATIC && <p className={styles.off}>Rating is off on this read-only copy.</p>}
-      <div className={styles.signalRow}>
-        <span className={styles.signalLabel}>Do you agree?</span>
-        <button
-          type="button"
-          disabled={IS_STATIC}
-          aria-pressed={agree === true}
-          className={`${styles.choice} ${agree === true ? styles.choiceActive : ""}`}
-          onClick={() => set(true, well)}
-        >
-          ▲ Yes
-        </button>
-        <button
-          type="button"
-          disabled={IS_STATIC}
-          aria-pressed={agree === false}
-          className={`${styles.choice} ${agree === false ? styles.choiceActive : ""}`}
-          onClick={() => set(false, well)}
-        >
-          ▼ No
-        </button>
-      </div>
-      <div className={styles.signalRow}>
-        <span className={styles.signalLabel}>Is it well made?</span>
-        <button
-          type="button"
-          disabled={IS_STATIC}
-          aria-pressed={well === true}
-          className={`${styles.choice} ${well === true ? styles.choiceActive : ""}`}
-          onClick={() => set(agree, true)}
-        >
-          ▲ Yes
-        </button>
-        <button
-          type="button"
-          disabled={IS_STATIC}
-          aria-pressed={well === false}
-          className={`${styles.choice} ${well === false ? styles.choiceActive : ""}`}
-          onClick={() => set(agree, false)}
-        >
-          ▼ No
-        </button>
-      </div>
+      <Scale question="Do you agree?" answers={AGREE} value={agree} onChange={(n) => set(n, well)} />
+      <Scale question="Is it well made?" answers={WELL_MADE} value={well} onChange={(n) => set(agree, n)} />
     </>
   );
 
@@ -107,7 +70,7 @@ export function RateClaim({
 
         <div>
           <ResultsGate claimId={claimId} instead={<ResultsNote raters={votes.raterCount} className={styles.hidden} />}>
-            <TwoAxisPlot dots={votes.scatter} voices={voices} variant="full" compelling={quadrantOf(votes) === "COMPELLING"} />
+            <TwoAxisPlot positions={votes.positions} voices={voices} variant="full" compelling={quadrantOf(votes) === "COMPELLING"} />
             <div className={styles.statsRow}>
               <span>
                 <strong>{votes.agreePct === null ? "—" : `${votes.agreePct}%`}</strong> agree
@@ -129,6 +92,35 @@ export function RateClaim({
           {controls}
         </SourceReader>
       )}
+    </div>
+  );
+}
+
+/** One question, answered from 1 to 5. Buttons, not radios, because arrowing through radios would vote on the way. */
+function Scale({ question, answers, value, onChange }: { question: string; answers: string[]; value: Score | null; onChange: (n: Score) => void }) {
+  return (
+    <div className={styles.scale} role="group" aria-label={question}>
+      <div className={styles.signalLabel}>{question}</div>
+      <div className={styles.steps}>
+        {answers.map((answer, i) => (
+          <button
+            key={answer}
+            type="button"
+            disabled={IS_STATIC}
+            aria-label={answer}
+            title={answer}
+            aria-pressed={value === i + 1}
+            className={`${styles.choice} ${value === i + 1 ? styles.choiceActive : ""}`}
+            onClick={() => onChange((i + 1) as Score)}
+          >
+            {i + 1}
+          </button>
+        ))}
+      </div>
+      <div className={styles.ends} aria-hidden="true">
+        <span>{answers[0]}</span>
+        <span>{answers[4]}</span>
+      </div>
     </div>
   );
 }

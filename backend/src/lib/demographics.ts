@@ -1,4 +1,5 @@
 import { prisma } from "./prisma.ts";
+import { isYes } from "./serialize.ts";
 
 const MIN_GROUP_SIZE = 20;
 
@@ -33,8 +34,8 @@ export async function claimVoteDemographicBreakdown(claimId: string, dimension: 
     if (!value) continue; // anonymous voters or unset profile fields carry no demographic signal
     const group = groups.get(value) ?? { total: 0, agree: 0, wellConstructed: 0 };
     group.total += 1;
-    if (vote.agree) group.agree += 1;
-    if (vote.wellConstructed) group.wellConstructed += 1;
+    if (isYes(vote.agree)) group.agree += 1;
+    if (isYes(vote.wellConstructed)) group.wellConstructed += 1;
     groups.set(value, group);
   }
 

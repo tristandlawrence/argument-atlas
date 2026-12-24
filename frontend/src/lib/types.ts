@@ -3,11 +3,17 @@ export type EvidenceStrength = "NONE" | "WEAK" | "MODERATE" | "STRONG";
 export type ConnectionRelation = "SUPPORTS" | "CONTRADICTS";
 export type ConnectionStrength = "TANGENTIAL" | "RELEVANT" | "DECISIVE";
 
+/** An answer to either question about a claim, from 1 (strongly no) to 5 (strongly yes). */
+export type Score = 1 | 2 | 3 | 4 | 5;
+
+/** How many people gave a claim this pair of answers. */
+export type Position = { agree: number; well: number; count: number };
+
 export type VoteStats = {
   raterCount: number;
   agreePct: number | null;
   wellConstructedPct: number | null;
-  scatter: { left: number; top: number }[];
+  positions: Position[];
 };
 
 export type OwnArgument = {
@@ -30,7 +36,7 @@ export type ClaimSummary = {
   raterCount: number;
   agreePct: number | null;
   wellConstructedPct: number | null;
-  scatter: { left: number; top: number }[];
+  positions: Position[];
   ownArguments: OwnArgument[];
 };
 
@@ -120,9 +126,6 @@ export type ClaimDetail = {
   revisions: Revision[];
 };
 
-/** Everyone who rated a claim, by whether they agree and whether they think it well made. */
-export type Raters = { agreeWell: number; agreePoor: number; disagreeWell: number; disagreePoor: number };
-
 export type ClaimListItem = {
   id: string;
   slug: string;
@@ -136,7 +139,7 @@ export type ClaimListItem = {
   raterCount: number;
   agreePct: number | null;
   wellConstructedPct: number | null;
-  raters: Raters;
+  positions: Position[];
   supportsCount: number;
   contradictsCount: number;
   usedInCount: number;

@@ -42,7 +42,7 @@ export function HoverCard({
             </div>
             {!inline && (
               <div style={{ width: 96, flexShrink: 0 }}>
-                <TwoAxisPlot dots={claim.scatter} variant="mini" />
+                <TwoAxisPlot positions={claim.positions} variant="mini" />
               </div>
             )}
           </div>

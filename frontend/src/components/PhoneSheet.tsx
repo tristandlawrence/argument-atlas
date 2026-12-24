@@ -147,7 +147,7 @@ function Detail({ row, onMutated }: { row: ConnectionRow; onMutated: () => void 
                 </span>
               </div>
               <div className={styles.plot} aria-hidden="true">
-                <TwoAxisPlot dots={claim.scatter} variant="mini" />
+                <TwoAxisPlot positions={claim.positions} variant="mini" />
               </div>
             </div>
           </ResultsGate>

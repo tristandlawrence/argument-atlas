@@ -1,6 +1,18 @@
 import "dotenv/config";
 import { PrismaClient } from "../generated/prisma/client.ts";
-import type { ClaimType, EvidenceStrength, ConnectionRelation, ConnectionStrength } from "../generated/prisma/enums.ts";
+import type {
+  ClaimStage,
+  ClaimType,
+  ConnectionRelation,
+  ConnectionStrength,
+  EvidenceStrength,
+  Place,
+  ProposalStatus,
+  VoiceStance,
+} from "../generated/prisma/enums.ts";
+import { adds } from "./seed-articles.ts";
+import { groups, type GroupDef, type GroupKey } from "./seed-groups.ts";
+import { newClaims, newConnections } from "./seed-new-debates.ts";
 
 /**
  * Seed data for Argument Atlas.
@@ -21,9 +33,14 @@ import type { ClaimType, EvidenceStrength, ConnectionRelation, ConnectionStrengt
  *     and are skipped entirely when SEED_DEMO_VOTES=false or NODE_ENV=production.
  *     Nothing here is a measurement of public opinion.
  *  6. Context prose is written for each claim, never templated.
+ *  7. A claim that is one party's version of another claim says so with
+ *     `wayOf`, and is listed under it as one of the ways of doing it.
+ *  8. A voice from a party, a minister or a candidate has the kind "party",
+ *     so the pages can label it.
  *
- * Six debates, deliberately clustered around energy and housing so that
- * cross-debate reuse is natural rather than forced.
+ * The first six debates cluster around energy and housing so that
+ * cross-debate reuse is natural rather than forced. The debates added in
+ * December 2026 are in seed-new-debates.ts.
  */
 
 const prisma = new PrismaClient();
@@ -80,7 +97,8 @@ type EvidenceType =
   | "Primary source"
   | "Personal / blog";
 
-type DemoVotes = { n: number; agree: number; well: number };
+/** `fresh` counts the people who say a voice makes a new argument. It has no meaning on a claim. */
+type DemoVotes = { n: number; agree: number; well: number; fresh?: number };
 
 /** A public piece that makes the argument. Not evidence; never affects the badge. */
 type VoiceDef = {
@@ -88,13 +106,36 @@ type VoiceDef = {
   outlet: string;
   author?: string;
   url: string;
-  kind: "op-ed" | "explainer" | "speech" | "submission" | "interview" | "blog" | "report" | "campaign";
-  stance: "SUPPORTS" | "CONTRADICTS" | "MIXED";
+  /** "party" is anything put out by a party, a minister or a candidate. */
+  kind: "op-ed" | "news" | "explainer" | "speech" | "submission" | "interview" | "blog" | "report" | "campaign" | "party";
+  stance: VoiceStance;
+  /** YYYY-MM-DD. Left out when the page gives no date, never guessed. */
+  publishedOn?: string;
+  /** The argument this piece adds that the debate did not already have, in the editors' words. */
+  newArgument?: string;
+  /** Whose party material this is. Required when the kind is "party". */
+  by?: GroupKey;
   /** Demo-only; a rated voice appears on the plot as a ring. */
   votes?: DemoVotes;
 };
 
-type ClaimDef = {
+/** What a party, council or group has said about a claim, dated and sourced. A record, not a rating. */
+type PositionDef = {
+  group: GroupKey;
+  stance: VoiceStance;
+  summary: string;
+  asOf?: string;
+  source: string;
+  url: string;
+};
+
+/** Where a debate is in its life. See requirements.md → Debate lifecycle. */
+type StageDef = { stage: ClaimStage; note: string; reviewOn: string };
+
+/** This claim is one specific version of a general proposal. */
+type WayOfDef = { claim: string; proposedBy: GroupKey; target: string; proposedOn?: string; status: ProposalStatus };
+
+export type ClaimDef = {
   key: string;
   title: string;
   oneLiner: string;
@@ -109,10 +150,16 @@ type ClaimDef = {
   /** Demo-only. Omit for a claim that should ship with no votes at all. */
   votes?: DemoVotes;
   voices?: VoiceDef[];
+  /** Set on a debate, and on a claim that is about somewhere else. Everything else takes the place of the debate it argues in. */
+  place?: Place;
+  /** Required on every debate. */
+  stage?: StageDef;
+  positions?: PositionDef[];
+  wayOf?: WayOfDef;
   contested?: { reason: string; hoursAgo: number; revertedBy: string[] };
 };
 
-type ConnDef = {
+export type ConnDef = {
   from: string;
   to: string;
   relation: ConnectionRelation;
@@ -131,7 +178,7 @@ type ConnDef = {
 const ENERGY = ["ENERGY"];
 const HOUSING = ["HOUSING"];
 
-const claims: ClaimDef[] = [
+const originalClaims: ClaimDef[] = [
   // ---------------------------------------------------------------------------
   // Debate 1 — nuclear ban
   // ---------------------------------------------------------------------------
@@ -143,6 +190,14 @@ const claims: ClaimDef[] = [
     type: "PROPOSAL",
     evidenceStrength: "MODERATE",
     tags: [...ENERGY, "CLIMATE"],
+    stage: { stage: "OPEN", note: "The ban stands. The Coalition has promised to repeal it, so the next federal election could change that.", reviewOn: "2027-09-30" },
+    positions: [
+      { group: "coalition", stance: "SUPPORTS", summary: "Would repeal every ban on nuclear power and let it compete for the same support as other energy.", asOf: "2026-09-23", source: "ABC News", url: "https://www.abc.net.au/news/2026-09-23/coalition-energy-plan-scrap-renewables-climate-laws/107184376" },
+      { group: "labor", stance: "CONTRADICTS", summary: "The energy minister calls nuclear power for data centres a pipe dream.", asOf: "2026-08-25", source: "The Nightly", url: "https://thenightly.com.au/politics/chris-bowen-declares-nuclear-to-power-data-centres-a-pipe-dream-ahead-of-national-cabinet-clash-over-energy-c-22772856" },
+      { group: "greens", stance: "CONTRADICTS", summary: "Policy is to prohibit nuclear power plants.", source: "Greens policy, as amended in June 2026", url: "https://greens.org.au/policies/nuclear-and-uranium" },
+      { group: "oneNation", stance: "SUPPORTS", summary: "Opposes the ban on commercial nuclear power and would move to repeal it.", asOf: "2026-11-07", source: "One Nation", url: "https://www.onenation.org.au/embracing-nuclear-energy-hydro-australia-future" },
+      { group: "climateCouncil", stance: "CONTRADICTS", summary: "Says nuclear is too slow, too costly and too risky for Australia.", asOf: "2026-07-13", source: "Climate Council", url: "https://www.climatecouncil.org.au/nuclear-power-stations-are-not-appropriate-for-australia-and-probably-never-will-be/" },
+    ],
     context:
       "Australia is the only G20 country with a legislated ban on nuclear power. The prohibition was inserted into [federal environment law](https://www.legislation.gov.au/C2004A00485/latest/text) and radiation-safety law in 1998 and 1999 as a condition of the Senate passing the bill that created the national radiation regulator ([Wikipedia overview](https://en.wikipedia.org/wiki/Nuclear_power_in_Australia)).\n\nThe question returned in 2024 when the federal opposition proposed government-owned reactors on coal sites. A [House select committee](https://en.wikipedia.org/wiki/Select_Committee_on_Nuclear_Energy) reported in February 2025 that nuclear was too expensive and too slow; the Coalition dissented. After losing the May 2025 election the Coalition dropped public ownership but, in its [September 2026 energy plan](https://www.abc.net.au/news/2026-09-23/coalition-energy-plan-scrap-renewables-climate-laws/107184376), pledged to repeal every legislative prohibition on nuclear and let it compete for the same underwriting as coal, gas and renewables. The new argument for repeal is demand from AI data centres.",
     disagreement:
@@ -168,14 +223,15 @@ const claims: ClaimDef[] = [
       { label: "Sep 2026", text: "The Coalition's energy plan pledges to repeal all nuclear prohibitions and to underwrite nuclear through the Capacity Investment Scheme, citing data-centre demand." },
     ],
     voices: [
-      { title: "Coalition vows to 'take a chainsaw' to climate laws and offshore wind", outlet: "ABC News", author: "Jake Evans", url: "https://www.abc.net.au/news/2026-09-23/coalition-energy-plan-scrap-renewables-climate-laws/107184376", kind: "report", stance: "MIXED", votes: { n: 3, agree: 2, well: 3 } },
-      { title: "Why nuclear energy is not worth the risk for Australia", outlet: "Climate Council", url: "https://www.climatecouncil.org.au/nuclear-power-stations-are-not-appropriate-for-australia-and-probably-never-will-be/", kind: "explainer", stance: "CONTRADICTS", votes: { n: 5, agree: 3, well: 3 } },
-      { title: "Chris Bowen declares nuclear to power data centres a 'pipe dream'", outlet: "The Nightly", author: "Caitlyn Rintoul", url: "https://thenightly.com.au/politics/chris-bowen-declares-nuclear-to-power-data-centres-a-pipe-dream-ahead-of-national-cabinet-clash-over-energy-c-22772856", kind: "report", stance: "CONTRADICTS" },
+      { title: "Repeal the red tape – switch on the future", outlet: "The Spectator Australia", author: "Fearghus Keogh", url: "https://www.spectator.com.au/2026/09/repeal-the-red-tape-switch-on-the-future/", kind: "op-ed", stance: "SUPPORTS", publishedOn: "2026-09-05" },
+      { title: "Coalition vows to 'take a chainsaw' to climate laws and offshore wind", outlet: "ABC News", author: "Jake Evans", url: "https://www.abc.net.au/news/2026-09-23/coalition-energy-plan-scrap-renewables-climate-laws/107184376", kind: "report", stance: "MIXED", publishedOn: "2026-09-23", votes: { n: 3, agree: 2, well: 3 } },
+      { title: "Why nuclear energy is not worth the risk for Australia", outlet: "Climate Council", url: "https://www.climatecouncil.org.au/nuclear-power-stations-are-not-appropriate-for-australia-and-probably-never-will-be/", kind: "explainer", stance: "CONTRADICTS", publishedOn: "2026-07-13", votes: { n: 5, agree: 3, well: 3 } },
+      { title: "Chris Bowen declares nuclear to power data centres a 'pipe dream'", outlet: "The Nightly", author: "Caitlyn Rintoul", url: "https://thenightly.com.au/politics/chris-bowen-declares-nuclear-to-power-data-centres-a-pipe-dream-ahead-of-national-cabinet-clash-over-energy-c-22772856", kind: "report", stance: "CONTRADICTS", publishedOn: "2026-08-25" },
       { title: "BHP wants Australia to scrap nuclear power ban", outlet: "Mining.com (Reuters)", url: "https://www.mining.com/web/bhp-wants-australia-to-scrap-nuclear-power-ban/", kind: "report", stance: "SUPPORTS", votes: { n: 4, agree: 2, well: 2 } },
       { title: "Submission to the NSW inquiry: lift the state nuclear prohibition", outlet: "Nuclear for Australia", url: "https://www.parliament.nsw.gov.au/lcdocs/submissions/95125/0126%20Nuclear%20for%20Australia.pdf", kind: "submission", stance: "SUPPORTS", votes: { n: 2, agree: 1, well: 1 } },
       { title: "Select Committee on Nuclear Energy: majority findings and Coalition dissent", outlet: "House of Representatives (via Wikipedia)", url: "https://en.wikipedia.org/wiki/Select_Committee_on_Nuclear_Energy", kind: "report", stance: "MIXED" },
-      { title: "No economic case: global experts say nuclear makes no sense in Australia", outlet: "RenewEconomy", url: "https://reneweconomy.com.au/no-economic-case-global-experts-say-nuclear-has-role-in-some-countries-but-makes-no-sense-in-australia/", kind: "report", stance: "CONTRADICTS" },
-      { title: "House debate on energy, 17 August 2026", outlet: "Parliament of Australia (via OpenAustralia)", url: "https://www.openaustralia.org.au/debates/?id=2026-08-17.155.1&m=769", kind: "speech", stance: "MIXED" },
+      { title: "No economic case: global experts say nuclear makes no sense in Australia", outlet: "RenewEconomy", author: "Giles Parkinson", url: "https://reneweconomy.com.au/no-economic-case-global-experts-say-nuclear-has-role-in-some-countries-but-makes-no-sense-in-australia/", kind: "report", stance: "CONTRADICTS", publishedOn: "2026-10-12" },
+      { title: "House debate on energy, 17 August 2026", outlet: "Parliament of Australia (via OpenAustralia)", url: "https://www.openaustralia.org.au/debates/?id=2026-08-17.155.1&m=769", kind: "speech", stance: "MIXED", publishedOn: "2026-08-17" },
     ],
     votes: { n: 17, agree: 7, well: 11 },
   },
@@ -232,16 +288,14 @@ const claims: ClaimDef[] = [
   },
   {
     key: "E-smr-none-built",
-    title: "No commercial small modular reactor has yet operated in a Western country, and the first United States project was cancelled in 2023",
+    title: "No commercial small modular reactor has yet operated in a Western country",
     oneLiner: "The designs being licensed overseas remain unbuilt; the most advanced US project collapsed on cost.",
     body: "Small modular reactors operate in Russia and China under state programs. In the United States, the NuScale project for a Utah utility consortium was cancelled in November 2023 after its estimated power price rose and subscribers withdrew. No Western SMR has reached commercial operation.",
     type: "FACT",
     evidenceStrength: "STRONG",
     tags: ENERGY,
-    context:
-      "The state of small modular reactor deployment is the factual test of the 'keep the option open' argument. Both sides accept the record; they differ on whether it describes a technology that is early or one that is failing.",
-    disagreement:
-      "Not disputed as fact. Supporters of SMRs argue first-of-a-kind cancellations are normal and later designs are progressing; critics argue the cancellation revealed costs no later design has yet escaped.",
+    context: "How far small reactors have come is the test of the argument for keeping the option open. People differ on whether the record describes a technology that is early or one that is failing.",
+    disagreement: "Supporters say cancelled first projects are normal and later designs are moving ahead. Critics say the cancelled United States project showed costs that no later design has escaped.",
     evidence: [
       {
         type: "Think tank / NGO",
@@ -337,10 +391,10 @@ const claims: ClaimDef[] = [
   },
   {
     key: "E-not-before-2040",
-    title: "A first Australian nuclear power reactor could not be generating electricity before 2040",
+    title: "Australia could not have a nuclear reactor generating electricity before 2040",
     oneLiner: "Legislation, licensing, site selection, workforce and construction each take years, and none has started.",
     body: "Starting from no regulator for power reactors, no licensed site and no construction supply chain, the sequence of repeal, regulatory design, licensing, approvals and a first-of-a-kind build is estimated by CSIRO and others at fifteen years or more. On that reckoning a decision taken now delivers first power around 2040 at the earliest.",
-    type: "FACT",
+    type: "OPINION",
     evidenceStrength: "MODERATE",
     tags: ENERGY,
     context:
@@ -392,7 +446,7 @@ const claims: ClaimDef[] = [
     context:
       "Barakah is cited by both sides. Proponents of nuclear point to it as proof that a newcomer can build quickly; opponents note that it relied on a non-democratic planning process, a single vendor relationship and conditions that do not transfer to Australia.",
     disagreement:
-      "The fact is not disputed. What is disputed is whether it bears on Australia: twelve years from a 2026 start still lands in the late 2030s, so the example narrows the gap without closing it.",
+      "Whether it bears on Australia is where people differ. Twelve years from a 2026 start still lands in the late 2030s, so the example narrows the gap without closing it.",
     evidence: [
       {
         type: "Think tank / NGO",
@@ -447,7 +501,7 @@ const claims: ClaimDef[] = [
   },
   {
     key: "E-ban-separate",
-    title: "Repealing the ban is a separate decision from building reactors; it removes a prohibition and commits to nothing",
+    title: "Repealing the ban is a separate decision from building reactors",
     oneLiner: "A repeal does not fund, site or approve a plant. It only stops the law from answering the question in advance.",
     body: "Every other generation technology is assessed on its merits through planning, environmental and safety approval. Repeal would put nuclear on the same footing. Any plant would still need a proponent, finance, a site, a licence and public consent.",
     type: "OPINION",
@@ -482,17 +536,23 @@ const claims: ClaimDef[] = [
   },
   {
     key: "E-unsafe",
-    title: "Nuclear power is too dangerous for Australia, as Chernobyl and Fukushima show",
-    oneLiner: "Two major accidents are offered as reason enough to keep the ban.",
-    body: "The two most serious nuclear accidents displaced hundreds of thousands of people and left land unusable for decades. Proponents of the ban argue that no economic case justifies exposing Australian communities to that category of risk.",
+    title: "A serious nuclear accident is too great a risk for Australia to take",
+    oneLiner: "Such accidents are rare, but the harm can last for decades and falls on people who did not choose it.",
+    body: "The accidents at Chernobyl and Fukushima forced large evacuations and left some land closed for decades. A rare event can still be a poor bet when the harm is this severe and lasts this long, and when other ways of making electricity do not carry it.",
     type: "OPINION",
-    evidenceStrength: "NONE",
+    evidenceStrength: "MODERATE",
     tags: ENERGY,
     context:
       "Safety is one of the oldest arguments against nuclear power. It covers the risk of a rare but severe accident, and who would carry that risk.",
     disagreement:
       "Opponents of this claim argue that reactor designs, regulation and siting have changed substantially since both accidents, and that per unit of electricity nuclear has a lower death toll than coal or gas. Supporters answer that averages understate the harm of a single severe accident, including long evacuations and land that cannot be used.",
-    evidence: [],
+    evidence: [
+      {
+        type: "Official report",
+        citation: "World Nuclear Association, Fukushima Daiichi Accident — evacuation and contamination",
+        url: "https://world-nuclear.org/information-library/safety-and-security/safety-of-plants/fukushima-daiichi-accident",
+      },
+    ],
     // Deliberately in the Weak quadrant: widely heard, poorly constructed, few agree once asked.
     votes: { n: 7, agree: 2, well: 1 },
   },
@@ -502,12 +562,20 @@ const claims: ClaimDef[] = [
   // ---------------------------------------------------------------------------
   {
     key: "R-gas",
-    title: "The east-coast gas reservation scheme starting in January 2028 will materially lower domestic gas prices",
+    title: "The gas reservation scheme will lower east-coast gas prices",
     oneLiner: "Parliament has passed a law reserving gas for domestic buyers. The question now is whether the scheme will do what it was announced to do.",
     body: "Parliament passed the scheme on 27 November 2026. From 1 January 2028 the largest LNG exporters must offer up to 20 per cent of their export volumes to Australian buyers, guided by a target of about 110 per cent of forecast domestic demand. The minister can reduce an exporter's obligation to protect export contracts signed by 22 December 2025. Western Australia is exempt. The government says prices will fall and has declined to say by how much.",
     type: "OPINION",
     evidenceStrength: "MODERATE",
     tags: [...ENERGY, "ECONOMY"],
+    stage: { stage: "DECIDED", note: "The law has passed. Whether prices fall can only be tested after the scheme starts on 1 January 2028.", reviewOn: "2028-01-01" },
+    positions: [
+      { group: "labor", stance: "SUPPORTS", summary: "Says the scheme will bring prices down, but has not said by how much.", asOf: "2026-05-07", source: "ABC News", url: "https://www.abc.net.au/news/2026-05-07/east-coast-gas-reservation-policy-announced-to-avert-shortages/106651532" },
+      { group: "greens", stance: "CONTRADICTS", summary: "Say a reservation does not guarantee cheaper gas. Want an export tax of at least 25 per cent instead.", asOf: "2026-11-26", source: "Greens release, via The National Tribune", url: "https://www.nationaltribune.com.au/labor-liberal-gas-reservation-deal-leaves-australians-shortchanged-by-billions/" },
+      { group: "coalition", stance: "MIXED", summary: "Backs a gas reservation and let the bill pass. Says it must lower prices through more supply and not price controls.", asOf: "2026-09-10", source: "Senator Susan McDonald", url: "https://susanmcdonald.com.au/labors-reservation-must-secure-more-gas-more-investment-and-cheaper-power/" },
+      { group: "oneNation", stance: "SUPPORTS", summary: "Says reserving gas would push local prices down, but opposes it because it would hurt onshore development.", source: "One Nation gas policy, July 2026", url: "https://assets.nationbuilder.com/onenation/pages/47805/attachments/original/1784168858/ON-GasPolicy.pdf" },
+      { group: "aep", stance: "CONTRADICTS", summary: "Says the scheme will put off investment in new supply.", asOf: "2026-05-19", source: "Mining Weekly (Reuters)", url: "https://www.miningweekly.com/article/australian-energy-producers-say-gas-review-falls-short-on-supply-goals-2026-05-19" },
+    ],
     context:
       "Until 2015 the east-coast market was isolated. The Gladstone export terminals linked domestic prices to Asian ones just as the Bass Strait fields began to decline, and east-coast prices roughly tripled. The competition regulator has run a [standing inquiry](https://www.accc.gov.au/inquiries-and-consultations/gas-inquiry-2017-30) since 2017; governments added an export-control mechanism, a price cap and a code of conduct, but not reservation.\n\nThat changed in 2026. A [Gas Market Review](https://industry.gov.au/news/australian-governments-gas-market-review-recommends-domestic-gas-reservation-policy) recommended reservation; on [7 May 2026](https://www.abc.net.au/news/2026-05-07/east-coast-gas-reservation-policy-announced-to-avert-shortages/106651532) the government announced a 20 per cent reservation of export volumes from July 2027, with pre-December-2025 contracts preserved. Producers split: APLNG and Shell accepted it, Santos opposed it. In September 2026 the rule was softened to reserve about 110 per cent of forecast domestic demand. The [law passed on 27 November](https://www.eutility.com.au/article/gas-reservation-bill-passes-parliament/) with Coalition support, and moved the start to 1 January 2028. See the [Wikipedia summary](https://en.wikipedia.org/wiki/Domestic_Gas_Reservation_Scheme_Australia_2027).",
     disagreement:
@@ -540,12 +608,12 @@ const claims: ClaimDef[] = [
       { label: "1 Jan 2028", text: "The obligation to supply domestic buyers is due to start." },
     ],
     voices: [
-      { title: "Gas export restrictions and better domestic prices promised under new east coast reservation policy", outlet: "ABC News", author: "Jane Norman", url: "https://www.abc.net.au/news/2026-05-07/east-coast-gas-reservation-policy-announced-to-avert-shortages/106651532", kind: "report", stance: "MIXED", votes: { n: 3, agree: 2, well: 3 } },
-      { title: "Australian gas exporters will be forced to set aside local supply for domestic users", outlet: "The Conversation", author: "Kevin Morrison, UTS", url: "https://theconversation.com/australian-gas-exporters-will-be-forced-to-set-aside-local-supply-for-domestic-users-282366", kind: "explainer", stance: "SUPPORTS", votes: { n: 4, agree: 3, well: 4 } },
+      { title: "Gas export restrictions and better domestic prices promised under new east coast reservation policy", outlet: "ABC News", author: "Jane Norman", url: "https://www.abc.net.au/news/2026-05-07/east-coast-gas-reservation-policy-announced-to-avert-shortages/106651532", kind: "report", stance: "MIXED", publishedOn: "2026-05-07", votes: { n: 3, agree: 2, well: 3 } },
+      { title: "Australian gas exporters will be forced to set aside local supply for domestic users", outlet: "The Conversation", author: "Kevin Morrison, UTS", url: "https://theconversation.com/australian-gas-exporters-will-be-forced-to-set-aside-local-supply-for-domestic-users-282366", kind: "explainer", stance: "SUPPORTS", publishedOn: "2026-05-07", votes: { n: 4, agree: 3, well: 4 } },
       { title: "Gas Market Review recommends domestic gas reservation policy", outlet: "Department of Industry, Science and Resources", url: "https://industry.gov.au/news/australian-governments-gas-market-review-recommends-domestic-gas-reservation-policy", kind: "report", stance: "SUPPORTS" },
-      { title: "Australian Energy Producers say gas review falls short on supply goals", outlet: "Mining Weekly (Reuters)", url: "https://www.miningweekly.com/article/australian-energy-producers-say-gas-review-falls-short-on-supply-goals-2026-05-19", kind: "report", stance: "CONTRADICTS", votes: { n: 2, agree: 0, well: 1 } },
-      { title: "Australia softens gas reserve rule for LNG exporters", outlet: "Mining Weekly (Reuters)", url: "https://www.miningweekly.com/article/australia-softens-gas-reserve-rule-for-lng-exporters-2026-09-10", kind: "report", stance: "MIXED" },
-      { title: "Santos boss Kevin Gallagher will take Feds 'at their word' on future of contracts under gas reservation policy", outlet: "The Nightly", url: "https://thenightly.com.au/business/santos-boss-kevin-gallagher-will-take-feds-at-their-word-on-future-of-contracts-under-gas-reservation-policy-c-22338808", kind: "interview", stance: "CONTRADICTS" },
+      { title: "Australian Energy Producers say gas review falls short on supply goals", outlet: "Mining Weekly (Reuters)", url: "https://www.miningweekly.com/article/australian-energy-producers-say-gas-review-falls-short-on-supply-goals-2026-05-19", kind: "report", stance: "CONTRADICTS", publishedOn: "2026-05-19", votes: { n: 2, agree: 0, well: 1 } },
+      { title: "Australia softens gas reserve rule for LNG exporters", outlet: "Mining Weekly (Reuters)", url: "https://www.miningweekly.com/article/australia-softens-gas-reserve-rule-for-lng-exporters-2026-09-10", kind: "report", stance: "MIXED", publishedOn: "2026-09-10" },
+      { title: "Santos boss Kevin Gallagher will take Feds 'at their word' on future of contracts under gas reservation policy", outlet: "The Nightly", author: "Matt Mckenzie", url: "https://thenightly.com.au/business/santos-boss-kevin-gallagher-will-take-feds-at-their-word-on-future-of-contracts-under-gas-reservation-policy-c-22338808", kind: "interview", stance: "CONTRADICTS", publishedOn: "2026-05-26" },
       { title: "Gas export project to stop dipping into domestic market", outlet: "Illawarra Mercury (AAP)", url: "https://www.illawarramercury.com.au/story/9347341/gas-export-project-to-stop-dipping-into-domestic-market/", kind: "report", stance: "SUPPORTS" },
     ],
     votes: { n: 12, agree: 6, well: 7 },
@@ -583,16 +651,16 @@ const claims: ClaimDef[] = [
   },
   {
     key: "E-softened-110",
-    title: "In September 2026 the reservation was recast to about 110 per cent of forecast domestic demand, and Santos is the only major east-coast producer not already supplying the domestic market",
-    oneLiner: "The softened rule reserves little beyond what two of the three ventures already sell locally.",
-    body: "Reuters reported that the government revised the scheme from a flat 20 per cent of export volumes to a reserve of roughly 110 per cent of estimated domestic demand. Industry welcomed the change while warning that oversupply could depress prices and deter new development. Of the three Queensland ventures, only Santos's GLNG does not supply significant volumes domestically.",
+    title: "The gas reserve is now set at about 110 per cent of forecast domestic demand",
+    oneLiner: "The September 2026 change ties the reserve to what Australians are expected to use, not to how much is exported.",
+    body: "Reuters reported in September 2026 that the government had moved from a flat 20 per cent of export volumes to a reserve of roughly 110 per cent of estimated domestic demand. Industry welcomed the change while warning that oversupply could depress prices and deter new development. The law passed in November 2026 kept the target.",
     type: "FACT",
     evidenceStrength: "MODERATE",
     tags: ENERGY,
     context:
       "The softening is the most recent move in the design fight and the clearest test of whether the scheme binds. The law passed in November 2026 kept a target of about 110 per cent.",
     disagreement:
-      "Agreed as a description of the change. Disputed is what it means: a sensible calibration to actual need, or a retreat that leaves the price problem where it was.",
+      "Some see a sensible adjustment to what the market needs. Others see a retreat that leaves the price problem where it was.",
     evidence: [
       {
         type: "Journalism",
@@ -601,6 +669,25 @@ const claims: ClaimDef[] = [
       },
     ],
     votes: { n: 5, agree: 4, well: 4 },
+  },
+
+  {
+    key: "E-santos-not-supplying",
+    title: "Santos runs the only Queensland gas export venture that sells little gas locally",
+    oneLiner: "The other two ventures already supply the domestic market.",
+    body: "Three ventures export gas from Queensland. Reporting on the September 2026 change said Australia Pacific LNG and Shell's QCLNG already sell significant volumes to Australian buyers, while Santos's GLNG does not. A reserve set close to demand therefore asks most of one company.",
+    type: "FACT",
+    evidenceStrength: "MODERATE",
+    tags: ENERGY,
+    context: "Who already supplies the local market decides how much new gas the reserve would bring to it.",
+    disagreement: "Some read this as a sign that the scheme targets the right company. Others say it shows how little new gas the scheme would add.",
+    evidence: [
+      {
+        type: "Journalism",
+        citation: "Mining Weekly (Reuters), 'Australia softens gas reserve rule for LNG exporters', 10 September 2026",
+        url: "https://www.miningweekly.com/article/australia-softens-gas-reserve-rule-for-lng-exporters-2026-09-10",
+      },
+    ],
   },
   {
     key: "E-southern-price-modelling",
@@ -651,7 +738,7 @@ const claims: ClaimDef[] = [
   },
   {
     key: "E-industry-split",
-    title: "Two of the three Queensland LNG ventures accepted a reservation scheme; only Santos opposed it",
+    title: "Two of the three Queensland gas exporters accepted a reservation scheme",
     oneLiner: "The industry's own split weakens the claim that reservation is unworkable.",
     body: "Reporting around the May 2026 announcement described the LNG industry as broadly supportive, chiefly to end ad hoc interventions by successive governments, with Australia Pacific LNG and Shell's QCLNG accepting the policy and Santos's GLNG preferring the status quo. GLNG is also the venture that has drawn most on domestic gas to meet export contracts.",
     type: "FACT",
@@ -659,8 +746,7 @@ const claims: ClaimDef[] = [
     tags: ENERGY,
     context:
       "Which producers objected, and why, is a useful check on the investment-deterrence argument: the objector is the venture with the least domestic supply and the most to lose.",
-    disagreement:
-      "Agreed as fact. Producers say acceptance was pragmatic, not endorsement; critics say it shows the scheme asks little of two of the three.",
+    disagreement: "Producers say they accepted it to end repeated government interventions, not because they liked it. Critics say it shows the scheme asks little of those two.",
     evidence: [
       {
         type: "Journalism",
@@ -723,7 +809,7 @@ const claims: ClaimDef[] = [
     context:
       "The revenue argument is the part of the tax case that does not depend on the price effect at all.",
     disagreement:
-      "Agreed in principle. Opponents say the revenue comes at the cost of investment in new supply, which is the same objection made to reservation.",
+      "Supporters say the public should share in the value of its own gas. Opponents say the revenue comes at the cost of investment in new supply, which is the same objection made to reservation.",
     evidence: [
       {
         type: "Journalism",
@@ -741,6 +827,7 @@ const claims: ClaimDef[] = [
     type: "OPINION",
     evidenceStrength: "WEAK",
     tags: ENERGY,
+    place: "WESTERN_AUSTRALIA",
     context:
       "The causal question behind the WA comparison. It is rarely separated out in public debate, where 'WA has reservation and cheap gas' is treated as settling the matter.",
     disagreement:
@@ -756,16 +843,16 @@ const claims: ClaimDef[] = [
   },
   {
     key: "E-wa-domgas",
-    title: "Western Australia requires LNG projects to reserve 15 per cent of production for the domestic market, and its gas prices have been well below the east coast's",
-    oneLiner: "The one Australian jurisdiction with reservation has had the cheapest domestic gas.",
+    title: "Western Australia reserves 15 per cent of LNG project gas for local buyers",
+    oneLiner: "It is the only state to have done so for years, and its gas has usually been cheaper than the east coast's.",
     body: "Since 2006 Western Australia has negotiated a 15 per cent domestic reservation into the approval of each LNG project. Through the east-coast price spikes of 2017 and 2022 its domestic wholesale prices stayed a fraction of eastern levels.",
     type: "FACT",
     evidenceStrength: "MODERATE",
     tags: ENERGY,
+    place: "WESTERN_AUSTRALIA",
     context:
       "Western Australia is a natural comparison because it is the only part of the country that has run the policy, and because its gas market is physically separate from the east coast's.",
-    disagreement:
-      "The price gap is agreed. The dispute is causation: Western Australia also has abundant, cheap offshore gas and a small domestic market, and compliance with its reservation has been described as poor, so the policy may deserve less credit than it gets.",
+    disagreement: "Supporters credit the policy for the price gap. Others credit cheap offshore gas and a small market, and point to reports that companies have not always supplied what they promised.",
     evidence: [
       {
         type: "Official report",
@@ -790,7 +877,7 @@ const claims: ClaimDef[] = [
     context:
       "The price rise is the event the whole reservation debate responds to. Manufacturers who use gas as a feedstock, not just a fuel, were hit hardest, and several closures were attributed to it.",
     disagreement:
-      "That prices rose is not disputed. Whether exports caused the rise, or merely coincided with declining southern fields and state moratoria on onshore gas, is where the argument sits.",
+      "Some say exports caused the rise. Others say it also reflects shrinking southern fields and state bans on onshore gas, which happened over the same years.",
     evidence: [
       {
         type: "Official report",
@@ -848,6 +935,14 @@ const claims: ClaimDef[] = [
     type: "PROPOSAL",
     evidenceStrength: "STRONG",
     tags: [...HOUSING, "TAX"],
+    stage: { stage: "DECIDED", note: "The law has passed and starts on 1 July 2027. The Coalition has promised to repeal it.", reviewOn: "2027-07-01" },
+    positions: [
+      { group: "labor", stance: "SUPPORTS", summary: "Wrote and passed the change.", asOf: "2026-06-25", source: "Australian Broker", url: "https://www.brokernews.com.au/news/breaking-news/negative-gearing-and-cgt-overhaul-becomes-law-289572.aspx" },
+      { group: "greens", stance: "SUPPORTS", summary: "Voted for it.", asOf: "2026-06-25", source: "Australian Broker", url: "https://www.brokernews.com.au/news/breaking-news/negative-gearing-and-cgt-overhaul-becomes-law-289572.aspx" },
+      { group: "coalition", stance: "CONTRADICTS", summary: "Has promised to repeal the property tax changes.", asOf: "2026-05-13", source: "The Nightly", url: "https://thenightly.com.au/politics/federal-budget-chalmers-braced-for-liar-accusations-as-coalition-pledges-to-repeal-property-tax-changes-c-22279880" },
+      { group: "oneNation", stance: "CONTRADICTS", summary: "Would allow it on new and existing homes, for up to two properties an investor.", asOf: "2026-10-19", source: "The Nightly", url: "https://thenightly.com.au/politics/pauline-hanson-declares-one-nation-will-reverse-labors-budget-taxes-and-restore-negative-gearing-c-23040418" },
+      { group: "propertyCouncil", stance: "CONTRADICTS", summary: "Says it will shrink investment and the supply of new homes.", asOf: "2026-06-15", source: "Property Council", url: "https://www.propertycouncil.com.au/media-releases/property-council-opening-statement-tax-hikes-will-shrink-investment-confidence-and-new-project-supply" },
+    ],
     context:
       "Australia is unusual in letting rental losses offset wage income without limit. With the capital gains discount introduced in 1999, this made a loss-making rental a tax-effective way to hold an appreciating asset ([Wikipedia](https://en.wikipedia.org/wiki/Negative_gearing_in_Australia)). The concession was quarantined in 1985 and restored in 1987; a new-builds-only policy lost the 2016 and 2019 elections; the prime minister ruled out changes during the 2025 campaign.\n\nIn February 2026 Treasury was [reported to be modelling options](https://www.abc.net.au/news/2026-02-27/labor-not-ruling-out-negative-gearing-changes/106395074). The May budget adopted new-builds-only with grandfathering. Treasury's secretary told the Senate the measures mainly [change who owns housing](https://thenightly.com.au/politics/jenny-wilkinson-says-labor-tax-changes-will-reallocate-housing-as-investors-pull-back-c-22353594) rather than how much is built; the property industry's commissioned modelling forecasts higher rents and fewer homes. The [bill passed](https://www.brokernews.com.au/news/breaking-news/negative-gearing-and-cgt-overhaul-becomes-law-289572.aspx) on 25 June 2026 with Greens support.",
     disagreement:
@@ -887,14 +982,16 @@ const claims: ClaimDef[] = [
       { label: "1 Jul 2027", text: "The negative gearing and capital gains changes are due to take effect." },
     ],
     voices: [
-      { title: "Labor not ruling out negative gearing changes", outlet: "ABC News", author: "Tom Crowley", url: "https://www.abc.net.au/news/2026-02-27/labor-not-ruling-out-negative-gearing-changes/106395074", kind: "report", stance: "MIXED" },
-      { title: "Jenny Wilkinson says Labor tax changes will reallocate housing as investors pull back", outlet: "The Nightly", author: "Katina Curtis", url: "https://thenightly.com.au/politics/jenny-wilkinson-says-labor-tax-changes-will-reallocate-housing-as-investors-pull-back-c-22353594", kind: "report", stance: "MIXED", votes: { n: 3, agree: 2, well: 3 } },
+      { title: "Negative gearing tax breaks could finally be tightened in the May budget. What options are on the table?", outlet: "The Conversation", author: "Rachel Ong ViforJ", url: "https://theconversation.com/negative-gearing-tax-breaks-could-finally-be-tightened-in-the-may-budget-what-options-are-on-the-table-281020", kind: "explainer", stance: "SUPPORTS", publishedOn: "2026-04-27" },
+      { title: "Negative gearing reforms expose a new housing trap", outlet: "Independent Australia", author: "Ha Nguyen", url: "https://independentaustralia.net/politics/politics-display/negative-gearing-reforms-expose-a-new-housing-trap,21392", kind: "op-ed", stance: "MIXED", publishedOn: "2026-08-06", newArgument: "Letting existing investors keep the concession gives them a reason never to sell.", votes: { n: 4, agree: 3, well: 3, fresh: 3 } },
+      { title: "Labor not ruling out negative gearing changes", outlet: "ABC News", author: "Tom Crowley", url: "https://www.abc.net.au/news/2026-02-27/labor-not-ruling-out-negative-gearing-changes/106395074", kind: "report", stance: "MIXED", publishedOn: "2026-02-27" },
+      { title: "Jenny Wilkinson says Labor tax changes will reallocate housing as investors pull back", outlet: "The Nightly", author: "Katina Curtis", url: "https://thenightly.com.au/politics/jenny-wilkinson-says-labor-tax-changes-will-reallocate-housing-as-investors-pull-back-c-22353594", kind: "report", stance: "MIXED", publishedOn: "2026-05-29", votes: { n: 3, agree: 2, well: 3 } },
       { title: "Hot property: negative gearing and capital gains tax reform", outlet: "Grattan Institute", author: "John Daley and Danielle Wood", url: "https://grattan.edu.au/report/hot-property/", kind: "report", stance: "SUPPORTS", votes: { n: 5, agree: 4, well: 5 } },
-      { title: "Opening statement to the Senate inquiry: tax hikes will shrink investment, confidence and new project supply", outlet: "Property Council of Australia", author: "Mike Zorbas", url: "https://www.propertycouncil.com.au/media-releases/property-council-opening-statement-tax-hikes-will-shrink-investment-confidence-and-new-project-supply", kind: "submission", stance: "CONTRADICTS", votes: { n: 3, agree: 1, well: 2 } },
+      { title: "Opening statement to the Senate inquiry: tax hikes will shrink investment, confidence and new project supply", outlet: "Property Council of Australia", author: "Mike Zorbas", url: "https://www.propertycouncil.com.au/media-releases/property-council-opening-statement-tax-hikes-will-shrink-investment-confidence-and-new-project-supply", kind: "submission", stance: "CONTRADICTS", publishedOn: "2026-06-15", votes: { n: 3, agree: 1, well: 2 } },
       { title: "Changes to negative gearing bad news for new housing", outlet: "Property Council of Australia", url: "https://www.propertycouncil.com.au/uncategorized/changes-to-negative-gearing-bad-news-for-new-housing", kind: "op-ed", stance: "CONTRADICTS" },
-      { title: "Tax changes could cut 45,000 homes and push up rents, industry leaders warn", outlet: "Elite Agent", url: "https://eliteagent.com/tax-changes-could-cut-45000-homes-and-push-up-rents-industry-leaders-warn", kind: "report", stance: "CONTRADICTS" },
-      { title: "Treasury modelling of negative gearing and a cap at two properties", outlet: "Property Investment Professionals of Australia", url: "https://pipa.asn.au/negative-gearing-law-changes-effects/", kind: "blog", stance: "CONTRADICTS" },
-      { title: "Second reading debate, Treasury Laws Amendment (Tax Reform No. 1) Bill 2026", outlet: "Parliament of Australia (via OpenAustralia)", url: "https://www.openaustralia.org.au/debates/?id=2026-06-03.112.2&m=567", kind: "speech", stance: "MIXED" },
+      { title: "Tax changes could cut 45,000 homes and push up rents, industry leaders warn", outlet: "Elite Agent", author: "Catherine Nikas-Boulos", url: "https://eliteagent.com/tax-changes-could-cut-45000-homes-and-push-up-rents-industry-leaders-warn", kind: "report", stance: "CONTRADICTS", publishedOn: "2026-03-24" },
+      { title: "Treasury modelling of negative gearing and a cap at two properties", outlet: "Property Investment Professionals of Australia", url: "https://pipa.asn.au/negative-gearing-law-changes-effects/", kind: "blog", stance: "CONTRADICTS", publishedOn: "2026-03-14" },
+      { title: "Second reading debate, Treasury Laws Amendment (Tax Reform No. 1) Bill 2026", outlet: "Parliament of Australia (via OpenAustralia)", url: "https://www.openaustralia.org.au/debates/?id=2026-06-03.112.2&m=567", kind: "speech", stance: "MIXED", publishedOn: "2026-06-03" },
     ],
     votes: { n: 14, agree: 8, well: 9 },
   },
@@ -1080,7 +1177,7 @@ const claims: ClaimDef[] = [
     context:
       "Australia's rental market is unusual in how little of it is institutional. This shapes every argument about investor incentives: there is no large alternative landlord class to absorb a change in individual investors' behaviour.",
     disagreement:
-      "Not disputed as a fact. The disagreement is about what follows: whether reliance on individual landlords is a reason to protect their incentives, or a structural weakness to be addressed directly.",
+      "Some say relying on individual landlords is a reason to protect their incentives. Others call it a weakness that should be fixed directly.",
     evidence: [
       {
         type: "Official data",
@@ -1092,18 +1189,24 @@ const claims: ClaimDef[] = [
   },
   {
     key: "H-foreign-buyers",
-    title: "Foreign buyers are the main reason house prices are out of reach",
-    oneLiner: "Overseas money bidding up Australian homes is blamed for the affordability gap.",
-    body: "Foreign purchasers, particularly in new apartment developments and prestige suburbs, are widely believed to be a major source of price pressure. Proponents argue that tightening foreign investment rules would do more for affordability than changing tax concessions for local investors.",
+    title: "Foreign buyers push up the price of new homes",
+    oneLiner: "Overseas buyers add demand in the market where first-home buyers and investors also compete.",
+    body: "Foreign buyers have mostly been limited to new homes, so their demand is concentrated there. Supporters of this claim say that extra demand raises prices in the areas where those homes are built, and that official figures miss purchases made through local relatives or companies.",
     type: "OPINION",
-    evidenceStrength: "NONE",
+    evidenceStrength: "MODERATE",
     tags: HOUSING,
     context:
       "Foreign buyers are already restricted to new dwellings and pay additional duties and fees. The argument is about how much their purchases still add to prices.",
     disagreement:
       "Critics point to the regulator's own figures on the volume of approved foreign purchases and argue they are too small to drive a national market. Supporters argue the official figures understate purchases made through local intermediaries.",
-    evidence: [],
-    // Deliberately in the Partisan quadrant: popular, weakly constructed, no evidence attached.
+    evidence: [
+      {
+        type: "Official report",
+        citation: "Wokker and Swieringa, Foreign Investment and Residential Property Price Growth, Australian Treasury — postcodes with more approvals had faster price growth",
+        url: "https://treasury.gov.au/publication/foreign-investment-and-residential-property-price-growth",
+      },
+    ],
+    // Deliberately in the Partisan quadrant: popular, and rated as poorly made.
     votes: { n: 8, agree: 6, well: 2 },
   },
   {
@@ -1154,16 +1257,22 @@ const claims: ClaimDef[] = [
   // ---------------------------------------------------------------------------
   {
     key: "R-migration",
-    title: "Net overseas migration should be held below 200,000 a year",
-    oneLiner: "Whether the federal government should cap net arrivals below the levels of the past decade and well below the post-pandemic peak.",
-    body: "Net overseas migration is arrivals minus departures of people who stay, or leave, for at least twelve months. It averaged just over 200,000 a year in the decade before the pandemic and exceeded 500,000 in 2022–23. The proposal is a cap of 200,000, which would require the government to manage the student, temporary-work and permanent programs together to hit it.",
+    title: "Australia should reduce net overseas migration",
+    oneLiner: "All three biggest parties now promise a lower number. They disagree about how low, how fast and who would miss out.",
+    body: "Net overseas migration is arrivals minus departures of people who stay, or leave, for at least twelve months. It averaged just over 200,000 a year in the decade before the pandemic, passed 500,000 in 2022–23 and was 286,410 in the year to June 2026. This debate asks whether it should come down further because of government decisions. The parties' numbers are argued separately, under Ways of doing this.",
     type: "PROPOSAL",
     evidenceStrength: "MODERATE",
     tags: ["IMMIGRATION", ...HOUSING],
+    stage: { stage: "OPEN", note: "Each party has a number and none is law. The next budget will update the forecasts.", reviewOn: "2027-05-31" },
+    positions: [
+      { group: "labor", stance: "SUPPORTS", summary: "Expects the number to fall to 245,000 in 2026–27 and 225,000 a year after that.", asOf: "2026-12-17", source: "InDaily (AAP)", url: "https://www.indailysa.com.au/news/just-in/2026/12/17/net-migration-falls-to-lowest-level-since-pandemic" },
+      { group: "coalition", stance: "SUPPORTS", summary: "100,000 a year for two years, then 130,000, then 160,000.", asOf: "2026-10-06", source: "The Nightly", url: "https://thenightly.com.au/australia/coalition-immigration-policy-what-angus-taylors-migration-cuts-mean-for-you-c-22975122" },
+      { group: "oneNation", stance: "SUPPORTS", summary: "More departures than arrivals for three years, then 130,000 a year.", asOf: "2026-10-14", source: "The Conversation", url: "https://theconversation.com/australia-has-3-competing-migration-policies-the-problem-none-are-based-in-evidence-293945" },
+      { group: "greens", stance: "CONTRADICTS", summary: "Does not propose a cut. Would raise the humanitarian intake to 50,000 a year.", asOf: "2026-06-19", source: "SBS News", url: "https://www.sbs.com.au/news/article/migration-policy-labor-coalition-greens-one-nation/7dsd8r7y9" },
+    ],
     context:
       "Australia sets an annual permanent migration program but does not directly cap [net overseas migration](https://www.abs.gov.au/statistics/people/population/overseas-migration/latest-release), most of which is temporary: students, working-holiday makers and temporary skilled workers. The post-pandemic rebound pushed net migration above 500,000 in 2022–23. At the 2025 election the Coalition pledged to cut it to 160,000. It [now proposes](https://thenightly.com.au/australia/coalition-immigration-policy-what-angus-taylors-migration-cuts-mean-for-you-c-22975122) 100,000 a year for two years, rising to 160,000 by the fourth. One Nation proposes more departures than arrivals for three years, then a cap of 130,000. The [May 2026 budget](https://kpmg.com/xx/en/our-insights/gms-flash-alert/2026/flash-alert-2026-124.html) forecasts 295,000 for 2025–26, 245,000 for 2026–27 and 225,000 a year from 2027–28.\n\nAll three plans rely on fewer international students or their families. A [2026 planning level of 295,000](https://theconversation.com/australias-student-caps-will-ease-up-in-2026-but-times-will-still-be-tough-for-international-education-262521) new students applies through visa-processing 'slow lanes' because the Senate rejected legislated caps in 2024; the Coalition proposes 240,000; and from [2 October 2026](https://www.ed.events/post/international-students-australias-intensifying-migration-debate) most student visa applicants may no longer bring partners or children.",
-    disagreement:
-      "Supporters of a cap say lower migration would ease pressure on housing and rents. Opponents say the 2022–23 peak was a rebound that is already passing, and that a cap would cost skills, income and export revenue. The budget forecasts are 25,000 to 45,000 a year above 200,000. People also disagree about who would make up that cut: students, other temporary workers or the permanent program.",
+    disagreement: "Supporters of a cut say it would ease pressure on housing and services. Opponents say the number is already falling, and that going further would cost skills, income and export revenue and speed up decline in regional towns. People who want a cut also disagree about its size, and about whether students, other temporary workers or the permanent program should carry it.",
     evidence: [
       {
         type: "Official data",
@@ -1186,16 +1295,20 @@ const claims: ClaimDef[] = [
       { label: "May 2026", text: "The budget forecasts net overseas migration of 245,000 in 2026–27 and 225,000 a year from 2027–28." },
       { label: "2 Oct 2026", text: "Student visa changes limit onshore applications and bar most applicants from bringing partners or children." },
       { label: "Oct 2026", text: "The Coalition proposes net migration of 100,000 a year for two years, rising to 160,000 by year four. One Nation has proposed net-negative migration for three years, then a 130,000 cap." },
+      { label: "17 Dec 2026", text: "Official figures show net migration of 44,702 in the June quarter, the lowest since late 2021, and 286,410 over the year." },
     ],
     voices: [
-      { title: "Australia's student caps will ease up in 2026, but times will still be tough for international education", outlet: "The Conversation", author: "Andrew Norton, Monash University", url: "https://theconversation.com/australias-student-caps-will-ease-up-in-2026-but-times-will-still-be-tough-for-international-education-262521", kind: "explainer", stance: "MIXED", votes: { n: 3, agree: 2, well: 3 } },
-      { title: "Don't blame migrants for the housing crisis", outlet: "Grattan Institute", url: "https://grattan.edu.au/news/dont-blame-migrants-for-the-housing-crisis", kind: "op-ed", stance: "CONTRADICTS", votes: { n: 4, agree: 2, well: 3 } },
-      { title: "Cutting permanent migration may make housing cheaper, but it will definitely make us poorer", outlet: "Grattan Institute", url: "https://grattan.edu.au/news/cutting-permanent-migration-may-make-housing-cheaper-but-it-will-definitely-make-us-poorer/", kind: "op-ed", stance: "CONTRADICTS" },
-      { title: "Slow migration to help renters", outlet: "Grattan Institute", url: "https://grattan.edu.au/news/slow-migration-to-help-renters", kind: "op-ed", stance: "SUPPORTS", votes: { n: 3, agree: 2, well: 3 } },
-      { title: "Migration: the faulty forecast", outlet: "The New Daily", url: "https://www.thenewdaily.com.au/opinion/2026/01/25/migration-faulty-forecast", kind: "op-ed", stance: "SUPPORTS" },
+      { title: "Australia has 3 competing migration policies. The problem? None are based in evidence", outlet: "The Conversation", author: "Peter McDonald", url: "https://theconversation.com/australia-has-3-competing-migration-policies-the-problem-none-are-based-in-evidence-293945", kind: "explainer", stance: "MIXED", publishedOn: "2026-10-14", votes: { n: 5, agree: 4, well: 4, fresh: 2 } },
+      { title: "The migration debate has a big blind spot: much of regional Australia is shrinking", outlet: "The Conversation", author: "Stewart Lockie, Nick Osbaldiston and Rana Dadpour", url: "https://theconversation.com/the-migration-debate-has-a-big-blind-spot-much-of-regional-australia-is-shrinking-293692", kind: "explainer", stance: "CONTRADICTS", publishedOn: "2026-10-07", newArgument: "A national cut aimed at city housing would shrink regional towns that already struggle.", votes: { n: 5, agree: 4, well: 5, fresh: 4 } },
+      { title: "Net migration falls to lowest level since pandemic", outlet: "InDaily (AAP)", author: "AAP", url: "https://www.indailysa.com.au/news/just-in/2026/12/17/net-migration-falls-to-lowest-level-since-pandemic", kind: "news", stance: "MIXED", publishedOn: "2026-12-17" },
+      { title: "Australia's student caps will ease up in 2026, but times will still be tough for international education", outlet: "The Conversation", author: "Andrew Norton, Monash University", url: "https://theconversation.com/australias-student-caps-will-ease-up-in-2026-but-times-will-still-be-tough-for-international-education-262521", kind: "explainer", stance: "MIXED", publishedOn: "2025-08-05", votes: { n: 3, agree: 2, well: 3 } },
+      { title: "Don't blame migrants for the housing crisis", outlet: "Grattan Institute", author: "Brendan Coates", url: "https://grattan.edu.au/news/dont-blame-migrants-for-the-housing-crisis", kind: "op-ed", stance: "CONTRADICTS", publishedOn: "2023-05-22", votes: { n: 4, agree: 2, well: 3 } },
+      { title: "Cutting permanent migration may make housing cheaper, but it will definitely make us poorer", outlet: "Grattan Institute", author: "Brendan Coates and Trent Wiltshire", url: "https://grattan.edu.au/news/cutting-permanent-migration-may-make-housing-cheaper-but-it-will-definitely-make-us-poorer/", kind: "op-ed", stance: "CONTRADICTS", publishedOn: "2024-06-11" },
+      { title: "Slow migration to help renters", outlet: "Grattan Institute", author: "Brendan Coates and Trent Wiltshire", url: "https://grattan.edu.au/news/slow-migration-to-help-renters", kind: "op-ed", stance: "SUPPORTS", publishedOn: "2023-11-28", votes: { n: 3, agree: 2, well: 3 } },
+      { title: "Migration: the faulty forecast", outlet: "The New Daily", url: "https://www.thenewdaily.com.au/opinion/2026/01/25/migration-faulty-forecast", kind: "op-ed", stance: "SUPPORTS", publishedOn: "2026-01-25" },
       { title: "The state of migration in Australia", outlet: "CEDA", url: "https://www.ceda.com.au/research-and-policy/research/population/the-state-of-migration-in-australia", kind: "report", stance: "MIXED" },
-      { title: "International students caught in Australia's intensifying migration debate", outlet: "EdEvents News", url: "https://www.ed.events/post/international-students-australias-intensifying-migration-debate", kind: "report", stance: "CONTRADICTS" },
-      { title: "Australia is expected to add another 1.4 million people over the next four years", outlet: "The Nightly", url: "https://thenightly.com.au/politics/australia/australia-is-expected-to-add-another-14-million-people-over-the-next-four-years-c-22273759", kind: "report", stance: "MIXED" },
+      { title: "International students caught in Australia's intensifying migration debate", outlet: "EdEvents News", url: "https://www.ed.events/post/international-students-australias-intensifying-migration-debate", kind: "report", stance: "CONTRADICTS", publishedOn: "2026-11-07" },
+      { title: "Australia is expected to add another 1.4 million people over the next four years", outlet: "The Nightly", author: "Stephen Johnson", url: "https://thenightly.com.au/politics/australia/australia-is-expected-to-add-another-14-million-people-over-the-next-four-years-c-22273759", kind: "report", stance: "MIXED", publishedOn: "2026-05-12" },
     ],
     votes: { n: 18, agree: 9, well: 9 },
   },
@@ -1208,9 +1321,9 @@ const claims: ClaimDef[] = [
     evidenceStrength: "STRONG",
     tags: ["IMMIGRATION"],
     context:
-      "The number is the starting point of the current debate, and both sides use it. It is cited by supporters of a cap as evidence the system is out of control and by opponents as evidence of an obvious one-off.",
+      "The number is the starting point of the current debate, and both sides use it. It is cited by supporters of a cut as a sign the system is out of control and by opponents as a one-off.",
     disagreement:
-      "The figure itself is not contested. Its meaning is: whether it describes a new normal or a rebound.",
+      "Some read it as a new normal. Others read it as a rebound that will not be repeated.",
     evidence: [
       {
         type: "Official data",
@@ -1229,9 +1342,9 @@ const claims: ClaimDef[] = [
     evidenceStrength: "MODERATE",
     tags: ["IMMIGRATION"],
     context:
-      "This is the standard explanation of the record year and the government's own account of it. It matters because a cap justified by an exceptional year may be set with that year in mind.",
+      "This is the standard explanation of the record year and the government's own account of it. It matters because a cut justified by an exceptional year may be set with that year in mind.",
     disagreement:
-      "The mechanism is agreed. What is disputed is how far the number falls on its own and how fast, and whether 'back to the 2010s average' is itself too high.",
+      "People differ on how far and how fast the number falls on its own, and on whether the 2010s average was itself too high.",
     evidence: [
       {
         type: "Official report",
@@ -1243,16 +1356,16 @@ const claims: ClaimDef[] = [
   },
   {
     key: "M-cap-needs-student-cuts",
-    title: "Holding net overseas migration below 200,000 would require large cuts to international student numbers",
-    oneLiner: "Students are the biggest component of net migration, so a cap of this size is mostly a cap on them.",
-    body: "Permanent skilled and family visas are already capped and make up a minority of net migration. The remainder is dominated by students, with working-holiday makers and temporary skilled workers behind them. Holding the total below 200,000 while keeping the permanent program at current levels would leave most of the cut to fall on international students, the largest temporary group.",
-    type: "FACT",
+    title: "Cutting migration means large cuts to international student numbers",
+    oneLiner: "Students are the biggest part of net migration, so a cut of any size falls mostly on them.",
+    body: "Permanent visas are already capped and make up a minority of net migration. Most of the rest is students, followed by working-holiday makers and temporary skilled workers. Keeping the permanent program at its current size leaves students to carry most of any cut.",
+    type: "OPINION",
     evidenceStrength: "MODERATE",
     tags: ["IMMIGRATION", "EDUCATION"],
     context:
-      "Students are the largest temporary group, so any cap raises the question of how many fewer would come. That makes this claim central to whether a cap is worth its cost.",
+      "Students are the largest temporary group, so any cut raises the question of how many fewer would come. That makes this claim central to whether a cut is worth its cost.",
     disagreement:
-      "Some say the numbers leave no other way to reach the cap. Others say the cut could fall on other temporary visas or the permanent program, or that more departures would do part of the work.",
+      "Some say the numbers leave no other way. Others say the cut could fall on other temporary visas or the permanent program, or that more departures would do part of the work.",
     evidence: [
       {
         type: "Official report",
@@ -1278,7 +1391,7 @@ const claims: ClaimDef[] = [
     context:
       "The export framing is how the sector describes itself and how the national accounts record it. Critics note that much of the spending is on rent and goods that would otherwise be consumed locally, and that the net benefit is smaller than the gross figure.",
     disagreement:
-      "The figure is accepted. Whether it represents a benefit to Australians or mainly to universities, and how much of it would be lost under a cap, is disputed.",
+      "Some say the benefit goes to all Australians. Others say it goes mainly to universities. People also differ on how much a cut would cost.",
     evidence: [
       {
         type: "Official data",
@@ -1299,7 +1412,7 @@ const claims: ClaimDef[] = [
     context:
       "Shortage lists are the formal basis for skilled visa eligibility, which is why they feature in every migration debate. They record employers' reported difficulty hiring, not an independent measure of need.",
     disagreement:
-      "That the lists say this is agreed. Whether reported shortages reflect genuine scarcity or wages set too low to attract local workers is the dispute, and it does not resolve on the data alone.",
+      "Some say the lists show real scarcity. Others say wages are set too low to attract local workers, and the lists cannot tell the two apart.",
     evidence: [
       {
         type: "Official report",
@@ -1311,16 +1424,16 @@ const claims: ClaimDef[] = [
   },
   {
     key: "M-skilled-minority",
-    title: "Permanent skilled visas make up a minority of net overseas migration; students and other temporary entrants make up most of it",
-    oneLiner: "A cap on total net migration need not touch the skilled program at all.",
-    body: "The permanent skilled stream is set each year in the budget and has run at roughly 130,000 to 140,000 places, many granted to people already in the country. Net overseas migration is several times larger and is driven mainly by temporary arrivals. A cap could therefore be met without reducing the skilled intake.",
+    title: "Permanent skilled visas make up a minority of net overseas migration",
+    oneLiner: "Students and other temporary entrants make up most of it, so a cut need not touch the skilled program.",
+    body: "The permanent skilled stream is set each year in the budget and has run at roughly 130,000 to 140,000 places, many granted to people already in the country. Net overseas migration is several times larger and is driven mainly by temporary arrivals. The total could therefore fall without reducing the skilled intake.",
     type: "FACT",
     evidenceStrength: "STRONG",
     tags: ["IMMIGRATION"],
     context:
       "The distinction between the permanent program, which the government sets, and net overseas migration, which it mostly does not, is lost in much public debate. It changes what a cap would actually cut.",
     disagreement:
-      "The composition is not disputed. The argument is whether the skilled program could realistically be held harmless under a cap, given that many skilled visas go to former students.",
+      "Some say the skilled program can be left alone while the total falls. Others say it cannot, because many skilled visas go to former students.",
     evidence: [
       {
         type: "Official report",
@@ -1331,9 +1444,9 @@ const claims: ClaimDef[] = [
   },
   {
     key: "M-take-jobs",
-    title: "Migrants take jobs that would otherwise go to Australian-born workers",
-    oneLiner: "The oldest argument against migration, stated plainly.",
-    body: "Each job filled by a migrant is, on this view, a job not filled by someone already here. Supporters of a cap argue that lower migration would push employers to train and hire locally and lift wages for Australian workers.",
+    title: "High migration weakens the pay and prospects of some local workers",
+    oneLiner: "The effect is said to fall on particular jobs and industries, not on everyone.",
+    body: "Employers who can recruit from overseas have less reason to train local workers or to raise pay to attract them. Any effect would be strongest where migrants and locals compete for the same entry-level jobs, even if the economy as a whole gains.",
     type: "OPINION",
     evidenceStrength: "NONE",
     tags: ["IMMIGRATION", "LABOUR"],
@@ -1363,15 +1476,15 @@ const claims: ClaimDef[] = [
   {
     key: "M-budget-forecast",
     title: "The May 2026 budget forecasts net overseas migration falling to 245,000 in 2026–27 and 225,000 a year from 2027–28",
-    oneLiner: "The number is already heading back to its pre-pandemic range without a cap.",
-    body: "Budget forecasts put net overseas migration at 295,000 in 2025–26, 245,000 in 2026–27 and 225,000 a year thereafter, roughly the level of the decade before the pandemic. Treasury's long-run assumption is about 235,000. A cap of 200,000 would therefore bind by 25,000 to 45,000 a year on current forecasts.",
+    oneLiner: "On these forecasts the number returns to its pre-pandemic range.",
+    body: "Budget forecasts put net overseas migration at 295,000 in 2025–26, 245,000 in 2026–27 and 225,000 a year thereafter, roughly the level of the decade before the pandemic. Treasury's long-run assumption is about 235,000.",
     type: "FACT",
     evidenceStrength: "STRONG",
     tags: ["IMMIGRATION"],
     context:
       "Forecasts of net migration have been wrong before, in both directions, which is the main reason sceptics do not take the glide path at face value.",
     disagreement:
-      "Agreed as the budget's figure. Disputed is whether it will be met: one line of commentary says the long-run forecast is too low, another that the decline is already visible in the data.",
+      "Some say the forecast is too low, as earlier ones were. Others say the fall is already visible in the data.",
     evidence: [
       {
         type: "Official data",
@@ -1388,16 +1501,15 @@ const claims: ClaimDef[] = [
   },
   {
     key: "M-grattan-rents",
-    title: "Grattan Institute estimates each unexpected extra 100,000 migrants lifts rents by about 1 per cent, and that cutting net migration to 160,000 would leave rents about 6 per cent lower after a decade",
+    title: "Cutting net migration to 160,000 would lower rents by about 6 per cent over a decade",
     oneLiner: "The best-known estimate of how much migration moves rents: real, and modest.",
     body: "Grattan's analysis of the Coalition's 2025 pledge found that holding net overseas migration at 160,000 a year would leave rents about 6 per cent lower than otherwise after ten years, and that cutting permanent skilled visas alone would leave them about 2.5 per cent lower, at a significant cost to incomes. It also noted the federal government has little direct control over net migration, which is driven by uncapped temporary visas.",
-    type: "FACT",
+    type: "OPINION",
     evidenceStrength: "MODERATE",
     tags: ["IMMIGRATION", ...HOUSING],
     context:
       "This figure is cited by both sides: supporters of a cap as proof the effect is real, opponents as proof it is small relative to supply measures.",
-    disagreement:
-      "Agreed as Grattan's estimate. Disputed is whether a 6 per cent rent difference after a decade is worth the economic cost Grattan also estimates.",
+    disagreement: "Supporters of a cut say a 6 per cent fall matters to renters. Opponents say it is small after ten years, and point to the loss of income that Grattan also estimates.",
     evidence: [
       {
         type: "Think tank / NGO",
@@ -1409,16 +1521,15 @@ const claims: ClaimDef[] = [
   },
   {
     key: "M-soft-caps",
-    title: "The 2026 international student planning level of 295,000 is not legally enforceable; it works through visa-processing slow lanes because the Senate rejected formal caps in 2024",
-    oneLiner: "The lever a migration cap would pull is an administrative one, not a law.",
+    title: "The limit on new international students is a visa-processing target, not a law",
+    oneLiner: "The 2026 level is 295,000. It works by slowing visas once a provider nears its share.",
     body: "After the Senate blocked legislated caps in November 2024, the government set 'national planning levels' for new international students and enforced them by slowing visa processing once a provider reaches 80 per cent of its allocation. The level rose from 270,000 in 2025 to 295,000 in 2026, with the Australian Tertiary Education Commission due to take over regulation of higher-education numbers from 2027.",
     type: "FACT",
     evidenceStrength: "STRONG",
     tags: ["IMMIGRATION", "EDUCATION"],
     context:
       "How student numbers are actually controlled bears on whether a hard net-migration cap could be delivered at all, and on who would bear it.",
-    disagreement:
-      "Agreed as a description. Disputed is whether soft caps are a workable substitute for a legislated number or an invitation to miss it.",
+    disagreement: "Some say soft limits work well enough and can be adjusted quickly. Others say a limit without a law behind it will be missed.",
     evidence: [
       {
         type: "Journalism",
@@ -1464,16 +1575,16 @@ const claims: ClaimDef[] = [
   // ---------------------------------------------------------------------------
   {
     key: "R-approvals",
-    title: "The 2025 overhaul of national environment law will deliver faster approvals without weakening protection",
-    oneLiner: "The reforms have passed. The last stage took effect on 1 December 2026. Whether they do both of the things promised is the question now.",
+    title: "The new environment law will speed up project approvals",
+    oneLiner: "The last stage took effect on 1 December 2026. This asks about speed. Protection for nature is a separate debate.",
     body: "The Environment Protection Reform Act passed on 28 November 2025 after a Labor–Greens deal, creating a National Environmental Protection Agency, national environmental standards, a streamlined assessment pathway and a ministerial national-interest exemption. Fossil fuel projects are excluded from the fast track and the exemption. The EPA began on 1 July 2026; the final stage, including the faster assessment pathway, took effect on 1 December 2026.",
     type: "OPINION",
     evidenceStrength: "STRONG",
     tags: ["ENVIRONMENT", "ECONOMY"],
+    stage: { stage: "DECIDED", note: "The faster path opened on 1 December 2026. Early decisions will show whether it is faster.", reviewOn: "2027-12-01" },
     context:
       "The [Environment Protection and Biodiversity Conservation Act](https://en.wikipedia.org/wiki/Environment_Protection_and_Biodiversity_Conservation_Act_1999) was reviewed twice since 2000 and both reviews, most recently the [2020 Samuel Review](https://epbcactreview.environment.gov.au/), found it slow and failing the environment. A first reform attempt stalled in 2024.\n\nThe second passed in November 2025 with Greens support, in exchange for excluding coal and gas from the streamlined pathway and the national-interest exemption, keeping the water trigger federal, and ending the native-forest logging exemption from July 2027 ([EDO summary](https://www.edo.org.au/2025/11/28/historic-environment-reforms-what-happened-in-parliament-and-what-comes-next/)). A [Senate committee](https://corrs.com.au/insights/epbc-act-reforms-senate-committee-recommendations) reporting in 2026 backed the package but asked for published limits on the national-interest power. The [final stage](https://www.nortonrosefulbright.com/en-au/insights/publications/2026/12/epbc-act-reforms-the-final-tranche-of-the-reforms-is-now-in-force) took effect on 1 December 2026, with four national standards made and a First Nations engagement standard still being developed.",
-    disagreement:
-      "The government and renewable developers say faster decisions and national standards can go together. Environment groups such as the Environmental Defenders Office object that final discretion over high-impact projects still rests with the minister, through the national-interest exemption and direction over the agency. There is also disagreement about which kinds of projects the faster routes could let through.",
+    disagreement: "The government and renewable developers say shorter time limits and clear standards will bring decisions sooner. Others say much of the delay happens before a project is formally lodged, where no time limit applies, and that the slowest lane now holds the gas projects other policies rely on.",
     evidence: [
       {
         type: "Official report",
@@ -1496,12 +1607,16 @@ const claims: ClaimDef[] = [
       { label: "1 Jul 2026", text: "The National Environmental Protection Agency and Environment Information Australia are established." },
       { label: "1 Dec 2026", text: "The final stage takes effect, including the streamlined assessment pathway. Four national environmental standards are in place." },
     ],
+    positions: [
+      { group: "labor", stance: "SUPPORTS", summary: "Says a streamlined pathway will significantly cut the time for projects that give enough information up front.", asOf: "2025-11-27", source: "Labor", url: "https://alp.org.au/news/albanese-government-to-pass-historic-environmental-reforms" },
+      { group: "coalition", stance: "CONTRADICTS", summary: "Before the final changes, one of its MPs told Parliament the bills would create more bureaucracy.", asOf: "2025-11-04", source: "Andrew Wallace MP, speech to Parliament", url: "https://andrewwallacemp.com.au/?p=10918" },
+      { group: "oneNation", stance: "MIXED", summary: "Says it would fast-track renewables by letting projects skip full assessment.", source: "One Nation", url: "https://www.onenation.org.au/environment-protection-bill" },
+    ],
     voices: [
-      { title: "Historic environment reforms: what happened in parliament and what comes next", outlet: "Environmental Defenders Office", url: "https://www.edo.org.au/2025/11/28/historic-environment-reforms-what-happened-in-parliament-and-what-comes-next/", kind: "explainer", stance: "MIXED", votes: { n: 4, agree: 2, well: 4 } },
-      { title: "EPBC Act reforms: Senate committee recommendations", outlet: "Corrs Chambers Westgarth", url: "https://corrs.com.au/insights/epbc-act-reforms-senate-committee-recommendations", kind: "explainer", stance: "MIXED" },
+      { title: "Historic environment reforms: what happened in parliament and what comes next", outlet: "Environmental Defenders Office", url: "https://www.edo.org.au/2025/11/28/historic-environment-reforms-what-happened-in-parliament-and-what-comes-next/", kind: "explainer", stance: "MIXED", publishedOn: "2025-11-28", votes: { n: 4, agree: 2, well: 4 } },
+      { title: "EPBC Act reforms: Senate committee recommendations", outlet: "Corrs Chambers Westgarth", url: "https://corrs.com.au/insights/epbc-act-reforms-senate-committee-recommendations", kind: "explainer", stance: "MIXED", publishedOn: "2026-04-29" },
       { title: "Environment protection reforms", outlet: "Department of Climate Change, Energy, the Environment and Water", url: "https://www.dcceew.gov.au/environment/epbc/epbc-act-reform", kind: "report", stance: "SUPPORTS" },
-      { title: "Wind and solar developers hope for faster decisions after 11th-hour nature deal between Labor and Greens", outlet: "RenewEconomy", url: "https://reneweconomy.com.au/wind-and-solar-developers-hope-for-faster-decisions-after-11th-hour-nature-deal-between-labor-and-greens/", kind: "report", stance: "SUPPORTS", votes: { n: 3, agree: 2, well: 2 } },
-      { title: "Environment Protection Reform Bill 2025: community objections", outlet: "Pittwater Online News", url: "https://www.pittwateronlinenews.com/Environment-Protection-Reform-Bill-2025-Nov2025.php", kind: "blog", stance: "CONTRADICTS", votes: { n: 2, agree: 1, well: 1 } },
+      { title: "Wind and solar developers hope for faster decisions after 11th-hour nature deal between Labor and Greens", outlet: "RenewEconomy", author: "Rachel Williamson", url: "https://reneweconomy.com.au/wind-and-solar-developers-hope-for-faster-decisions-after-11th-hour-nature-deal-between-labor-and-greens/", kind: "report", stance: "SUPPORTS", publishedOn: "2025-11-27", votes: { n: 3, agree: 2, well: 2 } },
       { title: "Environmental law overhaul sparks political storm in Canberra", outlet: "SBS News", url: "https://www.sbs.com.au/news/podcast-episode/environmental-law-overhaul-sparks-political-storm-in-canberra/9up0q8zqm", kind: "interview", stance: "MIXED" },
       { title: "EPBC Act reforms passed", outlet: "Lander & Rogers", url: "https://www.landers.com.au/legal-insights-news/epbc-act-reforms-passed", kind: "explainer", stance: "MIXED" },
       { title: "Australian Parliament passes key reforms to Australia's national environmental laws", outlet: "White & Case", url: "https://www.whitecase.com/insight-alert/australian-parliament-passes-key-reforms-australias-national-environmental-laws", kind: "explainer", stance: "SUPPORTS" },
@@ -1519,7 +1634,7 @@ const claims: ClaimDef[] = [
     context:
       "The review was commissioned by a government sympathetic to industry and is nonetheless cited approvingly by environment groups, because it was equally damning about the Act's environmental record. It is the common reference point for everyone in the reform debate.",
     disagreement:
-      "The finding itself is not disputed. What is disputed is which of the review's remedies to adopt: it recommended standards and an independent regulator, not deadlines.",
+      "Industry reads the finding as a case for deadlines. Others note that the review recommended standards and an independent regulator instead.",
     evidence: [
       {
         type: "Official report",
@@ -1625,7 +1740,7 @@ const claims: ClaimDef[] = [
     evidenceStrength: "STRONG",
     tags: ["ENVIRONMENT", "GOVERNANCE"],
     context: "The order in which the power and its limits arrived is a large part of why trust in it is low.",
-    disagreement: "Not disputed as fact. The government said guidance would follow; critics say it should have come first.",
+    disagreement: "The government said guidance would follow. Critics say it should have come first.",
     evidence: [
       {
         type: "Think tank / NGO",
@@ -1663,10 +1778,10 @@ const claims: ClaimDef[] = [
   },
   {
     key: "A-fossil-largest-impacts",
-    title: "Coal and gas projects account for the largest and least reversible impacts the Act assesses, on water, land and climate",
+    title: "Coal and gas projects do the largest and least reversible damage the law assesses",
     oneLiner: "The reason the exclusion targets these projects first.",
     body: "Large coal mines and unconventional gas fields are the projects for which the Act's water trigger was created, and the only class of project whose scope 1 and 2 emissions must now be disclosed. Their footprints, groundwater effects and operating lives are the largest in the assessment system.",
-    type: "FACT",
+    type: "OPINION",
     evidenceStrength: "MODERATE",
     tags: ["ENVIRONMENT", ...ENERGY],
     context: "The factual basis for treating fossil fuel projects as a class rather than case by case.",
@@ -1810,7 +1925,7 @@ const claims: ClaimDef[] = [
     evidenceStrength: "MODERATE",
     tags: ["ENVIRONMENT", "DEFENCE"],
     context: "Precedent arguments cut both ways here: the AUKUS exemption was itself contested by environment groups.",
-    disagreement: "Agreed as what the government said. Critics answer that a one-off Act debated in Parliament is a different thing from a standing ministerial power.",
+    disagreement: "The government says the power is meant for cases like this. Critics answer that a one-off Act debated in Parliament is a different thing from a standing ministerial power.",
     evidence: [
       {
         type: "Think tank / NGO",
@@ -1822,14 +1937,14 @@ const claims: ClaimDef[] = [
   },
   {
     key: "A-epa-independence",
-    title: "The new Environmental Protection Agency has no independent board, and can be directed by the minister when exercising delegated approval powers",
+    title: "The minister can direct the new environment agency when it approves projects",
     oneLiner: "An EPA was the reform's centrepiece; how independent it is remains contested.",
     body: "The agency gets assessment and approval powers only when the minister delegates them, and when acting under delegation it can be directed. Under its own enforcement powers it is free of direction but must answer a ministerial statement of expectations. Its chief executive is appointed by the Governor-General on the minister's advice; there is no board.",
     type: "FACT",
     evidenceStrength: "STRONG",
     tags: ["ENVIRONMENT", "GOVERNANCE"],
     context: "Environment groups campaigned for an independent regulator for a decade; what they got is a regulator independent in enforcement and answerable in approvals.",
-    disagreement: "Not disputed as a description. Disputed is whether this is independence enough, and whether approval powers should ever have been left with the minister.",
+    disagreement: "Critics say an agency that can be directed is not independent. Supporters say elected ministers should answer for approvals, and that the agency is free of direction when it enforces the law.",
     evidence: [
       {
         type: "Think tank / NGO",
@@ -1867,7 +1982,7 @@ const claims: ClaimDef[] = [
     evidenceStrength: "MODERATE",
     tags: ["ENVIRONMENT", "ECONOMY"],
     context: "Statutory clocks measure only the part of the process they cover, which is why the pre-referral claim below still matters.",
-    disagreement: "Agreed as the design. Disputed is how often the clock will be stopped, as it routinely was under the old Act.",
+    disagreement: "Supporters expect decisions to come sooner. Critics expect the clock to be stopped often, as it was under the old Act.",
     evidence: [
       {
         type: "Think tank / NGO",
@@ -1889,6 +2004,7 @@ const claims: ClaimDef[] = [
     type: "PROPOSAL",
     evidenceStrength: "MODERATE",
     tags: [...HOUSING, "TRANSPORT", "LOCAL"],
+    stage: { stage: "OPEN", note: "Rules differ by state and council. Victoria has already removed minimums near frequent public transport.", reviewOn: "2027-06-30" },
     context:
       "Parking minimums date from the mid-twentieth century and were set to keep new buildings from pushing cars onto the street ([Wikipedia: parking mandates](https://en.wikipedia.org/wiki/Parking_mandates)). They are now identified as a large hidden cost of housing: Grattan's May 2026 report [Wasted space](https://grattan.edu.au/report/wasted-space/) estimates they add roughly $70,000 to a two-bedroom apartment in Sydney, $62,000 in Melbourne and up to $137,000 in Perth, and that Australia builds more than a billion dollars of unused off-street parking a year.\n\nSome Australian governments have moved. [Victoria removed minimums](https://www.premier.vic.gov.au/yes-more-homes-and-yes-more-local-infrastructure) near high-frequency public transport in December 2025, and New South Wales' low- and mid-rise housing rules limit councils' ability to refuse projects on parking grounds. Grattan wants states to override council minimums everywhere.",
     disagreement:
@@ -1908,13 +2024,12 @@ const claims: ClaimDef[] = [
     ],
     voices: [
       { title: "Wasted space: Axe car-parking rules to ease the housing crisis", outlet: "Grattan Institute", author: "Aruna Sathanapally, Ashleigh Chang, Dominic Behrens and Matthew Bowes", url: "https://grattan.edu.au/report/wasted-space/", kind: "report", stance: "SUPPORTS", votes: { n: 5, agree: 4, well: 5 } },
-      { title: "Axe car-parking rules to cut the cost of housing", outlet: "Grattan Institute", url: "https://grattan.edu.au/axe-car-parking-rules-to-cut-the-cost-of-housing/", kind: "op-ed", stance: "SUPPORTS" },
-      { title: "Yes to more homes and yes to more local infrastructure", outlet: "Premier of Victoria", url: "https://www.premier.vic.gov.au/yes-more-homes-and-yes-more-local-infrastructure", kind: "speech", stance: "SUPPORTS", votes: { n: 2, agree: 1, well: 1 } },
-      { title: "Car parking rules for apartments are wasting space and billions of dollars", outlet: "WhichCar", url: "https://www.whichcar.com.au/news/car-parking-rules-apartments-wasting-space-money-grattan-institute", kind: "report", stance: "MIXED" },
-      { title: "Australia's $1 billion car park problem has an answer", outlet: "Drive", url: "https://www.drive.com.au/caradvice/australias-1-billion-car-park-problem-has-an-answer/", kind: "op-ed", stance: "SUPPORTS" },
-      { title: "'Separate the house from the car': proposal to scrap parking for apartments near public transport", outlet: "CarAdvice", url: "https://www.caradvice.com.au/caradvice/apartment-parking-rules-victoria/", kind: "report", stance: "MIXED", votes: { n: 3, agree: 2, well: 2 } },
+      { title: "Axe car-parking rules to cut the cost of housing", outlet: "Grattan Institute", author: "Georgia Folker", url: "https://grattan.edu.au/axe-car-parking-rules-to-cut-the-cost-of-housing/", kind: "op-ed", stance: "SUPPORTS", publishedOn: "2026-05-19" },
+      { title: "Yes to more homes and yes to more local infrastructure", outlet: "Premier of Victoria (former Labor government)", url: "https://www.premier.vic.gov.au/yes-more-homes-and-yes-more-local-infrastructure", kind: "party", by: "vicLabor", stance: "SUPPORTS", publishedOn: "2025-12-02", votes: { n: 2, agree: 1, well: 1 } },
+      { title: "Car parking rules for apartments are wasting space and billions of dollars", outlet: "WhichCar", url: "https://www.whichcar.com.au/news/car-parking-rules-apartments-wasting-space-money-grattan-institute", kind: "report", stance: "MIXED", publishedOn: "2026-05-20" },
+      { title: "Australia's $1 billion car park problem has an answer", outlet: "Drive", author: "Ethan Cardinal", url: "https://www.drive.com.au/caradvice/australias-1-billion-car-park-problem-has-an-answer/", kind: "op-ed", stance: "SUPPORTS", publishedOn: "2026-05-27" },
       { title: "Unlocking Victorian development with modernised car parking requirements", outlet: "Urbis", url: "https://urbis.com.au/perspectives/unlocking-victorian-development-with-modernised-car-parking-requirements", kind: "explainer", stance: "SUPPORTS" },
-      { title: "How parking rules add $137,000 to a new home", outlet: "Australian Broker", url: "https://www.brokernews.com.au/news/breaking-news/how-parking-rules-add-137000-to-a-new-home-289380.aspx", kind: "report", stance: "SUPPORTS" },
+      { title: "How parking rules add $137,000 to a new home", outlet: "Australian Broker", author: "Mina Martin", url: "https://www.brokernews.com.au/news/breaking-news/how-parking-rules-add-137000-to-a-new-home-289380.aspx", kind: "report", stance: "SUPPORTS", publishedOn: "2026-05-20" },
     ],
     votes: { n: 12, agree: 6, well: 7 },
   },
@@ -1945,16 +2060,16 @@ const claims: ClaimDef[] = [
   },
   {
     key: "P-auckland",
-    title: "Auckland removed minimum parking requirements citywide in 2016, and new developments near frequent transit have since provided markedly less parking",
+    title: "New Auckland homes near frequent transport have fewer car spaces since minimums ended",
     oneLiner: "The closest large-scale natural experiment in a comparable city.",
     body: "The Auckland Unitary Plan, operative from late 2016, removed minimum parking requirements across the city. Subsequent research found that developments near frequent public transport built substantially fewer spaces per dwelling, while those in car-dependent areas continued to provide roughly what they had before.",
     type: "FACT",
     evidenceStrength: "MODERATE",
     tags: [...HOUSING, "TRANSPORT"],
+    place: "WORLD",
     context:
       "Auckland is the reference case for Australian councils because its housing market, car ownership and urban form are similar. It is also the case opponents study for evidence of street-parking spillover.",
-    disagreement:
-      "The change in parking provision is well documented. Whether it reduced housing costs, and whether it worsened on-street parking in affected suburbs, are still being argued over.",
+    disagreement: "People disagree about what followed: whether homes became cheaper, and whether street parking became harder to find.",
     evidence: [
       {
         type: "Primary source",
@@ -2005,7 +2120,7 @@ const claims: ClaimDef[] = [
     context:
       "This claim limits the geography of the proposal rather than opposing it outright: it suggests removal makes sense near frequent transit and little sense elsewhere, which is roughly what Auckland's experience showed.",
     disagreement:
-      "The travel data is not disputed. Whether it argues for keeping minimums in those suburbs, or for letting developers there build parking anyway because buyers will demand it, is where the two sides part.",
+      "Some say it is a reason to keep minimums in those suburbs. Others say developers there will build parking anyway, because buyers want it.",
     evidence: [
       {
         type: "Official data",
@@ -2017,7 +2132,7 @@ const claims: ClaimDef[] = [
   },
   {
     key: "P-market-provides",
-    title: "Developers still build parking where buyers want it; minimums only bind where demand is below the mandate",
+    title: "Developers still build parking where buyers want it",
     oneLiner: "A minimum changes nothing where people want cars, and forces waste where they do not.",
     body: "In car-dependent suburbs, apartments without parking do not sell, so developers build it whether or not it is required. The minimum only has an effect where buyers would accept less parking than the rule demands, which is exactly where it is most costly and least useful.",
     type: "OPINION",
@@ -2031,12 +2146,13 @@ const claims: ClaimDef[] = [
   },
   {
     key: "P-street-vacant",
-    title: "Up to 40 per cent of residential and on-street parking in inner Melbourne sits empty at night, and most street spaces are used by residents who already have off-street parking",
-    oneLiner: "The spillover fear meets the occupancy data.",
+    title: "Many car spaces in inner Melbourne sit empty at night",
+    oneLiner: "Government and Grattan figures put it at up to 40 per cent.",
     body: "Victoria's government cited up to 40 per cent of inner-Melbourne residential car parks sitting empty when it changed its rules, and Grattan's report found a similar share of on-street spaces vacant overnight, with most of the occupied ones used by residents who also have a garage or driveway. If the street is that underused, new residents' cars have somewhere to go.",
     type: "FACT",
     evidenceStrength: "MODERATE",
     tags: [...HOUSING, "TRANSPORT"],
+    place: "VICTORIA",
     context:
       "This is the first systematic Australian evidence on the question the spillover objection turns on. It covers inner Melbourne; whether it generalises to middle suburbs is open.",
     disagreement:
@@ -2063,6 +2179,7 @@ const claims: ClaimDef[] = [
     type: "FACT",
     evidenceStrength: "MODERATE",
     tags: HOUSING,
+    place: "VICTORIA",
     context:
       "This answers the claim that minimums rarely bind because developers build parking anyway: in Melbourne they build to the line and no further.",
     disagreement:
@@ -2084,10 +2201,11 @@ const claims: ClaimDef[] = [
     type: "FACT",
     evidenceStrength: "STRONG",
     tags: [...HOUSING, "TRANSPORT"],
+    place: "VICTORIA",
     context:
       "A live Australian trial of the proposal, roughly a year old. Its results, on provision, prices and street parking, are what the next round of this debate will be about.",
     disagreement:
-      "Agreed as fact. Opponents note it is limited to well-served areas; Grattan argues that limitation is the next thing to remove.",
+      "Opponents note that it is limited to areas with good transport. Grattan argues that this limit should go next.",
     evidence: [
       {
         type: "Primary source",
@@ -2128,7 +2246,7 @@ const claims: ClaimDef[] = [
 // `from` is the child (the argument), `to` is the parent it bears on.
 // =============================================================================
 
-const connections: ConnDef[] = [
+const originalConnections: ConnDef[] = [
   // --- nuclear ---------------------------------------------------------------
   { from: "E-gencost", to: "R-nuclear", relation: "CONTRADICTS", strength: "DECISIVE", reason: "If nuclear is the most expensive option, the main argument for lifting the ban loses its footing.", votes: [7, 3, 2] },
   { from: "E-not-in-time", to: "R-nuclear", relation: "CONTRADICTS", strength: "DECISIVE", contentiousAsOf: "2026-11-14", reason: "The case for repeal is made in terms of this decade's problems; if nuclear cannot touch them, the case has to be remade on other grounds.", votes: [6, 3, 1] },
@@ -2192,36 +2310,33 @@ const connections: ConnDef[] = [
   { from: "H-private-landlords", to: "H-rents-rise", relation: "SUPPORTS", strength: "RELEVANT", reason: "If individuals supply most rentals, a change to their incentives acts on most of the stock.", votes: [2, 4, 1] },
 
   // --- migration -------------------------------------------------------------
-  { from: "H-supply-lagged", to: "R-migration", relation: "SUPPORTS", strength: "DECISIVE", reason: "Housing pressure is the central argument for a cap; without a supply shortfall the case largely dissolves.", votes: [6, 3, 1] },
-  { from: "M-nom-double", to: "R-migration", relation: "SUPPORTS", strength: "RELEVANT", reason: "Shows the recent intake was far above the proposed cap, which is the problem the proposal names.", votes: [2, 4, 1] },
-  { from: "M-entitled-to-decide", to: "R-migration", relation: "SUPPORTS", strength: "TANGENTIAL", reason: "Supports the right to set a cap, without saying what the number should be.", votes: [2, 2, 5] },
-  { from: "M-take-jobs", to: "R-migration", relation: "SUPPORTS", strength: "TANGENTIAL", reason: "If it is true, a cap would leave more jobs for local workers.", votes: [1, 2, 4] },
-  { from: "M-catch-up", to: "R-migration", relation: "CONTRADICTS", strength: "RELEVANT", reason: "If the record year corrects itself, a permanent cap is a response to a temporary condition.", votes: [3, 4, 2] },
-  { from: "M-cap-needs-student-cuts", to: "R-migration", relation: "CONTRADICTS", strength: "DECISIVE", contentiousAsOf: "2026-11-14", reason: "Names the cost of the proposal; whether it is acceptable is what the debate actually turns on.", votes: [4, 3, 1] },
-  { from: "M-shortages", to: "R-migration", relation: "CONTRADICTS", strength: "RELEVANT", reason: "A cap that reached skilled migration would worsen shortages; whether it need reach them is argued below.", votes: [2, 4, 2] },
+  { from: "H-supply-lagged", to: "R-migration", relation: "SUPPORTS", strength: "DECISIVE", reason: "Housing pressure is the main reason given for a cut.", votes: [6, 3, 1] },
+  { from: "M-nom-double", to: "R-migration", relation: "SUPPORTS", strength: "RELEVANT", reason: "Shows how far above its usual level the intake went.", votes: [2, 4, 1] },
+  { from: "M-entitled-to-decide", to: "R-migration", relation: "SUPPORTS", strength: "TANGENTIAL", reason: "Supports the right to set a limit, without saying what the number should be.", votes: [2, 2, 5] },
+  { from: "M-take-jobs", to: "R-migration", relation: "SUPPORTS", strength: "TANGENTIAL", reason: "If it is true, a cut would help those workers.", votes: [1, 2, 4] },
+  { from: "M-catch-up", to: "R-migration", relation: "CONTRADICTS", strength: "RELEVANT", reason: "If the record year corrects itself, a lasting cut answers a temporary problem.", votes: [3, 4, 2] },
+  { from: "M-cap-needs-student-cuts", to: "R-migration", relation: "CONTRADICTS", strength: "DECISIVE", contentiousAsOf: "2026-11-14", reason: "Names the main cost. Much of the debate is about whether it is worth paying.", votes: [4, 3, 1] },
+  { from: "M-shortages", to: "R-migration", relation: "CONTRADICTS", strength: "RELEVANT", reason: "A cut that reached skilled workers would make shortages worse. Whether it has to is argued below.", votes: [2, 4, 2] },
   { from: "M-intl-ed-export", to: "R-migration", relation: "CONTRADICTS", strength: "RELEVANT", reason: "Quantifies what a student-heavy cut would put at risk.", votes: [2, 4, 2] },
 
   // --- the contentious migration claim has its own argument -------------------------------
-  { from: "M-budget-forecast", to: "R-migration", relation: "CONTRADICTS", strength: "RELEVANT", reason: "If the number is already falling to 225,000, a 200,000 cap buys little at considerable cost.", votes: [2, 3, 1] },
+  { from: "M-budget-forecast", to: "R-migration", relation: "CONTRADICTS", strength: "RELEVANT", reason: "If the number is already falling, a further cut may add cost for little gain.", votes: [2, 3, 1] },
   { from: "M-grattan-rents", to: "R-migration", relation: "SUPPORTS", strength: "RELEVANT", reason: "Shows the rent effect of lower migration is real, while putting a modest number on it.", votes: [1, 4, 1] },
   { from: "M-budget-forecast", to: "M-catch-up", relation: "SUPPORTS", strength: "RELEVANT", reason: "The forecast decline is what the catch-up explanation predicts.", votes: [1, 3, 0] },
-  { from: "M-soft-caps", to: "M-cap-needs-student-cuts", relation: "SUPPORTS", strength: "TANGENTIAL", reason: "Shows the student lever exists and is already in use, so a cap would pull it harder.", votes: [0, 2, 3] },
+  { from: "M-soft-caps", to: "M-cap-needs-student-cuts", relation: "SUPPORTS", strength: "TANGENTIAL", reason: "Shows the student lever exists and is already in use, so a deeper cut would pull it harder.", votes: [0, 2, 3] },
   { from: "M-intl-ed-export", to: "M-cap-needs-student-cuts", relation: "SUPPORTS", strength: "DECISIVE", reason: "Shows why cutting student numbers is a cost and not a rounding error.", votes: [4, 2, 1] },
-  { from: "M-skilled-minority", to: "M-shortages", relation: "CONTRADICTS", strength: "RELEVANT", reason: "A cap could be met without touching skilled visas, so shortages need not follow from a cap.", votes: [2, 3, 1] },
+  { from: "M-skilled-minority", to: "M-shortages", relation: "CONTRADICTS", strength: "RELEVANT", reason: "The total can fall without touching skilled visas, so shortages need not follow.", votes: [2, 3, 1] },
 
   // --- housing supply has its own causes ---------------------------------------
   { from: "A-samuel-slow", to: "H-supply-lagged", relation: "SUPPORTS", strength: "RELEVANT", reason: "Approval delay is one of several constraints on how fast homes get built.", votes: [1, 4, 2] },
   { from: "M-nom-double", to: "H-supply-lagged", relation: "SUPPORTS", strength: "RELEVANT", reason: "The record intake increased the demand side of the shortfall in a single year.", votes: [2, 3, 2] },
 
   // --- approvals -------------------------------------------------------------
-  { from: "A-minister-final", to: "R-approvals", relation: "CONTRADICTS", strength: "DECISIVE", contentiousAsOf: "2026-11-14", reason: "If final discretion stays with the minister, the protection half of the promise depends on who the minister is.", votes: [4, 2, 0] },
-  { from: "A-effects", to: "R-approvals", relation: "CONTRADICTS", strength: "RELEVANT", reason: "Names the projects that could get through with less scrutiny; the test of 'without weakening protection'.", votes: [2, 3, 1] },
-  { from: "A-fossil-exclusion", to: "R-approvals", relation: "SUPPORTS", strength: "RELEVANT", reason: "Speed is withheld from the highest-impact projects, which is the strongest sense in which protection was not traded away.", votes: [2, 3, 0] },
-  { from: "A-delay-pre-referral", to: "R-approvals", relation: "CONTRADICTS", strength: "RELEVANT", reason: "If most delay is outside the statutory clock, the speed gain is smaller than the headline.", votes: [1, 3, 1] },
+  { from: "A-delay-pre-referral", to: "R-approvals", relation: "CONTRADICTS", strength: "DECISIVE", contentiousAsOf: "2026-12-25", reason: "If most of the delay comes before a project is lodged, a faster clock does not touch it.", votes: [1, 3, 1] },
+  { from: "A-gas-slow-lane", to: "R-approvals", relation: "CONTRADICTS", strength: "RELEVANT", reason: "Some of the largest projects stay on the slower path.", votes: [1, 3, 0] },
   { from: "A-timeframes-cut", to: "R-approvals", relation: "SUPPORTS", strength: "RELEVANT", reason: "The quantified speed gain the reforms promise.", votes: [2, 3, 0] },
   { from: "A-delays-hit-renewables", to: "R-approvals", relation: "SUPPORTS", strength: "RELEVANT", reason: "The projects the energy transition depends on are the main beneficiaries of faster decisions.", votes: [1, 3, 1] },
   { from: "A-samuel-slow", to: "R-approvals", relation: "SUPPORTS", strength: "TANGENTIAL", reason: "Establishes the problem the reforms answer; does not show they answer it.", votes: [0, 2, 3] },
-  { from: "A-act-failed-species", to: "R-approvals", relation: "SUPPORTS", strength: "TANGENTIAL", reason: "The old Act failed on protection too, so reform was needed on both counts.", votes: [0, 2, 3] },
 
   // --- the contentious approvals claim rolls up the discretion facts ---------
   { from: "A-exemption-power", to: "A-minister-final", relation: "SUPPORTS", strength: "DECISIVE", reason: "The exemption is the mechanism by which the minister can route around the standards.", votes: [3, 2, 0] },
@@ -2261,6 +2376,19 @@ const connections: ConnDef[] = [
 // VALIDATION — fail loudly rather than seed something inconsistent
 // =============================================================================
 
+// New debates come last so that the example votes on the older ones do not move.
+const claims: ClaimDef[] = [...originalClaims, ...newClaims];
+const connections: ConnDef[] = [...originalConnections, ...newConnections];
+
+/** A debate is about Australia unless it says otherwise. Any other claim takes the place of the debate it argues in, following the first path up. */
+function placeOf(key: string, seen: string[] = []): Place {
+  const claim = claims.find((c) => c.key === key);
+  if (claim?.place) return claim.place;
+  if (claim?.stage) return "AUSTRALIA";
+  const parent = claim?.wayOf?.claim ?? connections.find((c) => c.from === key && !seen.includes(c.to))?.to;
+  return parent ? placeOf(parent, [...seen, key]) : "AUSTRALIA";
+}
+
 function validate() {
   const keys = new Set<string>();
   const problems: string[] = [];
@@ -2283,6 +2411,18 @@ function validate() {
     if (c.key.startsWith("R-") && (!c.timeline || c.timeline.length === 0)) {
       problems.push(`${c.key}: root debate without a timeline`);
     }
+    if (c.key.startsWith("R-") && !c.stage) problems.push(`${c.key}: root debate without a stage`);
+    if (c.wayOf && c.type !== "PROPOSAL") problems.push(`${c.key}: only a proposal can be a way of doing another`);
+    if (c.wayOf && !claims.some((x) => x.key === c.wayOf!.claim && !x.wayOf)) problems.push(`${c.key}: wayOf must name a general proposal`);
+    for (const p of c.positions ?? []) {
+      if (!/^https?:\/\//.test(p.url)) problems.push(`${c.key}: position of "${groups[p.group].name}" has no http(s) URL`);
+    }
+    for (const v of c.voices ?? []) {
+      if ((v.kind === "party") !== !!v.by) problems.push(`${c.key}: "${v.title}" needs both the kind "party" and the party it is by`);
+    }
+    for (const d of [c.stage?.reviewOn, c.wayOf?.proposedOn, ...(c.positions ?? []).map((p) => p.asOf), ...(c.voices ?? []).map((v) => v.publishedOn)]) {
+      if (d && !(/^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)))) problems.push(`${c.key}: "${d}" is not a date`);
+    }
     if (c.votes && (c.votes.agree > c.votes.n || c.votes.well > c.votes.n)) {
       problems.push(`${c.key}: demo vote counts exceed total`);
     }
@@ -2294,6 +2434,13 @@ function validate() {
   for (const root of claims.filter((c) => c.key.startsWith("R-"))) {
     const marked = connections.filter((c) => c.to === root.key && c.contentiousAsOf).length;
     if (marked < 1 || marked > 2) problems.push(`${root.key}: expected 1–2 connections marked contentious, found ${marked}`);
+  }
+
+  const slugs = new Map<string, string>();
+  for (const c of claims) {
+    const slug = slugify(c.title);
+    if (slugs.has(slug)) problems.push(`${c.key} and ${slugs.get(slug)} share the slug ${slug}`);
+    slugs.set(slug, c.key);
   }
 
   const pairs = new Set<string>();
@@ -2321,10 +2468,12 @@ function demoVoiceVotes(key: string, v: DemoVotes | undefined) {
   const seed = nextSeed();
   const agree = boolSeries(v.n, v.agree, seed + 1);
   const well = boolSeries(v.n, v.well, seed + 7);
+  const fresh = v.fresh === undefined ? null : boolSeries(v.n, v.fresh, seed + 13);
   return Array.from({ length: v.n }, (_, i) => ({
     voterId: `demo-${key}-${i}`,
     agree: agree[i],
     wellConstructed: well[i],
+    ...(fresh ? { newArgument: fresh[i] } : {}),
   }));
 }
 
@@ -2402,7 +2551,17 @@ async function main() {
   await prisma.claimRevision.deleteMany();
   await prisma.evidenceItem.deleteMany();
   await prisma.claimTimelineEvent.deleteMany();
+  await prisma.claimPosition.deleteMany();
+  await prisma.claim.updateMany({ data: { wayOfId: null } });
   await prisma.claim.deleteMany();
+  await prisma.group.updateMany({ data: { branchOfId: null } });
+  await prisma.group.deleteMany();
+
+  const groupIds: Record<string, string> = {};
+  for (const [key, { branchOf, ...g }] of Object.entries<GroupDef>(groups)) {
+    const made = await prisma.group.create({ data: { ...g, slug: slugify(g.name), branchOfId: branchOf ? groupIds[branchOf] : null } });
+    groupIds[key] = made.id;
+  }
 
   console.log(`Seeding ${claims.length} claims (demo votes ${DEMO_VOTES ? "on" : "off"})...`);
   const ids: Record<string, string> = {};
@@ -2419,6 +2578,25 @@ async function main() {
         type: c.type,
         evidenceStrength: c.evidenceStrength,
         tags: c.tags,
+        place: placeOf(c.key),
+        stage: c.stage?.stage ?? null,
+        stageNote: c.stage?.note ?? null,
+        reviewOn: c.stage ? new Date(c.stage.reviewOn) : null,
+        proposedById: c.wayOf ? groupIds[c.wayOf.proposedBy] : null,
+        proposedOn: c.wayOf?.proposedOn ? new Date(c.wayOf.proposedOn) : null,
+        target: c.wayOf?.target ?? null,
+        proposalStatus: c.wayOf?.status ?? null,
+        positions: {
+          create: (c.positions ?? []).map((p, i) => ({
+            groupId: groupIds[p.group],
+            stance: p.stance,
+            summary: p.summary,
+            asOf: p.asOf ? new Date(p.asOf) : null,
+            sourceTitle: p.source,
+            url: p.url,
+            sortOrder: i,
+          })),
+        },
         contextBackground: c.context,
         contextDisagreement: c.disagreement,
         contestedAt,
@@ -2435,6 +2613,10 @@ async function main() {
             url: v.url,
             kind: v.kind,
             stance: v.stance,
+            publishedOn: v.publishedOn ? new Date(v.publishedOn) : null,
+            groupId: v.by ? groupIds[v.by] : null,
+            adds: v.newArgument ?? adds[v.url] ?? null,
+            isNew: !!v.newArgument,
             votes: { create: demoVoiceVotes(`${c.key}-voice-${i}`, v.votes) },
           })),
         },
@@ -2451,6 +2633,10 @@ async function main() {
       },
     });
     ids[c.key] = created.id;
+  }
+
+  for (const c of claims) {
+    if (c.wayOf) await prisma.claim.update({ where: { id: ids[c.key] }, data: { wayOfId: ids[c.wayOf.claim] } });
   }
 
   console.log(`Seeding ${connections.length} connections...`);

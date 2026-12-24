@@ -12,6 +12,7 @@ import type { CardClaim } from "@/lib/claimCards";
 import { EVIDENCE_LABEL, QUADRANT_COPY, quadrantLabel, ratingTag, TAG_COPY, TYPE_LABEL } from "@/lib/copy";
 import { BY, filtersOf, fromParams, NO_FILTERS, PAGE, toParams, type BrowserState, type Sort, type View } from "@/lib/browserState";
 import { DEPTH_AREA, useDepthSwipe } from "@/lib/depth";
+import { inPlace, PLACE_LABEL, PLACES } from "@/lib/places";
 import { SLICES } from "@/lib/slices";
 import { MIN_RATERS, quadrantOf, showTurnsOn, type ClaimListItem, type Quadrant } from "@/lib/types";
 import styles from "./HomeBrowser.module.css";
@@ -27,7 +28,7 @@ const TYPES = ["FACT", "OPINION", "VALUE", "PROPOSAL"];
 const EVIDENCE = ["STRONG", "MODERATE", "WEAK", "NONE"];
 const QUADRANTS: Quadrant[] = ["COMPELLING", "STEELMAN", "PARTISAN", "WEAK", "UNRATED"];
 const STATUS: { key: string; label: string; tip: string }[] = [
-  { key: "ROOT", label: "Debate root", tip: "A claim with arguments beneath it and nothing above: the top of a debate." },
+  { key: "ROOT", label: "Debate root", tip: "The claim at the top of a debate, with arguments beneath it." },
   { key: "ARGUMENT", label: "Argument", tip: "A claim that argues for or against something else." },
   {
     key: "CONTENTIOUS",
@@ -50,6 +51,7 @@ const SORTS: { key: Sort; label: string; after: string }[] = [
 function matches(c: ClaimListItem, s: BrowserState) {
   const needle = s.q.trim().toLowerCase();
   if (s.tag && !c.tags.includes(s.tag)) return false;
+  if (s.place && !inPlace(c.place, s.place)) return false;
   if (s.types.length && !s.types.includes(c.type)) return false;
   if (s.evidence.length && !s.evidence.includes(c.evidenceStrength)) return false;
   if (s.quadrants.length && !s.quadrants.includes(quadrantOf(c))) return false;
@@ -90,6 +92,12 @@ export function HomeBrowser({ claims, initial, from }: { claims: CardClaim[]; in
     return Object.entries(counts).sort((a, b) => a[0].localeCompare(b[0]));
   }, [claims]);
 
+  // Every place something is about, with what choosing it would show.
+  const places = useMemo(
+    () => PLACES.map((p) => ({ key: p, label: PLACE_LABEL[p], count: claims.filter((c) => inPlace(c.place, p)).length })).filter((p) => p.count > 0),
+    [claims],
+  );
+
   const filtered = useMemo(() => claims.filter((c) => matches(c, s)).sort(BY[s.sort]), [claims, s]);
 
   // Arriving from a list on the homepage: start after the claims that were already on show there.
@@ -105,13 +113,14 @@ export function HomeBrowser({ claims, initial, from }: { claims: CardClaim[]; in
   const list = lists.find((l) => filtersOf(l.state) === filtersOf(s));
   const openList = (to: BrowserState) => setS((prev) => ({ ...to, view: prev.view, sort: prev.sort }));
 
-  const activeCount = (s.tag ? 1 : 0) + s.types.length + s.evidence.length + s.quadrants.length + s.status.length + (s.q ? 1 : 0);
+  const activeCount = (s.tag ? 1 : 0) + (s.place ? 1 : 0) + s.types.length + s.evidence.length + s.quadrants.length + s.status.length + (s.q ? 1 : 0);
   const filterCount = activeCount - (s.q ? 1 : 0);
-  const clearAll = () => setS((prev) => ({ ...prev, shown: PAGE, q: "", tag: null, types: [], evidence: [], quadrants: [], status: [] }));
+  const clearAll = () => setS((prev) => ({ ...prev, shown: PAGE, q: "", tag: null, place: null, types: [], evidence: [], quadrants: [], status: [] }));
 
   // What is filtering the list, each one removable on its own. The search box already shows what was searched for.
   const active: { label: string; clear: () => void }[] = [
     ...(s.tag ? [{ label: sentence(s.tag), clear: () => set("tag", null) }] : []),
+    ...(s.place ? [{ label: PLACE_LABEL[s.place as keyof typeof PLACE_LABEL] ?? sentence(s.place), clear: () => set("place", null) }] : []),
     ...s.types.map((t) => ({ label: TYPE_LABEL[t] ?? sentence(t), clear: () => toggleIn("types", t) })),
     ...s.evidence.map((e) => ({ label: sentence(EVIDENCE_LABEL[e] ?? e), clear: () => toggleIn("evidence", e) })),
     ...s.quadrants.map((q) => ({ label: quadrantLabel(q as Quadrant), clear: () => toggleIn("quadrants", q) })),
@@ -138,6 +147,16 @@ export function HomeBrowser({ claims, initial, from }: { claims: CardClaim[]; in
         {allTags.map(([t, n]) => (
           <Chip key={t} on={s.tag === t} onClick={() => set("tag", s.tag === t ? null : t)} tip={TAG_COPY[t]} count={n}>
             {sentence(t)}
+          </Chip>
+        ))}
+      </FilterGroup>
+      <FilterGroup label="Place" hint="Where the claim is about. Choosing Australia includes its states.">
+        <Chip on={s.place === null} onClick={() => set("place", null)} count={claims.length}>
+          Anywhere
+        </Chip>
+        {places.map((p) => (
+          <Chip key={p.key} on={s.place === p.key} onClick={() => set("place", s.place === p.key ? null : p.key)} count={p.count}>
+            {p.label}
           </Chip>
         ))}
       </FilterGroup>
@@ -234,6 +253,12 @@ export function HomeBrowser({ claims, initial, from }: { claims: CardClaim[]; in
               value={s.tag ?? ""}
               onChange={(v) => set("tag", v || null)}
               options={[["", "All topics"], ...allTags.map(([t, n]) => [t, `${sentence(t)} (${n})`] as [string, string])]}
+            />
+            <Dropdown
+              label="Place"
+              value={s.place ?? ""}
+              onChange={(v) => set("place", v || null)}
+              options={[["", "Anywhere"], ...places.map((p) => [p.key, `${p.label} (${p.count})`] as [string, string])]}
             />
             <Dropdown
               label="Type"

@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Field } from "./Field";
 import { addEvidence, addVoice, patchClaim, patchConnection, removeEvidence, removeVoice, revertRevision } from "@/lib/api";
-import { STRENGTH_DEFINITIONS } from "@/lib/copy";
+import { STRENGTH_DEFINITIONS, VOICE_KIND_LABEL } from "@/lib/copy";
+import { PLACE_LABEL, PLACES } from "@/lib/places";
 import { IS_STATIC } from "@/lib/static";
 import type { ClaimDetail, ConnectionStrength, VoiceStance } from "@/lib/types";
 import styles from "./EditPanel.module.css";
@@ -23,6 +24,7 @@ const draftOf = (claim: ClaimDetail) => ({
   type: claim.type,
   evidenceStrength: claim.evidenceStrength,
   tags: claim.tags.join(", "),
+  place: claim.place,
 });
 type Draft = ReturnType<typeof draftOf>;
 
@@ -255,6 +257,17 @@ function WriteTab({
             )}
           </Field>
         </div>
+        <Field label="Place" hint="Where the claim is about, and not who is arguing about it.">
+          {(props) => (
+            <select {...props} value={draft.place} onChange={(e) => set({ place: e.target.value as Draft["place"] })}>
+              {PLACES.map((p) => (
+                <option key={p} value={p}>
+                  {PLACE_LABEL[p]}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
         <Field label="Topics" hint="Separate them with commas. Put the main one first.">
           {(props) => <input {...props} value={draft.tags} onChange={(e) => set({ tags: e.target.value })} />}
         </Field>
@@ -334,8 +347,7 @@ function EvidenceTab({ claim, onMutated }: TabProps) {
   );
 }
 
-const NO_VOICE = { title: "", outlet: "", author: "", url: "", kind: "op-ed", stance: "SUPPORTS" as VoiceStance };
-const VOICE_KINDS = ["op-ed", "explainer", "speech", "submission", "interview", "blog", "report"];
+const NO_VOICE = { title: "", outlet: "", author: "", url: "", kind: "op-ed", stance: "SUPPORTS" as VoiceStance, publishedOn: "", adds: "", isNew: false };
 
 // Voices: public pieces that make the argument. Kept apart from evidence so
 // an op-ed never raises the evidence badge.
@@ -346,7 +358,7 @@ function VoicesEditor({ claim, onMutated }: TabProps) {
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
-    if (await run(() => addVoice(claim.id, { ...voice, author: voice.author || undefined }), "Voice added.")) {
+    if (await run(() => addVoice(claim.id, voice), "Voice added.")) {
       setVoice(NO_VOICE);
       onMutated();
     }
@@ -355,7 +367,7 @@ function VoicesEditor({ claim, onMutated }: TabProps) {
   return (
     <>
       <h3 className={`${styles.sectionTitle} ${styles.nextSection}`}>Voices: who argues this in public</h3>
-      <p className={styles.hint}>Op-eds, explainers, speeches, submissions and blogs. They are not evidence and never change the evidence rating.</p>
+      <p className={styles.hint}>Op-eds, explainers, news reports, speeches and blogs. They are not evidence and never change the evidence rating. Choose “Party material” for anything from a party, a minister or a candidate.</p>
       {claim.voices.map((v) => (
         <div className={styles.item} key={v.id}>
           <span>
@@ -395,9 +407,9 @@ function VoicesEditor({ claim, onMutated }: TabProps) {
           <Field label="Kind">
             {(props) => (
               <select {...props} value={voice.kind} onChange={(e) => set({ kind: e.target.value })}>
-                {VOICE_KINDS.map((k) => (
+                {Object.entries(VOICE_KIND_LABEL).map(([k, label]) => (
                   <option key={k} value={k}>
-                    {k.charAt(0).toUpperCase() + k.slice(1)}
+                    {label}
                   </option>
                 ))}
               </select>
@@ -413,6 +425,16 @@ function VoicesEditor({ claim, onMutated }: TabProps) {
             )}
           </Field>
         </div>
+        <Field label="Date published (optional)" hint="Leave it out if the page gives no date.">
+          {(props) => <input {...props} type="date" value={voice.publishedOn} onChange={(e) => set({ publishedOn: e.target.value })} />}
+        </Field>
+        <Field label="What it adds (optional)" hint="One plain sentence on what the piece argues or reports. Say what it says, and not whether you agree.">
+          {(props) => <input {...props} value={voice.adds} onChange={(e) => set({ adds: e.target.value })} />}
+        </Field>
+        <label className={styles.check}>
+          <input type="checkbox" checked={voice.isNew} disabled={!voice.adds} onChange={(e) => set({ isNew: e.target.checked })} />
+          This debate did not already have that argument
+        </label>
         <button type="submit" className={styles.saveButton} disabled={IS_STATIC || saving || !voice.title || !voice.outlet || !voice.url}>
           Add voice
         </button>

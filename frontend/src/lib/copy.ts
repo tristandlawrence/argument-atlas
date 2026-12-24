@@ -1,4 +1,4 @@
-import type { ConnectionStrength } from "./types";
+import type { ConnectionStrength, ProposalStatus, Stage, VoiceStance } from "./types";
 import { isClose, MIN_RATERS, quadrantOf, type Position, type Quadrant } from "./types";
 
 export const STRENGTH_LABEL: Record<ConnectionStrength, string> = {
@@ -58,6 +58,29 @@ export const TYPE_LABEL: Record<string, string> = {
   PROPOSAL: "Proposal",
 };
 
+export const STAGE_COPY: Record<Stage["stage"], { label: string; meaning: string }> = {
+  OPEN: { label: "Open", meaning: "People are arguing about this, and no decision is under way." },
+  DECIDING: { label: "Being decided", meaning: "A vote, a bill, an inquiry or a ruling is under way." },
+  DECIDED: { label: "Decided, now being tested", meaning: "A decision has been made. The question is whether it works and whether it should stay." },
+  ARCHIVED: { label: "Archived", meaning: "Nobody is arguing about this any more. It is kept to read." },
+};
+
+export const VOICE_KIND_LABEL: Record<string, string> = {
+  "op-ed": "Opinion",
+  news: "News report",
+  explainer: "Explainer",
+  speech: "Speech",
+  submission: "Submission",
+  interview: "Interview",
+  blog: "Blog",
+  report: "Report",
+  campaign: "Campaign",
+  party: "Party material",
+};
+
+/** A date with no time, such as the day an article came out, the same wherever it is read. */
+export const day = (iso: string) => new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
 /** One-line scope for each topic. Free-string tags until the Phase 3 taxonomy; unknown tags get a generic line. */
 export const TAG_COPY: Record<string, string> = {
   ENERGY: "Electricity and gas: generation, firming, prices, the grid and the transition.",
@@ -75,6 +98,7 @@ export const TAG_COPY: Record<string, string> = {
   TECHNOLOGY: "Digital infrastructure, platforms, data centres and their regulation.",
   DEFENCE: "Security, alliances and defence spending.",
   LAW: "Legislation, courts and legal process.",
+  POLITICS: "Elections, parties and why people vote as they do.",
   HEALTH: "Health services, public health and medical regulation.",
   AGRICULTURE: "Farming, land use and the industries that depend on them.",
 };
@@ -103,3 +127,8 @@ export function ratingTag(c: { positions: Position[] }) {
   if (!isClose(c)) return { label: quadrantLabel(quadrant), meaning: QUADRANT_COPY[quadrant] };
   return { label: `Somewhat ${quadrant.toLowerCase()}`, meaning: `${QUADRANT_COPY[quadrant]} It's close, so "somewhat".` };
 }
+
+/** Where a group stands on a claim. */
+export const STANCE_WORD: Record<VoiceStance, string> = { SUPPORTS: "For", MIXED: "Partly", CONTRADICTS: "Against" };
+
+export const STATUS_LABEL: Record<ProposalStatus, string> = { PROPOSED: "Proposed", ADOPTED: "Adopted", DROPPED: "Dropped" };

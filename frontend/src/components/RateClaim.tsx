@@ -1,10 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { ArticleVote } from "./ArticleVote";
 import { ResultsGate, ResultsNote } from "./ResultsGate";
 import { SourceReader, type SourcePreview } from "./SourceReader";
 import { TwoAxisPlot } from "./TwoAxisPlot";
-import { voteClaim, voteVoice } from "@/lib/api";
+import { voteClaim } from "@/lib/api";
+import { day, VOICE_KIND_LABEL } from "@/lib/copy";
+import { useMyArticles } from "@/lib/myArticles";
 import { IS_STATIC } from "@/lib/static";
 import { MIN_RATERS, type Score, type Voice, type VoteStats } from "@/lib/types";
 import styles from "./RateClaim.module.css";
@@ -160,7 +163,7 @@ function Voices({ voices, onMutated, source, onCloseSource }: {
       <div className={styles.voicesHeader}>
         <h3 className={styles.voicesHeading}>Who argues this in public</h3>
         <span className={styles.voicesNote}>
-          Voices are not evidence. Once {MIN_RATERS} people rate one, it appears on the chart as a ring.
+          Voices are not evidence. Open one to rate it. Once {MIN_RATERS} people have, it appears on the chart as a ring.
         </span>
       </div>
       {voices.length === 0 ? (
@@ -182,41 +185,9 @@ function VoiceRow({ voice, onMutated, source, onCloseSource }: {
   source: SourcePreview | null;
   onCloseSource?: () => void;
 }) {
-  const [agree, setAgree] = useState<boolean | null>(null);
-  const [well, setWell] = useState<boolean | null>(null);
+  const opened = voice.url in useMyArticles();
   const stance = STANCE[voice.stance];
-
-  async function set(nextAgree: boolean | null, nextWell: boolean | null) {
-    setAgree(nextAgree);
-    setWell(nextWell);
-    if (nextAgree !== null && nextWell !== null) {
-      await voteVoice(voice.id, nextAgree, nextWell);
-      onMutated();
-    }
-  }
-
-  const controls = (
-    <div className={styles.voiceControls}>
-      <span className={styles.voiceQuestion}>
-        <span className={styles.voiceControlLabel}>Persuaded?</span>
-        <button type="button" disabled={IS_STATIC} aria-label="Persuaded? Yes" aria-pressed={agree === true} className={`${styles.miniChoice} ${agree === true ? styles.choiceActive : ""}`} onClick={() => set(true, well)}>
-          ▲
-        </button>
-        <button type="button" disabled={IS_STATIC} aria-label="Persuaded? No" aria-pressed={agree === false} className={`${styles.miniChoice} ${agree === false ? styles.choiceActive : ""}`} onClick={() => set(false, well)}>
-          ▼
-        </button>
-      </span>
-      <span className={styles.voiceQuestion}>
-        <span className={styles.voiceControlLabel}>Well made?</span>
-        <button type="button" disabled={IS_STATIC} aria-label="Well made? Yes" aria-pressed={well === true} className={`${styles.miniChoice} ${well === true ? styles.choiceActive : ""}`} onClick={() => set(agree, true)}>
-          ▲
-        </button>
-        <button type="button" disabled={IS_STATIC} aria-label="Well made? No" aria-pressed={well === false} className={`${styles.miniChoice} ${well === false ? styles.choiceActive : ""}`} onClick={() => set(agree, false)}>
-          ▼
-        </button>
-      </span>
-    </div>
-  );
+  const controls = <ArticleVote voiceId={voice.id} url={voice.url} onRated={onMutated} />;
 
   return (
     <div className={styles.voiceRow}>
@@ -229,18 +200,19 @@ function VoiceRow({ voice, onMutated, source, onCloseSource }: {
         </a>
         <div className={styles.voiceMeta}>
           {voice.outlet}
-          {voice.author ? ` · ${voice.author}` : ""} · {voice.kind}
+          {voice.author ? ` · ${voice.author}` : ""} · {VOICE_KIND_LABEL[voice.kind] ?? voice.kind}
+          {voice.publishedOn ? ` · ${day(voice.publishedOn)}` : ""}
           {voice.raterCount === 0
             ? " · not yet rated"
             : voice.raterCount < MIN_RATERS
               ? ` · ${voice.raterCount} ${voice.raterCount === 1 ? "rater" : "raters"}, results show at ${MIN_RATERS}`
               : ` · ${voice.agreePct}% persuaded · ${voice.wellConstructedPct}% well made · ${voice.raterCount} raters`}
         </div>
+        {voice.adds && <p className={styles.voiceNew}>What it adds: {voice.adds}</p>}
+        {opened && controls}
       </div>
-      {controls}
       {source && onCloseSource && (
         <SourceReader source={source} ratingLabel="Rate this article" onClose={onCloseSource}>
-          {IS_STATIC && <p className={styles.off}>Rating is off on this read-only copy.</p>}
           {controls}
         </SourceReader>
       )}

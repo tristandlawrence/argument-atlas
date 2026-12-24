@@ -16,7 +16,9 @@ export const EXAMPLE_RATINGS: Rating[] = [
   { slug: "the-tax-system-should-not-treat-buying-a-second-home-more-favourably-than-buying", agree: 4, well: 3 },
   { slug: "winding-back-negative-gearing-would-push-rents-up-as-investors-leave-the-market", agree: 2, well: 4 },
   { slug: "net-overseas-migration-should-be-held-below-200-000-a-year", agree: 2, well: 4 },
+  { slug: "australia-should-reduce-net-overseas-migration", agree: 2, well: 4 },
   { slug: "a-country-is-entitled-to-decide-how-many-people-it-admits-each-year", agree: 4, well: 4 },
   { slug: "a-first-australian-nuclear-power-reactor-could-not-be-generating-electricity-bef", agree: 4, well: 4 },
+  { slug: "australia-could-not-have-a-nuclear-reactor-generating-electricity-before-2040", agree: 4, well: 4 },
   { slug: "private-landlords-supply-the-large-majority-of-australia-s-rental-housing", agree: 5, well: 4 },
 ];

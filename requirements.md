@@ -14,6 +14,10 @@ This is the single source of truth for the product. Sections are marked **(build
 
 **Revision note, 24 December 2026 (design review, second part).** The claims list, graph, sign-in, account and edit screens are redrawn. The homepage becomes a carousel of lists, and claims become cards. The claims browser shows 20 at a time, with a plain list of filters on a desktop and a sheet on phones. The graph gives each debate its own region, can be zoomed, and opens a claim's details in place. Sign-in puts the email form first and shows only the providers that work, which reverses the earlier rule to show the others as "coming soon". Claims are rated on two five-point scales. Cards draw arguments as documents and raters on the graph, and hide ratings from signed-in people until they vote. The edit panel warns before losing changes and says whether a save worked.
 
+**Revision note, 25 December 2026 (content, places and news).** Debates have **stages** and a date their editors check them again, and a new debate has to pass an entry test. Claims have a **place**. Party versions of a proposal sit under it as **ways of doing this**, and **where groups stand** records what groups have said. A **news page** lists the articles in the atlas beside the claims they argue about, and people rate an article once they have opened it. Nothing is chosen from a person's own ratings unless they turn that on, and party material never is. Nine debates are added.
+
+**Revision note, 25 December 2026 (parties and a simpler news page).** Every party and group that takes a position has **a page of its own**, and one table shows where the parties stand on each debate. Parties carry a small flag in their colour. The news page shows less at once, and more articles say **what they add**.
+
 ---
 
 ## Project Overview
@@ -131,7 +135,7 @@ The ecosystem has to be grown in order, because each layer depends on the one be
 2. **Contributing readers on a few debates.** Rather than many debates thinly, a handful deeply, so that raters and contributors find live arguments and visible editors. *Status: the seed is built this way deliberately.*
 3. **Pollsters and researchers as consumers.** Once there is rating data, invite the people who can tell us whether its shape is useful; their scrutiny improves the method before the data is relied on. *Status: one conversation sought in this round.*
 4. **Journalists as curators.** Voices and research passes are a natural fit for people who already track a debate for a living. *Status: after the first editor core exists.*
-5. **Parties as named proposers, last.** Only once the `SPECIFIES` relation and proposer metadata exist, so that their contributions are visible as theirs. *Status: Phase 2 model work.*
+5. **Parties as named proposers, last.** Their contributions have to be visible as theirs, which versions, positions and the "Party material" label now allow. *Status: model shipped; editors enter it, not parties.*
 6. **Social play as a cold-start mechanism.** See below. *Status: unscheduled.*
 
 The plan will set, for each layer, how people are found, what the first ask is, what keeps them, and what we measure. It is written after this round so that it can use what the round tells us.
@@ -196,6 +200,31 @@ Debates are not written once. The first prototype review showed the pattern: a d
 6. **Attach voices.** For the root and the crux, list who makes the case well in public, for and against.
 7. **Record why.** The connection reason for the crux says in one sentence why the debate turns there. The disagreement note links to it.
 
+### Is it a good debate? The entry test
+
+Before a debate goes in, its editors answer yes to all five:
+
+1. **Is it live?** Someone with the power to decide it is deciding it, or people are voting on it, now or soon.
+2. **Do reasonable people differ?** There is a public case on each side, made by someone who can be named.
+3. **Is it one question?** Someone can agree or disagree with the title without splitting it.
+4. **Could evidence or values move someone?** If neither could, it is a loyalty test and not a debate.
+5. **Would it still make sense in a year?** Date the context, not the title.
+
+### Stages of a debate **(shipped)**
+
+| Stage | Meaning |
+| --- | --- |
+| Open | Argued about, with no decision in front of anyone yet |
+| Deciding | A bill, vote or decision is under way |
+| Decided | It has been settled for now. The question becomes whether it was right, or whether it is working |
+| Archived | No longer argued about. The page, its ratings and its history stay |
+
+- A debate has a `stage`, a one-sentence `stageNote` saying why, and `reviewOn`, the date its editors check it again. The date follows the **next event** that could change the debate, such as a budget, a bill's start date or an election result, and not a fixed interval.
+- The claim page shows all three, and says when a check is overdue.
+- A decided debate is reframed and not deleted: "should we" becomes "is it working" or "should it stay".
+- Anything with a stage counts as a debate, even when it is also an argument in another one.
+- Editors set stages in the seed. There is no edit screen for them yet, and nothing reminds an editor that a date has passed *(Phase 2)*.
+
 ### Currently contentious, not "the crux"
 
 Nothing is permanently the crux: the live question moves, as the first research pass showed within a year. So the mark on a connection is **dated**, not boolean. `contentiousAsOf` records when an editor last confirmed that this is where the debate turns. The row and the hover card show **CONTENTIOUS · NOV 2026**. After 90 days without re-confirmation the mark reads **CONTENTIOUS? · REVIEW** and the claim appears in an editors' review list. Re-confirming is a one-click edit recorded in history; moving the mark to a different connection is an ordinary structural edit.
@@ -227,15 +256,35 @@ Rules of thumb:
 
 Many debates have a generic proposal ("net overseas migration should be reduced") and several specific ones that compete to be the way of doing it (the Coalition's 160,000, the government's 225,000 glide path, One Nation's deeper cuts), each with a proposer, a target and a date. Today the only tool is a supporting connection, which loses two things: that the specifics are alternatives to each other, not merely reasons for the parent, and that they come and go with the politics while the generic question stays.
 
-The structure, scheduled for Phase 2 (model) and Phase 4 (comparison view):
+**Shipped 25 December 2026**, as a link on the claim (`wayOf`) and not as the third connection relation first planned here. A version has one parent and needs no strength, reason or votes on the link, so a connection carried a lot it did not use. The graph draws the link as a dashed line. The first use is migration: "Australia should reduce net overseas migration", with the Coalition's, Labor's and One Nation's numbers beneath it. Phase 4 has the comparison view.
 
-- **A third relation, `SPECIFIES`.** A specific proposal *specifies* the generic one: it is a way of doing it, not an argument that it should be done. On the parent page these appear under their own heading, "Ways of doing this", beside supports and contradicts, so a reader sees the field of alternatives at once. A specific proposal can still have ordinary supports and contradicts beneath it.
-- **Proposal metadata on the claim.** `proposedBy` (a party, a body, a person or "community"), `proposedOn`, `target` as free text, and a `proposalStatus` of proposed, adopted, withdrawn or superseded. These are facts about the proposal, not votes, and are editable like any field.
-- **Staleness is a status, not a deletion.** A withdrawn or superseded proposal stays in the graph, greyed, with its history and ratings intact, because the record of what was proposed and how it rated is part of the debate. The generic parent does not go stale when a specific child does, which is the point of separating them. The Phase 2 "as of" date applies to the specifics; the generic claim rarely needs one.
+- **A version is a way of doing it**, not an argument that it should be done. On the parent page these appear under their own heading, "Ways of doing this", beside supports and contradicts, so a reader sees the field of alternatives at once. A specific proposal can still have ordinary supports and contradicts beneath it.
+- **Proposal metadata on the claim.** `proposedBy` (a party, a body, a person or "community"), `proposedOn`, `target` as free text, and a `proposalStatus` of proposed, adopted or dropped. These are facts about the proposal, not votes, and will be editable like any field. For now they are set in the seed.
+- **Staleness is a status, not a deletion.** A dropped proposal stays in the graph, greyed, with its history and ratings intact, because the record of what was proposed and how it rated is part of the debate. The generic parent does not go stale when a specific child does, which is the point of separating them. The Phase 2 "as of" date applies to the specifics; the generic claim rarely needs one.
 - **Comparison, not just listing.** Phase 4's sibling comparison view renders the specifics of one generic proposal as a table: proposer, target, status, raters, agree, well made, and the strongest argument for and against each. This is the "argument-vs-sibling comparison" the original scope deferred, now with a reason to exist.
-- **The coverage rubric already asks for it.** Alternatives are a lens; a generic proposal with no `SPECIFIES` children is a debate that has not yet said what, concretely, anyone proposes.
+- **The coverage rubric already asks for it.** Alternatives are a lens; a generic proposal with no versions is a debate that has not yet said what, concretely, anyone proposes.
 
-Until the relation exists, the seed represents specifics as supporting connections with a reason beginning "A specific version:", so they can be migrated mechanically.
+Versions are listed in alphabetical order of who proposed them, so that no party is put first.
+
+### Where groups stand **(shipped)**
+
+Not every group has a proposal of its own. **Where groups stand** lists what parties, councils, industry bodies and others have said about a claim: for, partly or against, in one sentence, with the source and its date.
+
+- A position needs a source. No source, no position, and nobody's silence is recorded as a view.
+- It says what a group **said**, with a date, and does not guess what it thinks now.
+- It is not a rating and never changes a score.
+- Use a version when a group has its own number or design that people could rate separately. Use a position when it only backs or opposes the claim.
+- Positions are set in the seed. An edit screen comes with voice submission *(Phase 3)*.
+
+### Parties and groups **(shipped)**
+
+`/groups`, "Groups and parties" in the main navigation, is a table of debates against federal parties: for, partly, against, or a dash. `/group/<slug>` is the page for one party, council, government or other group: what it has said on each debate with the date and source, its own version if it has one, and its own articles.
+
+- **Same rules for every group.** Every page has the same layout, every position needs a source, and parties are in alphabetical order.
+- **Silence is shown as silence.** A party's page lists the debates where nothing is recorded, and says that this does not mean it has no view.
+- "For" means for the claim as it is worded here, not for a law or a party. The page says so.
+- In a state debate the table shows the party's branch in that state, because it can differ from the federal party.
+- **Party colour is only a small flag beside the name.** Red and green already mean against and for, and they are also Labor's and the Greens' colours. Cards, text and scores never take a party's colour. Only parties have one.
 
 ### Lifecycle states of a claim
 
@@ -280,13 +329,15 @@ Does this need solving for every debate now? The editorial pass, yes: it costs n
 The seed is the product's first impression and the only content new users see. It is held to the authoring standard above, plus:
 
 - **No invented public opinion on real issues.** Vote data in the seed is demo data: generated under an obviously synthetic voter id, present only so the plot and score bars render in development, and skipped entirely when `SEED_DEMO_VOTES=false` or `NODE_ENV=production`. Production launches with zero votes. The platform's purpose is to supplement polling; fabricated poll results would undermine it before it starts.
-- **Fewer debates, deeper.** The seed has six debates clustered around energy and housing so that cross-debate reuse is natural. Each has at least one claim with its own arguments beneath it, and several claims appear in more than one debate.
+- **Fewer debates, deeper.** The seed began with six debates clustered around energy and housing so that cross-debate reuse is natural, and has fifteen since 25 December 2026: data centres, digital duty of care, health insurance rebates, Victoria's activity centres, the US midterms, One Nation in Victoria, whether AI does more good than harm, whether reading the other side changes minds, and nature under the environment law. Each has at least one claim with its own arguments beneath it, and several claims appear in more than one debate.
 - **The plot teaches itself.** Demo votes deliberately place claims in all four quadrants, including a well-made claim few agree with (Steelman), a popular poorly-made one (Partisan) and a weak one, so a developer or reviewer sees what the quadrants mean.
 - **Evidence is real and typed.** Every Fact claim has at least one evidence item from the evidence taxonomy. Strong evidence requires a checkable URL. The seed validates this and refuses to run if it is violated.
 - **One contested claim.** The seed includes one claim in contested status with a real reason, so the banner, the queue and the expiry have something to show.
 - **Sparse votes.** Roots carry ten to twenty demo votes, children zero to ten, and several claims none, so the review sees what thin and empty data look like. The quadrant examples survive at small numbers.
 - **Every root has a crux and voices.** The crux connection is marked; voices are attached with stance and kind. Seeded voice URLs are organisation-level pages, chosen because they can be stood behind; the pass that replaces them with specific articles is Phase 1 content work, not something to invent.
 - **Context links out.** Root context links to legislation, the regulator's inquiry, or the Wikipedia overview as orientation. A full link pass across all claims is Phase 1.
+- **Election debates ask why, and stay arguable.** "Why did they win?" is framed as one contested explanation, with the rival explanations against it. They use the topic Politics.
+- **Notes say who says it.** A disagreement note attributes each view and never says that something is agreed or settled.
 - **Attribution is honest.** Revisions are authored by "Argument Atlas editors", not "Seed data". Connection reasons are substantive.
 - **Time-bound by design, and dated.** The first version of this policy said "nothing time-sensitive". The research pass showed that is impossible for live public debates: three of six roots were overtaken within a year. Roots are instead framed around the live question, carry dated context and timelines, and are re-checked quarterly until stale marking ships (Phase 2).
 - **No children with templated context.** The previous seed generated each child's context from its parent's; the current schema makes context required, so each claim's context is written by hand. If that proves unsustainable as content grows, make the fields nullable and hide the section (Phase 3).
@@ -357,8 +408,9 @@ Never use colour alone to carry the supports/contradicts distinction — the rel
 
 ### Navigation
 
-- **Desktop:** Debates, Claims, Graph and About in the header, with title search, the theme toggle and sign-in on the right.
-- **Phones (720px and under):** the same four destinations in a fixed bottom tab bar. The header keeps the name and the theme toggle.
+- **Desktop:** All claims, Groups and parties, News, Graph and About in the header, with title search, the theme toggle and sign-in on the right.
+- **Phones (720px and under):** the same five destinations in a fixed bottom tab bar, with the first two shortened to Claims and Groups. The header keeps the name and the theme toggle.
+- **Home is the site name.** The logo and name at the top left go to the debates on every page, so the bar has no item for it.
 - On phones and touch screens, buttons, inputs and selects are at least 44px tall, and the rating buttons 48px.
 
 ### UI Preferences
@@ -373,7 +425,7 @@ Never use colour alone to carry the supports/contradicts distinction — the rel
 
 Two pages, two jobs.
 
-**`/` is the front door.** A short lede, then a **carousel of lists**. The debates are the first list and the recommended slices are the others, each a tab with its count. One list is open at a time, with the edges of the lists on either side showing on wider screens (on a phone the edge that shows belongs to the cards), and it goes round in a loop. Readers move with the tabs, arrows, a swipe (on phones, above the cards), or by choosing an edge. It never turns by itself. Each list shows up to six cards and, when there are more, ends with **See more like this**, which opens the same list in the claims browser at the first claim not already shown. The open list is kept in the URL (`list`), so going back returns to it. Every list is ordered by rater count, as in the claims browser, so one carries on where the other stops.
+**`/` is the front door.** A short lede, a row of links to the debates about each place, then a **carousel of lists**. The debates are the first list and the recommended slices are the others, each a tab with its count. One list is open at a time, with the edges of the lists on either side showing on wider screens (on a phone the edge that shows belongs to the cards), and it goes round in a loop. Readers move with the tabs, arrows, a swipe (on phones, above the cards), or by choosing an edge. It never turns by itself. Each list shows up to six cards and, when there are more, ends with **See more like this**, which opens the same list in the claims browser at the first claim not already shown. The open list is kept in the URL (`list`), so going back returns to it. Every list is ordered by rater count, as in the claims browser, so one carries on where the other stops.
 
 **The claim card** is the same on the homepage and in the claims browser, and the whole card is a link. Its heading is the type (with the graph's marks, and how strong the evidence is for a Fact), the topic and the title. Debates carry a heavy top rule. On a desktop the card starts small: two unlabelled graphics side by side, the rating tag and the rater count. **More** opens it, one card at a time, to the claim it turns on if it has one, what it is for or against and how strongly (most claims have nothing beneath them), and the graphics larger, labelled and explained.
 
@@ -405,14 +457,16 @@ Slices with no members are hidden rather than shown empty.
 
 **`/claims` is the browser, titled All claims.** The homepage's lists sit at the top of its filters. A list is only a set of filters, so choosing one sets them, and the page takes that list's name and description until they change. Every classification the product uses is a filter, nothing is ever ordered by agreement, and two presentations share the same state:
 
-- **Cards**, two across on a desktop. It shows 20 claims and a **Show more** button, and the number shown is kept in the URL so going back returns to the same place. Beside them is a rail of filters, one option to a line with its count: topic, type, evidence, how it rates (the quadrants plus Unrated), and status (debate root, argument, has a live question, is the question, contested, used elsewhere, not yet rated). Each filter that is on also sits above the cards, where it can be removed on its own.
+- **Cards**, two across on a desktop. It shows 20 claims and a **Show more** button, and the number shown is kept in the URL so going back returns to the same place. Beside them is a rail of filters, one option to a line with its count: place, topic, type, evidence, how it rates (the quadrants plus Unrated), and status (debate root, argument, has a live question, is the question, contested, used elsewhere, not yet rated). Each filter that is on also sits above the cards, where it can be removed on its own.
 - On phones **Filter** and **Sort** sit beside the search box and give way to it while someone is typing. Filter opens a sheet, which closes with a button saying how many claims match. The row stays at the top while scrolling. Phones always get the cards, not the table.
 - The count and the order are said once, together: "87 claims sorted by most rated".
 - **Table** for a compact view: one row per claim with type, topics, evidence, for, against, used in, raters, agree, well made, quadrant and status columns, and the same filters as a row of dropdowns above it.
 - A title search (client-side, a stopgap until Phase 3 search) and sorts of most rated, most argued, newest and A to Z.
-- Filter state is mirrored into the URL (`view`, `q`, `tag`, `type`, `evidence`, `quadrant`, `status`, `sort`, `show`, comma-separated where multiple; `from` sets where to start and is then dropped), which is how the homepage's slices and any shared link work.
+- Filter state is mirrored into the URL (`view`, `q`, `place`, `tag`, `type`, `evidence`, `quadrant`, `status`, `sort`, `show`, comma-separated where multiple; `from` sets where to start and is then dropped), which is how the homepage's slices and any shared link work.
 
 **"Turns on" has a threshold.** A debate card shows the claim it turns on only when the contentious mark is current (not review-due) and the question claim has at least five raters (`TURNS_ON_MIN_RATERS`). Below that the line is withheld rather than shown with false confidence; the debate still appears, after those that have one. The claim page applies the same rule to its **What it turns on** box. Phase 2 replaces this heuristic with the derived contentious signal.
+
+**Places.** Every claim is about one place: Australia, a state or territory, the United States or the world. A claim takes its debate's place unless it has its own. Choosing Australia includes its states. The place is where the claim is *about*, and not who is reading: nothing here looks up the reader's location. Only places with something in them are offered. Councils are added when a debate needs them.
 
 The former "Debates" scope was really "proposals that are contentious", so it became a status filter rather than a mode.
 
@@ -567,8 +621,30 @@ A **voice** is a public piece that makes the argument: an op-ed, explainer, spee
 - Each voice has a title, outlet, optional author, URL, kind and **stance** (for, against, mixed).
 - Voices are rated on the same two signals as claims ("Persuaded?" and "Well made?"), one vote per voter per voice.
 - A voice with at least five ratings is drawn on the claim's two-axis plot as a **ring**, coloured by stance, at its aggregate position. Hover or focus shows title, outlet, stance and rater count; the ring links to the piece. Vote dots and voice rings are visibly different populations.
+- A voice also has the date it was published, if the page gives one, and optionally **what it adds**: one plain sentence, written by an editor who has read it, on what the piece argues or reports. The editor also says if its debate did not already have that argument.
+- An article attached to several claims is one article, so a rating counts on all of them. A third, optional question asks whether it had a **new argument**.
+- **Rate after opening.** The questions appear once someone has opened the article on that device.
 - Voices are added and removed from the edit panel's Evidence tab, in a block labelled so that the distinction from evidence is explicit.
 - Phase 3 adds a public submission form, duplicate-URL detection and a moderator queue for voices.
+
+### News page **(shipped)**
+
+`/news` lists every voice once, newest first, beside the claims it argues about and which side it takes. Pieces with no date go last. Each one shows its title, **what it adds** and its claims, and the questions appear only once it has been opened. Search and filters stay folded until asked for. It can be searched and filtered by debate, topic and place, and the view is kept in the URL.
+
+| List | What is in it |
+| --- | --- |
+| Latest | Everything, newest first |
+| The other side | Articles against a side the reader picks in a debate, best made first |
+| Persuasive | At least half of its raters were persuaded |
+| New arguments | Adds an argument, by the editor's note or at least half of those who answered |
+| From the parties | Speeches and releases from parties, ministers and candidates |
+
+- **Same for everyone by default.** Someone signed in can turn on "Choose for me from my own ratings" in The other side. It is off until they do, the choice stays on their device, and so does the matching.
+- **Party material is labelled everywhere** and is never chosen from someone's ratings. Doing that would need its own opt-in. No party or advertiser can pay for, place or target anything here.
+- **Results wait for five raters**, as for claims. Signed-in people see them once they have rated the article.
+- **Reading and rating.** Where the publisher allows it, the article opens in our reader with the questions in a bar above it. Otherwise it opens in a new tab and the questions are waiting when the reader comes back.
+- Most publishers do not allow it. On 25 December 2026 one article from each of 62 publishers was tried: 25 loaded under the bar and 37 did not, The Conversation, ABC, SBS and Grattan among them. This is set by the publisher and enforced by the browser, so permission would also need a change on their side. The list is `frontend/src/lib/embeddable.ts`; add a publisher only after watching one of its pages load.
+- **Not built:** finding articles automatically. Editors add each one *(Phase 3, with voice submission)*.
 
 ### Scatterplot (results view) **(build status: shipped)**
 
@@ -741,6 +817,9 @@ Current schema (`backend/prisma/schema.prisma`), renamed from the original Conte
 - Evidence strength: none / weak / moderate / strong *(derived from evidence items from Phase 1; field removed in Phase 2)*
 - Tags (string array; original spec's separate `Tag` model with admin-managed taxonomy is not yet built — Phase 3)
 - Context block: background prose + dated timeline
+- `place` (WORLD, AUSTRALIA, each state and territory, UNITED_STATES)
+- For a debate: `stage`, `stageNote`, `reviewOn`
+- For a version of a proposal: `wayOfId`, `proposedById` (a Group), `proposedOn`, `target`, `proposalStatus`
 - Contested fields: `contestedAt`, `contestedReason`, `contestedUntil`
 - Revision history, votes, reverts, flags
 - Connections in both directions (`usedIn` / `arguedBy`)
@@ -752,15 +831,21 @@ Current schema (`backend/prisma/schema.prisma`), renamed from the original Conte
 - `contentiousAsOf` (date, editor-set; one or two per parent; review-due after 90 days)
 - Community strength votes, challenges, revision history
 
+### Group
+- `slug`, `name`, `kind`, `place`, `about`, `color?` (parties only), `url?`, `branchOfId?`
+
+### ClaimPosition
+- `claimId`, `groupId`, `stance`, `summary`, `asOf?`, `sourceTitle`, `url`
+
 ### ConnectionChallenge
 - `connectionId`, `voterId`, `kind` (NOT_RELEVANT / WRONG_DIRECTION); one per (connection, voter), replaceable
 
 ### Voice
-- `claimId`, `title`, `outlet`, `author?`, `url`, `kind`, `stance` (SUPPORTS / CONTRADICTS / MIXED)
+- `claimId`, `title`, `outlet`, `author?`, `url`, `kind`, `stance` (SUPPORTS / CONTRADICTS / MIXED), `publishedOn?`, `adds?`, `isNew`, `groupId?`
 - Never joined to evidence strength
 
 ### VoiceVote
-- `agree`, `wellConstructed`; one per (voice, voter). Same signals as `ClaimVote`, but yes or no; subject to the same Phase 2 changes (Unsure, history)
+- `agree`, `wellConstructed`, `newArgument?`; one per (voice, voter). Same signals as `ClaimVote`, but yes or no; subject to the same Phase 2 changes (Unsure, history)
 
 ### ClaimVote
 - `agree` (1 to 5), `wellConstructed` (1 to 5), *each nullable from Phase 2 if Unsure is kept*
@@ -915,7 +1000,7 @@ Changes to what votes and revisions mean. Each is small; together they are the d
 - Challenge thresholds: a connection whose challenges exceed a set share of its strength votes is flagged on the row, the edit panel prompts a re-parent or flip, and challenges count toward contested status.
 - Stale marking (moved up from Phase 4): an optional "as of" date on any claim, a visible "this may have been overtaken" note once it passes, and a retired state that keeps history but leaves the live columns.
 - Contentious candidates: connections with split strength votes, rising challenges or high vote-change rates surfaced to editors beside the dated mark; an editors' review list of marks older than 90 days. The "turns on" threshold on cards moves from a rater count to this signal.
-- `SPECIFIES` relation and proposal metadata (proposedBy, proposedOn, target, proposalStatus), so competing proposals under a generic one are modelled rather than implied.
+- An edit screen for stages, versions and positions, and an editors' list of debates whose check is due. The model shipped on 25 December 2026.
 - Unsure and vote history applied to voice votes as well as claim votes.
 
 ### Phase 3 — Contribution at scale *(open the gate, or decide not to)*
@@ -940,7 +1025,7 @@ The features that make it safe for many people to add content, in the order they
 
 - Persuasion signal: "Which of these did the most work for you?"
 - Mind-change analytics by claim and by connection, aggregate-only.
-- Question roots and the sibling comparison view, rendering the `SPECIFIES` children of a generic proposal as a comparison table.
+- Question roots and the sibling comparison view, rendering the versions of a generic proposal as a comparison table.
 - Demographic breakdown presentation beyond the raw endpoint.
 - Compact view, i18n scaffolding, Contributor role.
 - Argument Lock design, if contested status has proven insufficient.
@@ -985,4 +1070,4 @@ Each item names its phase; the Roadmap above is the sequence.
 
 ---
 
-Last updated: 14 November 2026.
+Last updated: 25 December 2026.

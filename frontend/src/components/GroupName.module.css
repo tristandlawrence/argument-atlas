@@ -1,0 +1,13 @@
+.name {
+  color: inherit;
+}
+
+.flag {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.4em;
+  /* Keeps a dark colour visible on a dark page. */
+  outline: 1px solid var(--surface);
+  vertical-align: -0.02em;
+}

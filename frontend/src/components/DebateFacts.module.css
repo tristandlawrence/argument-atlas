@@ -1,0 +1,100 @@
+.stage {
+  margin-top: 14px;
+  padding-left: 12px;
+  border-left: 3px solid var(--accent);
+}
+
+.stage span {
+  color: var(--text-2);
+}
+
+.note {
+  margin-bottom: 14px;
+  color: var(--text-2);
+}
+
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.way {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+
+.holder {
+  font-weight: 700;
+}
+
+.holder small {
+  margin-left: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-2);
+}
+
+.target {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.wayTitle {
+  text-decoration: underline;
+}
+
+.small {
+  margin-top: auto;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.note a,
+.small a {
+  text-decoration: underline;
+}
+
+.sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px 36px;
+}
+
+.side {
+  padding-bottom: 6px;
+  font-size: 18px;
+  border-bottom: 3px solid;
+}
+
+.for {
+  color: var(--supports-ink);
+}
+
+.against {
+  color: var(--contradicts-ink);
+}
+
+.mixed {
+  color: var(--accent-ink);
+}
+
+.positions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.positions li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule-soft);
+}

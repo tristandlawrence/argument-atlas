@@ -3,6 +3,7 @@
 }
 
 .hero,
+.places,
 .browse {
   width: min(1120px, 100vw - 128px);
   margin: 0 auto;
@@ -26,6 +27,24 @@
   margin-top: 10px;
 }
 
+.places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  padding-bottom: 12px;
+  font-size: 14px;
+  line-height: 40px;
+  color: var(--text-2);
+}
+
+.places a {
+  font-weight: 600;
+}
+
+.places a span {
+  font-weight: 400;
+}
+
 .browse {
   display: flex;
   flex-wrap: wrap;
@@ -47,6 +66,7 @@
   }
 
   .hero,
+  .places,
   .browse {
     width: auto;
     margin: 0 16px;

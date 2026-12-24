@@ -10,13 +10,19 @@ import { RateClaim } from "@/components/RateClaim";
 import type { SourcePreview } from "@/components/SourceReader";
 import { EditPanel } from "@/components/EditPanel";
 import { Markdown } from "@/components/Markdown";
+import { DebateStage, GroupPositions, WayOf, Ways } from "@/components/DebateFacts";
+import { ReturnVote, type OpenedArticle } from "@/components/ReturnVote";
 import { fetchClaim } from "@/lib/api";
+import { opensInReader } from "@/lib/embeddable";
+import { noteOpened } from "@/lib/myArticles";
 import { TURNS_ON_MIN_RATERS, type ClaimDetail } from "@/lib/types";
 import styles from "./ClaimPage.module.css";
 
 const sections = [
   { id: "sources", label: "Sources" },
   { id: "arguments", label: "Arguments" },
+  { id: "ways", label: "Ways of doing this" },
+  { id: "positions", label: "Where groups stand" },
   { id: "background", label: "Background" },
   { id: "rating", label: "Rate" },
 ];
@@ -26,6 +32,7 @@ export function ClaimPageClient({ initialClaim }: { initialClaim: ClaimDetail })
   const [editOpen, setEditOpen] = useState(false);
   const [headerGone, setHeaderGone] = useState(false);
   const [source, setSource] = useState<SourcePreview | null>(null);
+  const [openedArticle, setOpenedArticle] = useState<OpenedArticle | null>(null);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const sourcesRef = useRef<HTMLDetailsElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
@@ -79,14 +86,20 @@ export function ClaimPageClient({ initialClaim }: { initialClaim: ClaimDetail })
   }
 
   function openSource(event: MouseEvent<HTMLElement>) {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (!(event.target instanceof Element)) return;
+    if (event.defaultPrevented || !(event.target instanceof Element)) return;
     const link = event.target.closest<HTMLAnchorElement>("a[data-preview-voice], [data-preview-sources] a");
     if (!link?.href) return;
     const url = new URL(link.href);
     if (!["http:", "https:"].includes(url.protocol) || url.origin === window.location.origin) return;
 
     const voice = claim.voices.find((v) => v.id === link.dataset.previewVoice);
+    if (voice) noteOpened(voice.url);
+    const newTab = event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+    // The link opens the page itself, and a voice is rated on the way back.
+    if (newTab || !opensInReader(link.href)) {
+      if (voice) setOpenedArticle({ voiceId: voice.id, url: voice.url, title: voice.title });
+      return;
+    }
     event.preventDefault();
     sourceTrigger.current = link;
     setSource({ url: url.href, title: voice?.title ?? link.textContent?.trim() ?? url.hostname, voiceId: voice?.id });
@@ -109,7 +122,7 @@ export function ClaimPageClient({ initialClaim }: { initialClaim: ClaimDetail })
   const hasSources = evidenceLinks.length > 0 || claim.voices.length > 0;
   const hasArguments = claim.supports.length > 0 || claim.contradicts.length > 0;
   const visibleSections = sections.filter(({ id }) =>
-    (id !== "sources" || hasSources) && (id !== "arguments" || hasArguments),
+    ({ sources: hasSources, arguments: hasArguments, ways: claim.ways.length > 0, positions: claim.positions.length > 0 })[id] ?? true,
   );
 
   function sectionLinks(compact: boolean) {
@@ -128,7 +141,7 @@ export function ClaimPageClient({ initialClaim }: { initialClaim: ClaimDetail })
   }
 
   return (
-    <main ref={mainRef} className={styles.main} onClick={openSource}>
+    <main ref={mainRef} className={styles.main} onClick={openSource} onAuxClick={(e) => e.button === 1 && openSource(e)}>
       <div className={`${styles.stickyBar} ${headerGone ? styles.stickyBarVisible : ""}`} inert={!headerGone} ref={stickyRef}>
         <div className={styles.stickyInner}>
           <span className={styles.stickyTitle}>{claim.title}</span>
@@ -164,6 +177,8 @@ export function ClaimPageClient({ initialClaim }: { initialClaim: ClaimDetail })
           <div className={styles.headerText}>
             <h1 className={styles.title}>{claim.title}</h1>
             <p className={styles.oneLiner}>{claim.oneLiner}</p>
+            {claim.wayOf && <WayOf way={claim.wayOf} />}
+            {claim.stage && <DebateStage stage={claim.stage} />}
             <nav aria-label="On this claim" className={styles.jumpLinks}>{sectionLinks(false)}</nav>
             {hasSources && (
               <details ref={sourcesRef} id="sources" className={`${styles.sources} ${styles.jumpTarget}`}>
@@ -210,6 +225,20 @@ export function ClaimPageClient({ initialClaim }: { initialClaim: ClaimDetail })
       <div id={hasArguments ? "arguments" : undefined} className={styles.jumpTarget}>
         <WeighingSheet supports={claim.supports} contradicts={claim.contradicts} onMutated={refetch} />
       </div>
+
+      {claim.ways.length > 0 && (
+        <section id="ways" className={`${styles.section} ${styles.jumpTarget}`}>
+          <h2 className={styles.sectionHeading}>Ways of doing this</h2>
+          <Ways ways={claim.ways} />
+        </section>
+      )}
+
+      {claim.positions.length > 0 && (
+        <section id="positions" className={`${styles.section} ${styles.jumpTarget}`}>
+          <h2 className={styles.sectionHeading}>Where groups stand</h2>
+          <GroupPositions positions={claim.positions} />
+        </section>
+      )}
 
       {claim.usedIn.length > 0 && (
         <section className={styles.section}>
@@ -288,6 +317,7 @@ export function ClaimPageClient({ initialClaim }: { initialClaim: ClaimDetail })
         />
       </div>
 
+      {openedArticle && <ReturnVote key={openedArticle.url} article={openedArticle} onDone={() => setOpenedArticle(null)} onRated={refetch} />}
       {editOpen && <EditPanel claim={claim} onClose={() => setEditOpen(false)} onMutated={refetch} />}
     </main>
   );

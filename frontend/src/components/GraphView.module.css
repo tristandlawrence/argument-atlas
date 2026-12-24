@@ -123,6 +123,11 @@ body:has(.main) {
   stroke: var(--supports);
 }
 
+.wayOf {
+  stroke: var(--text-2);
+  stroke-dasharray: 5 4;
+}
+
 .contradicts {
   stroke: var(--contradicts);
 }

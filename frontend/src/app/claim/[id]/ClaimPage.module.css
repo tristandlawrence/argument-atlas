@@ -404,6 +404,8 @@
 }
 
 .stickyLinks a {
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 0.35rem 0.45rem;
   color: var(--text-2);
   border-bottom: 2px solid transparent;
@@ -429,7 +431,9 @@
   .stickyLinks {
     grid-row: 2;
     grid-column: 1 / -1;
-    justify-content: space-between;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
   .stickyEdit {

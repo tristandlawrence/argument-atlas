@@ -44,6 +44,35 @@ enum ConnectionStrength {
   DECISIVE
 }
 
+// Where a debate is about. Choosing a country on the site includes its states.
+enum Place {
+  WORLD
+  AUSTRALIA
+  NEW_SOUTH_WALES
+  VICTORIA
+  QUEENSLAND
+  WESTERN_AUSTRALIA
+  SOUTH_AUSTRALIA
+  TASMANIA
+  AUSTRALIAN_CAPITAL_TERRITORY
+  NORTHERN_TERRITORY
+  UNITED_STATES
+}
+
+// Where a debate is in its life. See requirements.md → Debate lifecycle.
+enum ClaimStage {
+  OPEN // argued, with no decision under way
+  DECIDING // a bill, an inquiry, a vote or a ruling is under way
+  DECIDED // a decision was made and its results are being tested
+  ARCHIVED // no longer argued; kept to read
+}
+
+enum ProposalStatus {
+  PROPOSED
+  ADOPTED
+  DROPPED
+}
+
 model Claim {
   id               String           @id @default(cuid())
   slug             String           @unique
@@ -56,6 +85,26 @@ model Claim {
 
   contextBackground   String
   contextDisagreement String
+
+  place Place @default(AUSTRALIA)
+
+  // Set on debates only. reviewOn follows an event that could change the
+  // debate, such as a vote or a start date, and not a fixed period.
+  stage     ClaimStage?
+  stageNote String?
+  reviewOn  DateTime?
+
+  // One party's or group's version of a general proposal. It points at the
+  // general one and is listed there as one of the ways of doing it. It is not a
+  // Connection, because it neither supports nor contradicts what it specifies.
+  wayOfId        String?
+  wayOf          Claim?          @relation("WayOf", fields: [wayOfId], references: [id])
+  ways           Claim[]         @relation("WayOf")
+  proposedById   String?
+  proposedBy     Group?          @relation(fields: [proposedById], references: [id])
+  proposedOn     DateTime?
+  target         String?
+  proposalStatus ProposalStatus?
 
   contestedAt     DateTime?
   contestedReason String?
@@ -71,6 +120,7 @@ model Claim {
   reverts       ClaimRevert[]
   flags         ClaimFlag[]
   voices        Voice[]
+  positions     ClaimPosition[]
 
   // Connections where this claim is the child — "where this claim is used" (upward)
   usedIn   Connection[] @relation("FromClaim")
@@ -78,17 +128,18 @@ model Claim {
   arguedBy Connection[] @relation("ToClaim")
 
   @@index([slug])
+  @@index([wayOfId])
 }
 
 model Connection {
-  id             String             @id @default(cuid())
-  fromClaimId    String
-  toClaimId      String
-  fromClaim      Claim              @relation("FromClaim", fields: [fromClaimId], references: [id])
-  toClaim        Claim              @relation("ToClaim", fields: [toClaimId], references: [id])
-  relation       ConnectionRelation
-  statedStrength ConnectionStrength
-  statedReason   String?
+  id              String             @id @default(cuid())
+  fromClaimId     String
+  toClaimId       String
+  fromClaim       Claim              @relation("FromClaim", fields: [fromClaimId], references: [id])
+  toClaim         Claim              @relation("ToClaim", fields: [toClaimId], references: [id])
+  relation        ConnectionRelation
+  statedStrength  ConnectionStrength
+  statedReason    String?
   // Editors mark the connection the debate currently turns on, with the date
   // they last confirmed it. Nothing is permanently "the crux": the mark is
   // re-checked every 90 days and shows as review-due after that. See
@@ -149,21 +200,71 @@ enum VoiceStance {
   MIXED
 }
 
+// A party, government, council or other group that takes public positions. A
+// state branch is its own group, because it can differ from its federal party.
+model Group {
+  id         String  @id @default(cuid())
+  slug       String  @unique
+  name       String
+  kind       String
+  place      Place   @default(AUSTRALIA)
+  about      String
+  // Only for parties: close to the colour they use, as a marker beside the name.
+  color      String?
+  url        String?
+  branchOfId String?
+  branchOf   Group?  @relation("Branch", fields: [branchOfId], references: [id])
+  branches   Group[] @relation("Branch")
+
+  positions ClaimPosition[]
+  proposals Claim[]
+  voices    Voice[]
+}
+
+// What a party, council or group has said about a claim, on a date, with a
+// source. It is a record, not a rating, and never affects the scores.
+model ClaimPosition {
+  id          String      @id @default(cuid())
+  claimId     String
+  claim       Claim       @relation(fields: [claimId], references: [id])
+  groupId     String
+  group       Group       @relation(fields: [groupId], references: [id])
+  stance      VoiceStance
+  summary     String
+  asOf        DateTime?
+  sourceTitle String
+  url         String
+  sortOrder   Int         @default(0)
+
+  @@index([claimId])
+  @@index([groupId])
+}
+
 model Voice {
-  id        String      @id @default(cuid())
-  claimId   String
-  claim     Claim       @relation(fields: [claimId], references: [id])
-  title     String
-  outlet    String
-  author    String?
-  url       String
-  kind      String
-  stance    VoiceStance
-  createdAt DateTime    @default(now())
+  id          String      @id @default(cuid())
+  claimId     String
+  claim       Claim       @relation(fields: [claimId], references: [id])
+  title       String
+  outlet      String
+  author      String?
+  url         String
+  kind        String
+  stance      VoiceStance
+  // The date on the piece. Null when the page does not give one.
+  publishedOn DateTime?
+  // What it brings to the debate, in one sentence of an editor's words, and
+  // whether that is an argument the debate did not already have.
+  adds        String?
+  isNew       Boolean     @default(false)
+  // For party material, whose it is.
+  groupId     String?
+  group       Group?      @relation(fields: [groupId], references: [id])
+  createdAt   DateTime    @default(now())
 
   votes VoiceVote[]
 
   @@index([claimId])
+  @@index([url])
 }
 
 model VoiceVote {
@@ -173,6 +274,8 @@ model VoiceVote {
   voterId         String
   agree           Boolean
   wellConstructed Boolean
+  // Optional third answer: does it make an argument the reader had not met?
+  newArgument     Boolean?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -396,7 +499,7 @@ model Passkey {
 // No longer used: src/lib/areas.ts replaced it. Kept because removing a table
 // that holds data stops `npm run local` updating.
 model Postcode {
-  postcode          String   @id
-  state             String
+  postcode           String   @id
+  state              String
   federalElectorates String[]
 }

@@ -1,0 +1,31 @@
+{
+  "projectId": "ef6d4a07-bc39-4167-8555-03c04c408ca8",
+  "shape": "package",
+  "pkg": "frontend",
+  "globalName": "ArgumentAtlas",
+  "srcDir": "src/components",
+  "cssEntry": "src/app/design-sync-fonts.css",
+  "tsconfig": "tsconfig.design-sync.json",
+  "componentSrcMap": {
+    "AuthNavItem": "src/components/AuthNavItem.tsx",
+    "ConnectionRowList": "src/components/ConnectionRowList.tsx",
+    "ContestedBanner": "src/components/ContestedBanner.tsx",
+    "EditPanel": "src/components/EditPanel.tsx",
+    "EvidenceBadge": "src/components/ClassificationBadge.tsx",
+    "HoverCard": "src/components/HoverCard.tsx",
+    "OAuthButtonRow": "src/components/OAuthButtonRow.tsx",
+    "PostcodeElectorateField": "src/components/PostcodeElectorateField.tsx",
+    "RateClaim": "src/components/RateClaim.tsx",
+    "ScoreBar": "src/components/ScoreBar.tsx",
+    "SiteHeader": "src/components/SiteHeader.tsx",
+    "StrengthBar": "src/components/StrengthBar.tsx",
+    "TagBadge": "src/components/ClassificationBadge.tsx",
+    "Term": "src/components/Term.tsx",
+    "ThemeToggle": "src/components/ThemeToggle.tsx",
+    "TwoAxisPlot": "src/components/TwoAxisPlot.tsx",
+    "TypeBadge": "src/components/ClassificationBadge.tsx"
+  },
+  "overrides": {
+    "EditPanel": { "cardMode": "single", "viewport": "560x640" }
+  }
+}

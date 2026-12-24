@@ -14,3 +14,10 @@ code/prisma/prisma/dev.db
 
 # stray duplicate prisma dir from misrun command
 code/prisma/prisma/
+
+# design-sync
+.ds-sync/
+ds-bundle/
+.design-sync/.cache/
+.design-sync/learnings/
+.design-sync/node_modules

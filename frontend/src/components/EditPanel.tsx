@@ -255,7 +255,7 @@ function ConnectionEditor({
       <div className={styles.connectionDist}>
         {row.strengthDistribution.map((d) => (
           <div key={d.value} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ fontSize: 11.5, width: 74, color: "var(--text-2)" }}>{d.label}</span>
+            <span style={{ fontSize: 12, width: 80, color: "var(--text-2)" }}>{d.label}</span>
             <div style={{ flex: 1, display: "flex", alignItems: "center", height: 11 }}>
               <div
                 style={{
@@ -265,7 +265,7 @@ function ConnectionEditor({
                 }}
               />
             </div>
-            <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--text-2)", width: 28, textAlign: "right" }}>
+            <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--text-2)", width: 28, textAlign: "right" }}>
               {d.count}
             </span>
           </div>

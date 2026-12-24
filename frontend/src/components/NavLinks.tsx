@@ -1,0 +1,39 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import styles from "./SiteHeader.module.css";
+
+const ITEMS = [
+  { href: "/", label: "Debates", icon: "M3 5h14M3 10h14M3 15h9", match: (p: string) => p === "/" || p.startsWith("/claim/") },
+  { href: "/claims", label: "Claims", icon: "M3 3h14v5H3zM3 12h14v5H3z", match: (p: string) => /^\/(claims|type|tag)(\/|$)/.test(p) },
+  {
+    href: "/graph",
+    label: "Graph",
+    icon: "M2.5 15a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13.5 15a2 2 0 1 0 4 0 2 2 0 1 0-4 0M8 4.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M5.5 13 9 6.5M14.5 13 11 6.5",
+    match: (p: string) => p.startsWith("/graph"),
+  },
+  { href: "/about", label: "About", icon: "M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0M10 9v5M10 6v.6", match: (p: string) => p.startsWith("/about") },
+];
+
+/** The same four links twice: a row in the header on wide screens, a bar fixed to the bottom on phones. */
+export function NavLinks({ variant }: { variant: "header" | "tabs" }) {
+  const pathname = usePathname();
+  return (
+    <nav className={variant === "header" ? styles.nav : styles.tabBar} aria-label="Main">
+      {ITEMS.map((item) => {
+        const on = item.match(pathname);
+        return (
+          <Link key={item.href} href={item.href} aria-current={on ? "page" : undefined} className={variant === "header" ? styles.navLink : styles.tab}>
+            {variant === "tabs" && (
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                <path d={item.icon} />
+              </svg>
+            )}
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

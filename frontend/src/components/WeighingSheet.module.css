@@ -1,0 +1,142 @@
+.sheet {
+  border-top: 2px solid var(--text);
+  margin-bottom: 40px;
+}
+
+.headings,
+.tier {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 30px;
+}
+
+.headings {
+  padding: 16px 0;
+}
+
+.heading {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.heading[data-of='supports'] {
+  grid-column: 2;
+}
+
+.heading[data-of='supports'],
+.tab[data-of='supports'] {
+  --side-ink: var(--supports-ink);
+}
+
+.heading[data-of='contradicts'],
+.tab[data-of='contradicts'] {
+  --side-ink: var(--contradicts-ink);
+}
+
+.heading,
+.tab {
+  color: var(--side-ink);
+}
+
+.count {
+  font-weight: 400;
+}
+
+.hint {
+  margin: -8px 0 16px 180px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.tier {
+  padding: 20px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.tierHeading {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tierCopy {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+.gap {
+  color: var(--text-2);
+  font-size: 14px;
+  padding-top: 2px;
+}
+
+.tabs {
+  display: none;
+}
+
+.none {
+  border-top: 2px solid var(--text);
+  padding-top: 16px;
+  margin-bottom: 40px;
+  color: var(--text-2);
+}
+
+.noneHeading {
+  font-size: 24px;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+@media (max-width: 720px) {
+  .headings {
+    display: none;
+  }
+
+  /* Sits under the compact title bar once that has slid in. */
+  .tabs {
+    position: sticky;
+    top: var(--sticky-bar);
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0 -16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .tab {
+    min-height: 52px;
+    font-size: 16px;
+    font-weight: 700;
+    background: none;
+    border: none;
+    border-bottom: 4px solid transparent;
+  }
+
+  .tab[aria-pressed='true'] {
+    border-bottom-color: var(--side-ink);
+  }
+
+  .hint {
+    margin: 14px 0 0;
+  }
+
+  .sheet[data-side='supports'] .cell[data-of='contradicts'],
+  .sheet[data-side='contradicts'] .cell[data-of='supports'] {
+    display: none;
+  }
+
+  .tier {
+    display: block;
+    padding: 18px 0 6px;
+    border-top: none;
+  }
+
+  .tierHeading {
+    margin-bottom: 10px;
+  }
+}

@@ -88,6 +88,8 @@ export function toParams(s: BrowserState) {
 
 export function HomeBrowser({ claims, initial }: { claims: ClaimListItem[]; initial: BrowserState }) {
   const [s, setS] = useState<BrowserState>(initial);
+  // Phones only: the rail is a long list of chips, so it starts folded behind a button.
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const set = <K extends keyof BrowserState>(k: K, v: BrowserState[K]) => setS((prev) => ({ ...prev, [k]: v }));
   const toggleIn = (k: "types" | "evidence" | "quadrants" | "status", v: string) =>
     setS((prev) => ({ ...prev, [k]: prev[k].includes(v) ? prev[k].filter((x) => x !== v) : [...prev[k], v] }));
@@ -108,6 +110,7 @@ export function HomeBrowser({ claims, initial }: { claims: ClaimListItem[]; init
   const filtered = useMemo(() => claims.filter((c) => matches(c, s)).sort(BY[s.sort]), [claims, s]);
 
   const activeCount = (s.tag ? 1 : 0) + s.types.length + s.evidence.length + s.quadrants.length + s.status.length + (s.q ? 1 : 0);
+  const filterCount = activeCount - (s.q ? 1 : 0);
   const clearAll = () => setS((prev) => ({ ...prev, q: "", tag: null, types: [], evidence: [], quadrants: [], status: [] }));
 
   return (
@@ -160,6 +163,11 @@ export function HomeBrowser({ claims, initial }: { claims: ClaimListItem[]; init
         <div className={styles.layout}>
           <aside className={styles.filters} aria-label="Filters">
             <input type="search" className={styles.search} placeholder="Search titles…" value={s.q} onChange={(e) => set("q", e.target.value)} aria-label="Search claim titles" />
+            <button type="button" className={styles.filterToggle} aria-expanded={filtersOpen} onClick={() => setFiltersOpen((o) => !o)}>
+              {filtersOpen ? "Hide filters" : "Filters"}
+              {filterCount > 0 ? ` (${filterCount})` : ""}
+            </button>
+            <div className={`${styles.groups} ${filtersOpen ? styles.groupsOpen : ""}`}>
             <FilterGroup label="TOPIC">
               <Chip on={s.tag === null} onClick={() => set("tag", null)}>
                 ALL
@@ -198,6 +206,7 @@ export function HomeBrowser({ claims, initial }: { claims: ClaimListItem[]; init
                 </Chip>
               ))}
             </FilterGroup>
+            </div>
             {activeCount > 0 && (
               <button type="button" className={styles.clear} onClick={clearAll}>
                 Clear {activeCount} {activeCount === 1 ? "filter" : "filters"}
@@ -305,7 +314,7 @@ export function DebateCard({ c }: { c: ClaimListItem }) {
       <div className={styles.cardMeta}>
         <span>
           <strong style={{ color: "var(--supports-ink)" }}>{c.supportsCount}</strong> for ·{" "}
-          <strong style={{ color: "var(--contradicts)" }}>{c.contradictsCount}</strong> against
+          <strong style={{ color: "var(--contradicts-ink)" }}>{c.contradictsCount}</strong> against
           {c.usedInCount > 0 ? <> · used in {c.usedInCount}</> : null}
         </span>
         <span>
@@ -383,7 +392,7 @@ function ClaimTable({ rows }: { rows: ClaimListItem[] }) {
                 <td className={styles.num} style={{ color: "var(--supports-ink)" }}>
                   {c.supportsCount}
                 </td>
-                <td className={styles.num} style={{ color: "var(--contradicts)" }}>
+                <td className={styles.num} style={{ color: "var(--contradicts-ink)" }}>
                   {c.contradictsCount}
                 </td>
                 <td className={styles.num}>{c.usedInCount}</td>

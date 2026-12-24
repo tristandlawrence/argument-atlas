@@ -5,11 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import { TypeBadge, EvidenceBadge, TagBadge } from "@/components/ClassificationBadge";
 import { ContestedBanner } from "@/components/ContestedBanner";
 import { ConnectionRowList } from "@/components/ConnectionRowList";
+import { WeighingSheet } from "@/components/WeighingSheet";
 import { RateClaim } from "@/components/RateClaim";
 import { EditPanel } from "@/components/EditPanel";
 import { Markdown } from "@/components/Markdown";
 import { fetchClaim } from "@/lib/api";
-import type { ClaimDetail } from "@/lib/types";
+import { TURNS_ON_MIN_RATERS, type ClaimDetail } from "@/lib/types";
 import styles from "./ClaimPage.module.css";
 
 export function ClaimPageClient({ initialClaim }: { initialClaim: ClaimDetail }) {
@@ -33,7 +34,10 @@ export function ClaimPageClient({ initialClaim }: { initialClaim: ClaimDetail })
     if (fresh) setClaim(fresh);
   }
 
-  const primaryTag = claim.tags[0] ?? "CLAIMS";
+  // The live question, held to the same confidence rule as "Turns on" in lists.
+  const turnsOn = [...claim.supports, ...claim.contradicts].find(
+    (r) => r.contentious && !r.contentious.reviewDue && r.claimItself.raterCount >= TURNS_ON_MIN_RATERS,
+  );
 
   return (
     <main className={styles.main}>
@@ -41,64 +45,92 @@ export function ClaimPageClient({ initialClaim }: { initialClaim: ClaimDetail })
         <div className={styles.stickyInner}>
           <span className={styles.stickyTitle}>{claim.title}</span>
           <button type="button" className={styles.stickyEdit} onClick={() => setEditOpen(true)} tabIndex={headerGone ? 0 : -1}>
-            <PencilIcon /> EDIT
+            <PencilIcon /> Edit
           </button>
         </div>
-      </div>
-
-      <div className={styles.breadcrumb}>
-        CLAIMS / {primaryTag} / {claim.title.slice(0, 40).toUpperCase()}
       </div>
 
       {claim.contested && <ContestedBanner reason={claim.contested.reason} until={claim.contested.until} />}
 
       <div className={styles.header} ref={headerRef}>
         <div className={styles.headerTop}>
-          <div className={styles.badgeRow}>
-            <TypeBadge type={claim.type} />
-            <EvidenceBadge evidenceStrength={claim.evidenceStrength} />
+          <div className={styles.meta}>
+            <Link href="/">Debates</Link>
             {claim.tags.map((tag) => (
-              <TagBadge tag={tag} key={tag} />
+              <TagBadge tag={tag} key={tag} plain />
             ))}
+            <TypeBadge type={claim.type} plain />
+            <EvidenceBadge evidenceStrength={claim.evidenceStrength} plain />
           </div>
           <div className={styles.headerActions}>
             <Link href={`/graph?focus=${claim.slug}`} className={styles.graphLink} title="See this claim and its neighbours in the graph">
-              <GraphIcon /> GRAPH
+              <GraphIcon /> Graph
             </Link>
             <button type="button" className={styles.editButton} onClick={() => setEditOpen(true)}>
-              <PencilIcon /> EDIT THIS CLAIM
+              <PencilIcon /> Edit
             </button>
           </div>
         </div>
-        <h1 className={styles.title}>{claim.title}</h1>
-        <p className={styles.oneLiner}>{claim.oneLiner}</p>
-        {claim.body && <Markdown source={claim.body} className={styles.bodyProse} />}
+        <div className={styles.headerGrid}>
+          <div className={styles.headerText}>
+            <h1 className={styles.title}>{claim.title}</h1>
+            <p className={styles.oneLiner}>{claim.oneLiner}</p>
+            {claim.body && <Markdown source={claim.body} className={styles.bodyProse} />}
+          </div>
+          {turnsOn?.contentious && (
+            <div className={styles.turnsOn}>
+              <p className={styles.turnsOnLabel}>What it turns on, {monthYear(turnsOn.contentious.asOf)}</p>
+              <Link href={`/claim/${turnsOn.otherClaim.slug}`} className={styles.turnsOnClaim}>
+                {turnsOn.otherClaim.title}
+              </Link>
+            </div>
+          )}
+        </div>
       </div>
 
-      <div className={styles.section}>
-        <h2 className={styles.sectionHeading}>CONTEXT &amp; HISTORY</h2>
+      <WeighingSheet supports={claim.supports} contradicts={claim.contradicts} onMutated={refetch} />
+
+      {claim.usedIn.length > 0 && (
+        <section className={styles.section}>
+          <h2 className={styles.sectionHeading}>
+            Where this claim is used <span className={styles.count}>({claim.usedIn.length})</span>
+          </h2>
+          {claim.stats.crossDebateUsedInCount > 0 && (
+            <p className={styles.sectionNote}>{claim.stats.crossDebateUsedInCount} of these {claim.stats.crossDebateUsedInCount === 1 ? "sits" : "sit"} in other debates.</p>
+          )}
+          <ConnectionRowList rows={claim.usedIn} direction="upward" onMutated={refetch} />
+        </section>
+      )}
+
+      <section className={styles.section}>
+        <h2 className={styles.sectionHeading}>How we got here</h2>
         <div className={styles.contextGrid}>
           <div>
             <Markdown source={claim.contextBackground} className={styles.prose} />
             {claim.timeline.length > 0 && (
-              <>
-                <h3 className={styles.timelineHeading}>HOW WE GOT HERE</h3>
+              <details className={styles.timeline}>
+                <summary className={styles.timelineSummary}>
+                  Timeline, {claim.timeline[0].label}
+                  {claim.timeline.length > 1 ? ` to ${claim.timeline[claim.timeline.length - 1].label}` : ""}
+                </summary>
                 {claim.timeline.map((t, i) => (
                   <div className={styles.timelineRow} key={i}>
                     <span className={styles.timelineYear}>{t.label}</span>
                     <span className={styles.timelineText}>{t.text}</span>
                   </div>
                 ))}
-              </>
+              </details>
             )}
           </div>
           <div>
+            {claim.contextDisagreement && (
+              <div className={styles.sideCard}>
+                <h3 className={styles.sideCardHeading}>Where the disagreement sits</h3>
+                <Markdown source={claim.contextDisagreement} className={styles.sideCardText} />
+              </div>
+            )}
             <div className={styles.sideCard}>
-              <h3 className={styles.sideCardHeading}>WHERE THE DISAGREEMENT SITS</h3>
-              <Markdown source={claim.contextDisagreement} className={styles.sideCardText} />
-            </div>
-            <div className={styles.sideCard}>
-              <h3 className={styles.sideCardHeading}>THIS CLAIM</h3>
+              <h3 className={styles.sideCardHeading}>This claim</h3>
               <div className={styles.statLine}>
                 <span>Opened</span>
                 <span className={styles.statValue}>{claim.ageLabel}</span>
@@ -121,52 +153,17 @@ export function ClaimPageClient({ initialClaim }: { initialClaim: ClaimDetail })
             </div>
           </div>
         </div>
-      </div>
-
-      {claim.usedIn.length > 0 && (
-        <div className={styles.section}>
-          <div className={styles.usedInHeader}>
-            <h2 className={styles.sectionHeading} style={{ borderBottomColor: "var(--primary)", color: "var(--primary)" }}>
-              WHERE THIS CLAIM IS USED&nbsp;&nbsp;({claim.usedIn.length})
-            </h2>
-            {claim.stats.crossDebateUsedInCount > 0 && (
-              <span className={styles.usedInNote}>
-                {claim.stats.crossDebateUsedInCount} of these sit in other debates
-              </span>
-            )}
-          </div>
-          <ConnectionRowList rows={claim.usedIn} direction="upward" onMutated={refetch} />
-        </div>
-      )}
-
-      <div className={styles.section}>
-        <div className={styles.twoCol}>
-          <div>
-            <h2 className={`${styles.sectionHeading} ${styles.supportsHeading}`}>
-              WHAT SUPPORTS THIS CLAIM&nbsp;&nbsp;({claim.supports.length})
-            </h2>
-            <p className={styles.columnHint}>
-              Hover or tap a row to rate how much it does for this claim. Open it to rate the claim itself.
-            </p>
-            <ConnectionRowList rows={claim.supports} direction="downward" align="left" onMutated={refetch} />
-          </div>
-          <div>
-            <h2 className={`${styles.sectionHeading} ${styles.contradictsHeading}`}>
-              WHAT CONTRADICTS THIS CLAIM&nbsp;&nbsp;({claim.contradicts.length})
-            </h2>
-            <p className={styles.columnHint}>
-              Hover or tap a row to rate how much it counts against this claim. Open it to rate the claim itself.
-            </p>
-            <ConnectionRowList rows={claim.contradicts} direction="downward" align="right" onMutated={refetch} />
-          </div>
-        </div>
-      </div>
+      </section>
 
       <RateClaim claimId={claim.id} claimTitle={claim.title} votes={claim.votes} voices={claim.voices} onMutated={refetch} />
 
       {editOpen && <EditPanel claim={claim} onClose={() => setEditOpen(false)} onMutated={refetch} />}
     </main>
   );
+}
+
+function monthYear(iso: string) {
+  return new Date(iso).toLocaleDateString("en-AU", { month: "long", year: "numeric", timeZone: "UTC" });
 }
 
 function PencilIcon() {

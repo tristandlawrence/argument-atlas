@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { TwoAxisPlot } from "./TwoAxisPlot";
 import { voteClaim, voteVoice } from "@/lib/api";
+import { IS_STATIC } from "@/lib/static";
 import type { Voice, VoteStats } from "@/lib/types";
 import styles from "./RateClaim.module.css";
 
 const STANCE: Record<Voice["stance"], { label: string; color: string }> = {
   SUPPORTS: { label: "FOR", color: "var(--supports-ink)" },
-  CONTRADICTS: { label: "AGAINST", color: "var(--contradicts)" },
-  MIXED: { label: "MIXED", color: "var(--accent)" },
+  CONTRADICTS: { label: "AGAINST", color: "var(--contradicts-ink)" },
+  MIXED: { label: "MIXED", color: "var(--accent-ink)" },
 };
 
 export function RateClaim({
@@ -41,16 +42,19 @@ export function RateClaim({
     <div className={styles.panel}>
       <div className={styles.grid}>
         <div>
-          <h2 className={styles.heading}>NOW RATE THE CLAIM</h2>
+          <h2 className={styles.heading}>Now rate the claim</h2>
           <p className={styles.restate}>&ldquo;{claimTitle}&rdquo;</p>
           <p className={styles.blurb}>
             Two independent signals. You can disagree with a claim and still judge it well made — that&rsquo;s the
             answer worth having.
           </p>
+          {IS_STATIC && <p className={styles.off}>Rating is off on this read-only copy.</p>}
           <div className={styles.signalRow}>
             <span className={styles.signalLabel}>Do you agree?</span>
             <button
               type="button"
+              disabled={IS_STATIC}
+              aria-pressed={agree === true}
               className={`${styles.choice} ${agree === true ? styles.choiceActive : ""}`}
               onClick={() => set(true, well)}
             >
@@ -58,6 +62,8 @@ export function RateClaim({
             </button>
             <button
               type="button"
+              disabled={IS_STATIC}
+              aria-pressed={agree === false}
               className={`${styles.choice} ${agree === false ? styles.choiceActive : ""}`}
               onClick={() => set(false, well)}
             >
@@ -65,9 +71,11 @@ export function RateClaim({
             </button>
           </div>
           <div className={styles.signalRow}>
-            <span className={styles.signalLabel}>Well constructed?</span>
+            <span className={styles.signalLabel}>Is it well made?</span>
             <button
               type="button"
+              disabled={IS_STATIC}
+              aria-pressed={well === true}
               className={`${styles.choice} ${well === true ? styles.choiceActive : ""}`}
               onClick={() => set(agree, true)}
             >
@@ -75,6 +83,8 @@ export function RateClaim({
             </button>
             <button
               type="button"
+              disabled={IS_STATIC}
+              aria-pressed={well === false}
               className={`${styles.choice} ${well === false ? styles.choiceActive : ""}`}
               onClick={() => set(agree, false)}
             >
@@ -108,7 +118,7 @@ function Voices({ voices, onMutated }: { voices: Voice[]; onMutated: () => void 
   return (
     <div className={styles.voices}>
       <div className={styles.voicesHeader}>
-        <h3 className={styles.voicesHeading}>WHO ARGUES THIS IN PUBLIC</h3>
+        <h3 className={styles.voicesHeading}>Who argues this in public</h3>
         <span className={styles.voicesNote}>
           Voices are not evidence. Rate one and it appears on the chart as a ring.
         </span>
@@ -158,20 +168,24 @@ function VoiceRow({ voice, onMutated }: { voice: Voice; onMutated: () => void })
         </div>
       </div>
       <div className={styles.voiceControls}>
+        <span className={styles.voiceQuestion}>
         <span className={styles.voiceControlLabel}>Persuaded?</span>
-        <button type="button" className={`${styles.miniChoice} ${agree === true ? styles.choiceActive : ""}`} onClick={() => set(true, well)}>
+        <button type="button" disabled={IS_STATIC} aria-label="Persuaded? Yes" aria-pressed={agree === true} className={`${styles.miniChoice} ${agree === true ? styles.choiceActive : ""}`} onClick={() => set(true, well)}>
           ▲
         </button>
-        <button type="button" className={`${styles.miniChoice} ${agree === false ? styles.choiceActive : ""}`} onClick={() => set(false, well)}>
+        <button type="button" disabled={IS_STATIC} aria-label="Persuaded? No" aria-pressed={agree === false} className={`${styles.miniChoice} ${agree === false ? styles.choiceActive : ""}`} onClick={() => set(false, well)}>
           ▼
         </button>
+        </span>
+        <span className={styles.voiceQuestion}>
         <span className={styles.voiceControlLabel}>Well made?</span>
-        <button type="button" className={`${styles.miniChoice} ${well === true ? styles.choiceActive : ""}`} onClick={() => set(agree, true)}>
+        <button type="button" disabled={IS_STATIC} aria-label="Well made? Yes" aria-pressed={well === true} className={`${styles.miniChoice} ${well === true ? styles.choiceActive : ""}`} onClick={() => set(agree, true)}>
           ▲
         </button>
-        <button type="button" className={`${styles.miniChoice} ${well === false ? styles.choiceActive : ""}`} onClick={() => set(agree, false)}>
+        <button type="button" disabled={IS_STATIC} aria-label="Well made? No" aria-pressed={well === false} className={`${styles.miniChoice} ${well === false ? styles.choiceActive : ""}`} onClick={() => set(agree, false)}>
           ▼
         </button>
+        </span>
       </div>
     </div>
   );

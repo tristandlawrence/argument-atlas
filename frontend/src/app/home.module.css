@@ -1,185 +1,147 @@
 .main {
-  max-width: 1040px;
+  max-width: 1176px;
   margin: 0 auto;
-  padding: 48px 28px 80px;
+  padding: 48px 28px 64px;
 }
 
 .hero {
-  padding-bottom: 28px;
-  margin-bottom: 32px;
-  border-bottom: 2px solid var(--text);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 64px;
+  padding-bottom: 32px;
+}
+
+.heroText {
+  flex: 1 1 520px;
 }
 
 .heading {
-  font-family: var(--font-serif);
-  font-size: 40px;
+  font-size: 48px;
   font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.1;
-  margin: 0 0 14px;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
 }
 
 .lede {
-  font-size: 17px;
-  line-height: 1.6;
-  color: var(--text-2);
-  max-width: 680px;
-  margin: 0 0 18px;
-}
-
-.heroLinks {
-  display: flex;
-  gap: 18px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.primaryLink {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--surface);
-  background: var(--text);
-  border: 1px solid var(--text);
-  padding: 9px 14px;
-  text-decoration: none;
-}
-
-.secondaryLink {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--primary);
-}
-
-.section {
-  margin-bottom: 40px;
-}
-
-.sectionHeading {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  margin: 0 0 6px;
-  padding-bottom: 8px;
-  border-bottom: 2px solid var(--text);
-}
-
-.sectionSub {
-  font-size: 13.5px;
-  color: var(--text-2);
-  margin: 10px 0 16px;
-}
-
-.sliceGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 10px;
-}
-
-.slice {
-  display: block;
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  padding: 16px 18px 14px;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.slice:hover {
-  border-color: var(--text);
-  text-decoration: none;
-}
-
-.sliceTop {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  margin-bottom: 6px;
-}
-
-.sliceTitle {
-  font-family: var(--font-serif);
   font-size: 18px;
+  color: var(--text-2);
+  max-width: 600px;
+  margin-top: 14px;
+}
+
+.debates {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The whole row opens the debate; the title is the only real link in it. */
+.debate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px 48px;
+  padding: 24px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.debateText {
+  flex: 1;
+  min-width: 0;
+}
+
+.debateMarks {
+  flex: 0 0 250px;
+}
+
+.debateTitle {
+  font-size: 24px;
   font-weight: 600;
   line-height: 1.25;
+  text-wrap: pretty;
 }
 
-.sliceCount {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--text-2);
-}
-
-.sliceBlurb {
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--text-2);
-  margin: 0 0 10px;
-}
-
-.sliceExample {
-  font-size: 12.5px;
-  line-height: 1.45;
-  margin: 0 0 10px;
+.debateTitle a {
   color: var(--text);
 }
 
-.sliceExampleLabel {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--text-3);
-  margin-right: 4px;
+.debateTitle a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
-.sliceWhy {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.03em;
-  color: var(--text-3);
-  margin: 0;
-  border-top: 1px dashed var(--rule);
-  padding-top: 8px;
+.turnsOn {
+  color: var(--text-2);
+  max-width: 660px;
+  margin-top: 8px;
+  text-wrap: pretty;
 }
 
-.plainList {
+.turnsOn strong {
+  color: var(--accent-ink);
+}
+
+.ways {
+  border-top: 2px solid var(--text);
+  padding-top: 20px;
+}
+
+.waysHeading {
+  font-family: var(--font-sans);
+  font-size: 16px;
+}
+
+.waysList {
   list-style: none;
+  margin: 4px 0 0;
   padding: 0;
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 32px;
 }
 
-.plainList li {
-  padding: 9px 0;
-  border-bottom: 1px solid var(--rule-soft);
-  font-size: 14px;
+.waysList a {
+  display: inline-block;
+  padding: 10px 0;
 }
 
-.plainList a {
-  color: var(--text);
-}
-
-.plainList a:hover {
-  color: var(--primary);
-}
-
-.plainMeta {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--text-2);
-  letter-spacing: 0.03em;
-}
-
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   .main {
-    padding: 28px 16px 60px;
+    padding: 24px 16px 32px;
   }
+
+  .hero {
+    display: block;
+    padding-bottom: 20px;
+  }
+
   .heading {
-    font-size: 30px;
+    font-size: 32px;
+  }
+
+  .lede {
+    font-size: 16px;
+    margin: 10px 0 14px;
+  }
+
+  .debate {
+    display: block;
+    padding: 18px 0;
+  }
+
+  .debateTitle {
+    font-size: 20px;
+  }
+
+  .turnsOn {
+    font-size: 14px;
+  }
+
+  .debateMarks {
+    margin-top: 14px;
   }
 }

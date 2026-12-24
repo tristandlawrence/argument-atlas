@@ -12,7 +12,7 @@ export async function StaticBanner() {
     <div className={styles.banner} role="note">
       <span className={styles.label}>READ-ONLY SNAPSHOT</span>
       <span>
-        A static copy of the prototype{taken ? ` taken on ${taken}` : ""}. You can read everything; voting, challenging and editing do nothing here.
+        {taken ? `Copied ${taken}. ` : ""}Rating and editing are off here.
         {" "}
         <Link href="/about/prototype">What we are testing and how to help →</Link>
       </span>

@@ -1,7 +1,7 @@
 .badge {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   padding: 3px 7px;
@@ -30,7 +30,7 @@
 }
 
 .tag {
-  color: var(--accent);
+  color: var(--accent-ink);
   background: var(--accent-wash);
   border-color: var(--accent-wash);
 }
@@ -51,7 +51,7 @@ a.badge:focus-visible {
   display: block;
   margin-top: 6px;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   opacity: 0.75;
 }
@@ -73,7 +73,7 @@ a.badge:focus-visible {
 .typeValue {
   border: 3px double var(--accent);
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-ink);
   padding-top: 2px;
   padding-bottom: 2px;
 }
@@ -102,3 +102,25 @@ a.badge:focus-visible {
 .tag14 { color: var(--tag-ink-14); background: var(--tag-wash-14); border-color: var(--tag-wash-14); }
 .tag15 { color: var(--tag-ink-15); background: var(--tag-wash-15); border-color: var(--tag-wash-15); }
 .tag16 { color: var(--tag-ink-16); background: var(--tag-wash-16); border-color: var(--tag-wash-16); }
+
+/* Plain: the same link and tooltip as ordinary text. */
+.plain {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: normal;
+  padding: 0;
+  border: 0;
+  color: var(--primary);
+}
+
+a.plain:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 720px), (pointer: coarse) {
+  a.badge {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+}

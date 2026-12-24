@@ -8,6 +8,7 @@ import { TypeBadge, EvidenceBadge } from "./ClassificationBadge";
 import { challengeConnection, voteStrength } from "@/lib/api";
 import { Markdown } from "./Markdown";
 import { AGREE_TOOLTIP, WELL_CONSTRUCTED_TOOLTIP } from "@/lib/copy";
+import { IS_STATIC } from "@/lib/static";
 import type { ChallengeKind, ConnectionRow } from "@/lib/types";
 import styles from "./HoverCard.module.css";
 
@@ -47,12 +48,15 @@ export function HoverCard({
             <ScoreBar label="Well made" tooltip={WELL_CONSTRUCTED_TOOLTIP} pct={claim.wellConstructedPct} />
             <span className={styles.raterCount}>{claim.raterCount} RATERS</span>
           </div>
-          <div style={{ width: 96, flexShrink: 0 }}>
-            <TwoAxisPlot dots={claim.scatter} variant="mini" />
-          </div>
+          {!inline && (
+            <div style={{ width: 96, flexShrink: 0 }}>
+              <TwoAxisPlot dots={claim.scatter} variant="mini" />
+            </div>
+          )}
         </div>
 
-        {claim.ownArguments.length > 0 && (
+        {/* On a phone the card opens in the page, so it keeps to what the vote needs; the rest is one tap away. */}
+        {!inline && claim.ownArguments.length > 0 && (
           <div className={styles.ownArgs}>
             <div className={styles.ownArgsLabel}>WHAT ARGUES FOR AND AGAINST IT</div>
             {claim.ownArguments.map((arg, i) => (
@@ -69,7 +73,7 @@ export function HoverCard({
                 </span>
                 <span
                   className={styles.ownArgLabel}
-                  style={{ color: arg.relation === "SUPPORTS" ? "var(--supports-ink)" : "var(--contradicts)" }}
+                  style={{ color: arg.relation === "SUPPORTS" ? "var(--supports-ink)" : "var(--contradicts-ink)" }}
                 >
                   {arg.label}
                 </span>
@@ -87,7 +91,7 @@ export function HoverCard({
         <div className={styles.bandTwoHeader}>
           <span
             className={styles.relationSentence}
-            style={{ color: row.relation === "SUPPORTS" ? "var(--supports-ink)" : "var(--contradicts)" }}
+            style={{ color: row.relation === "SUPPORTS" ? "var(--supports-ink)" : "var(--contradicts-ink)" }}
           >
             {row.relationSentence}
           </span>
@@ -120,7 +124,7 @@ export function HoverCard({
                 />
               </div>
               <span className={styles.distCount}>{d.count}</span>
-              <button type="button" className={styles.voteButton} onClick={() => cast(d.value)}>
+              <button type="button" className={styles.voteButton} disabled={IS_STATIC} onClick={() => cast(d.value)}>
                 Vote
               </button>
             </div>
@@ -128,10 +132,10 @@ export function HoverCard({
         </div>
         <div className={styles.challengeRow}>
           <span className={styles.challengeLabel}>Or say it is misplaced:</span>
-          <button type="button" className={styles.challengeButton} onClick={() => challenge("NOT_RELEVANT")}>
+          <button type="button" className={styles.challengeButton} disabled={IS_STATIC} onClick={() => challenge("NOT_RELEVANT")}>
             Doesn&rsquo;t belong here{row.challenges.notRelevant > 0 ? ` · ${row.challenges.notRelevant}` : ""}
           </button>
-          <button type="button" className={styles.challengeButton} onClick={() => challenge("WRONG_DIRECTION")}>
+          <button type="button" className={styles.challengeButton} disabled={IS_STATIC} onClick={() => challenge("WRONG_DIRECTION")}>
             Points the other way{row.challenges.wrongDirection > 0 ? ` · ${row.challenges.wrongDirection}` : ""}
           </button>
         </div>

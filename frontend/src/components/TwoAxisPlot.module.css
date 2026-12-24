@@ -16,7 +16,7 @@
   transform: translate(-50%, -50%) rotate(-90deg);
   white-space: nowrap;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   color: var(--text-2);
 }
@@ -86,7 +86,7 @@
 .corner {
   position: absolute;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
 }
@@ -94,7 +94,7 @@
 .cornerTL {
   left: 7px;
   top: 7px;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .cornerTR {
@@ -112,7 +112,7 @@
 .cornerBR {
   right: 7px;
   bottom: 7px;
-  color: var(--contradicts);
+  color: var(--contradicts-ink);
 }
 
 .dot {
@@ -129,7 +129,7 @@
   display: flex;
   justify-content: space-between;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   color: var(--text-2);
   margin-top: 6px;
@@ -171,7 +171,7 @@
   background: var(--overlay-ink);
   color: var(--overlay-text);
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
   z-index: 5;
   pointer-events: none;
@@ -207,7 +207,7 @@
 .voiceTipMeta {
   display: block;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.03em;
   opacity: 0.8;
 }

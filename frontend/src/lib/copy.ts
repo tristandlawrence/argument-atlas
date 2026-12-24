@@ -1,3 +1,18 @@
+import type { ConnectionStrength } from "./types";
+
+export const STRENGTH_LABEL: Record<ConnectionStrength, string> = {
+  DECISIVE: "Decisive",
+  RELEVANT: "Relevant",
+  TANGENTIAL: "Tangential",
+};
+
+/** One line per strength, for the rows of the weighing sheet, where it covers both sides at once. */
+export const STRENGTH_ROW_COPY: Record<ConnectionStrength, string> = {
+  DECISIVE: "The claim largely stands or falls on these",
+  RELEVANT: "These add real weight without settling it",
+  TANGENTIAL: "True perhaps, but they do little work here",
+};
+
 export const CLASSIFICATION_COPY: Record<string, string> = {
   FACT: "A claim about what is the case. It can be checked against evidence, and evidence can settle it.",
   OPINION: "A judgement about how to read the facts. Legitimate, but not the kind of claim evidence alone can settle.",

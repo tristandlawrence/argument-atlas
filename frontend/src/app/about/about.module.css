@@ -2,7 +2,7 @@
   max-width: 860px;
   margin: 0 auto;
   padding: 40px 28px 80px;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.65;
 }
 
@@ -12,7 +12,7 @@
 
 .crumb {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-2);
   letter-spacing: 0.03em;
   margin-bottom: 18px;
@@ -24,7 +24,7 @@
 
 .heading {
   font-family: var(--font-serif);
-  font-size: 36px;
+  font-size: 40px;
   font-weight: 600;
   letter-spacing: -0.015em;
   line-height: 1.1;
@@ -32,14 +32,14 @@
 }
 
 .lede {
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.6;
   color: var(--text);
   max-width: 720px;
 }
 
 .sideNote {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text-2);
   padding: 10px 12px;
   background: var(--surface-alt);
@@ -62,7 +62,7 @@
 }
 
 .sectionSub {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text-2);
 }
 
@@ -107,7 +107,7 @@
 }
 
 .cell p {
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text-2);
   margin: 0;
 }
@@ -115,7 +115,7 @@
 .steps {
   padding-left: 18px;
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-2);
 }
 
@@ -146,7 +146,7 @@
 
 .rungLevel {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   padding-top: 3px;
@@ -154,7 +154,7 @@
 
 .rungBody p {
   margin: 0 0 4px;
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 .rungSituation {
@@ -187,13 +187,13 @@
 }
 
 .institution p {
-  font-size: 13.5px;
+  font-size: 14px;
   margin: 0 0 6px;
 }
 
 .label {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--text-3);
@@ -223,13 +223,13 @@
 
 .questions li {
   margin-bottom: 8px;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .button {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.06em;
   color: var(--surface);
@@ -261,7 +261,7 @@
   padding: 10px 14px;
   background: var(--surface);
   border: 1px solid var(--rule);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 
 @media (max-width: 560px) {
@@ -272,7 +272,7 @@
 
 .helpRole {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   padding-top: 2px;

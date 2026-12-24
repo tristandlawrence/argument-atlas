@@ -2,6 +2,8 @@ import Link from "next/link";
 import styles from "./SiteHeader.module.css";
 import { ThemeToggle } from "./ThemeToggle";
 import { AuthNavItem } from "./AuthNavItem";
+import { NavLinks } from "./NavLinks";
+import { BASE_PATH, IS_STATIC } from "@/lib/static";
 
 export function SiteHeader() {
   return (
@@ -14,19 +16,15 @@ export function SiteHeader() {
         </svg>
         <span className={styles.wordmark}>Argument Atlas</span>
       </Link>
-      <nav className={styles.nav}>
-        <Link href="/claims" className={styles.navLinkActive}>
-          Claims
-        </Link>
-        <Link href="/graph" className={styles.navLink}>
-          Graph
-        </Link>
-        <Link href="/about" className={styles.navLink}>
-          About
-        </Link>
+      <NavLinks variant="header" />
+      <div className={styles.tools}>
+        {/* A plain GET form: works before hydration and lands on a linkable view. */}
+        <form action={`${BASE_PATH}/claims${IS_STATIC ? "/" : ""}`} role="search" className={styles.search}>
+          <input type="search" name="q" placeholder="Search claims" aria-label="Search claims" className={styles.searchInput} />
+        </form>
         <ThemeToggle />
         <AuthNavItem />
-      </nav>
+      </div>
     </header>
   );
 }

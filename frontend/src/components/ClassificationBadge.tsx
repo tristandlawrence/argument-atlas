@@ -46,6 +46,10 @@ function BadgeLink({
   );
 }
 
+function sentenceCase(s: string) {
+  return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+}
+
 const TYPE_CLASS: Record<string, string> = {
   FACT: styles.typeFact,
   OPINION: styles.typeOpinion,
@@ -53,10 +57,11 @@ const TYPE_CLASS: Record<string, string> = {
   PROPOSAL: styles.typeProposal,
 };
 
-export function TypeBadge({ type }: { type: string }) {
+/** `plain` drops the fill, border and capitals, for places where the claim itself should lead. */
+export function TypeBadge({ type, plain = false }: { type: string; plain?: boolean }) {
   return (
-    <BadgeLink href={`/type/${type.toLowerCase()}`} tooltip={CLASSIFICATION_COPY[type] ?? ""} className={TYPE_CLASS[type] ?? ""}>
-      {TYPE_LABEL[type]?.toUpperCase() ?? type}
+    <BadgeLink href={`/type/${type.toLowerCase()}`} tooltip={CLASSIFICATION_COPY[type] ?? ""} className={plain ? styles.plain : (TYPE_CLASS[type] ?? "")}>
+      {plain ? sentenceCase(type) : (TYPE_LABEL[type]?.toUpperCase() ?? type)}
     </BadgeLink>
   );
 }
@@ -68,11 +73,13 @@ const EVIDENCE_CLASS: Record<string, string> = {
   NONE: "moderate",
 };
 
-export function EvidenceBadge({ evidenceStrength }: { evidenceStrength: string }) {
+export function EvidenceBadge({ evidenceStrength, plain = false }: { evidenceStrength: string; plain?: boolean }) {
+  const label = EVIDENCE_LABEL[evidenceStrength] ?? evidenceStrength;
+  if (plain) return <Term tooltip={CLASSIFICATION_COPY[evidenceStrength] ?? ""}>{sentenceCase(label)}</Term>;
   return (
     <Term tooltip={CLASSIFICATION_COPY[evidenceStrength] ?? ""}>
       <span className={`${styles.badge} ${styles[EVIDENCE_CLASS[evidenceStrength] ?? "moderate"]}`}>
-        {EVIDENCE_LABEL[evidenceStrength] ?? evidenceStrength}
+        {label}
       </span>
     </Term>
   );
@@ -92,15 +99,15 @@ export function tagSlot(tag: string) {
   return h % TAG_SLOT_COUNT;
 }
 
-export function TagBadge({ tag }: { tag: string }) {
+export function TagBadge({ tag, plain = false }: { tag: string; plain?: boolean }) {
   const slot = tagSlot(tag);
   return (
     <BadgeLink
       href={`/tag/${encodeURIComponent(tag.toLowerCase())}`}
       tooltip={TAG_COPY[tag] ?? `Claims tagged ${tag}.`}
-      className={`${styles.tag} ${styles[`tag${slot}`]}`}
+      className={plain ? styles.plain : `${styles.tag} ${styles[`tag${slot}`]}`}
     >
-      {tag}
+      {plain ? sentenceCase(tag) : tag}
     </BadgeLink>
   );
 }

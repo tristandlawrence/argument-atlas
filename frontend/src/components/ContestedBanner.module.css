@@ -10,14 +10,14 @@
 
 .title {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .reason {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text);
   line-height: 1.5;
 }

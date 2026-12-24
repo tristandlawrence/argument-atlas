@@ -27,7 +27,7 @@
 
 .title {
   font-family: var(--font-serif);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
 }
 
@@ -49,7 +49,7 @@
   padding: 11px 0;
   text-align: center;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--text-2);
@@ -78,7 +78,7 @@
 
 .label {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
   color: var(--text-2);
@@ -88,7 +88,7 @@
 .textarea,
 .select {
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text);
   padding: 9px 11px;
   border: 1px solid var(--rule);
@@ -102,7 +102,7 @@
 
 .saveButton {
   align-self: flex-start;
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 600;
   background: var(--text);
   color: var(--ground);
@@ -116,7 +116,7 @@
 }
 
 .requiredHint {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-3);
   margin-top: -6px;
 }
@@ -128,12 +128,12 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 10px;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .removeButton {
-  font-size: 11px;
-  color: var(--contradicts);
+  font-size: 12px;
+  color: var(--contradicts-ink);
   background: none;
   border: none;
   flex-shrink: 0;
@@ -146,7 +146,7 @@
 .connectionHeader {
   padding: 12px 14px;
   border-bottom: 1px solid var(--rule-soft);
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -173,7 +173,7 @@
 .segment {
   flex: 1;
   text-align: center;
-  font-size: 11.5px;
+  font-size: 12px;
   padding: 7px 0;
   color: var(--text-2);
   background: var(--surface);
@@ -202,9 +202,9 @@
 .pendingTag {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.06em;
-  color: var(--accent);
+  color: var(--accent-ink);
   background: var(--accent-wash);
   padding: 2px 6px;
   margin-left: 6px;
@@ -212,7 +212,7 @@
 
 .revertButton {
   align-self: flex-start;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--primary);
   background: none;
   border: none;

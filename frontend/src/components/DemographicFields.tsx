@@ -1,5 +1,7 @@
 import { Field } from "./Field";
+import { DataUseFields } from "./DataUseFields";
 import { AreaFields } from "./AreaFields";
+import { readUses, writeUses } from "@/lib/dataUses";
 import { NO_AREAS, type Areas } from "@/lib/areas";
 import * as options from "@/lib/demographicOptions";
 import styles from "./DemographicFields.module.css";
@@ -40,12 +42,13 @@ const AGREE: Record<(typeof SENSITIVE)[number]["key"], string> = {
 
 type AnswerKey = (typeof BASIC | typeof MORE | typeof SENSITIVE)[number]["key"];
 /** sensitiveConsent lists what they agreed to and when: "religion:2026-12-24,unionMember:2026-12-24". */
-export type Demographics = Areas & Record<AnswerKey | "sensitiveConsent", string>;
+export type Demographics = Areas & Record<AnswerKey | "sensitiveConsent" | "dataUses", string>;
 
 export const NO_DEMOGRAPHICS = {
   ...NO_AREAS,
   ...Object.fromEntries([...BASIC, ...MORE, ...SENSITIVE].map((q) => [q.key, ""])),
   sensitiveConsent: "",
+  dataUses: "",
 } as Demographics;
 
 type FieldsProps = { value: Demographics; onChange: (next: Demographics) => void };
@@ -79,17 +82,36 @@ export function DemographicFields(props: FieldsProps) {
   );
 }
 
+/** What the details can be used for. With `each`, any detail they have given can be set apart from the rest. */
+export function DemographicUses({ value, onChange, each }: FieldsProps & { each?: boolean }) {
+  const details = [
+    ...(value.state ? [{ key: "where", label: "Where you live" }] : []),
+    ...[...BASIC, ...MORE].filter((q) => value[q.key]),
+    ...SENSITIVE.filter((q) => value[q.key]).map((q) => ({ ...q, sensitive: true })),
+  ];
+  return <DataUseFields value={value.dataUses} details={each ? details : []} onChange={(dataUses) => onChange({ ...value, dataUses })} />;
+}
+
 /** The rest of what Australian pollsters ask. On the account page only, so that sign-up stays short. */
 export function MoreDemographicFields(props: FieldsProps) {
   const { value, onChange } = props;
   const consents = value.sensitiveConsent.split(",").filter(Boolean);
   const agreedTo = (key: string) => consents.some((c) => c.startsWith(`${key}:`));
 
+  function agreeToAll() {
+    const today = new Date().toISOString().slice(0, 10);
+    const missing = SENSITIVE.filter((q) => !agreedTo(q.key)).map((q) => `${q.key}:${today}`);
+    onChange({ ...value, sensitiveConsent: [...consents, ...missing].join(",") });
+  }
+
   function agree(key: AnswerKey, agreed: boolean) {
     const others = consents.filter((c) => !c.startsWith(`${key}:`));
     const next = agreed ? [...others, `${key}:${new Date().toISOString().slice(0, 10)}`] : others;
-    // Taking consent back takes the answer with it.
-    onChange({ ...value, sensitiveConsent: next.join(","), ...(agreed ? {} : { [key]: "" }) });
+    if (agreed) return onChange({ ...value, sensitiveConsent: next.join(",") });
+    // Taking consent back takes the answer, and what it could be used for, with it.
+    const { uses, except } = readUses(value.dataUses);
+    const kept = Object.fromEntries(Object.entries(except).filter(([k]) => k !== key));
+    onChange({ ...value, sensitiveConsent: next.join(","), [key]: "", dataUses: writeUses({ uses, except: kept }) });
   }
 
   return (
@@ -100,6 +122,11 @@ export function MoreDemographicFields(props: FieldsProps) {
       <div className={styles.sensitive}>
         <h3>Sensitive questions</h3>
         <p>The law gives these extra protection, so each one stays closed until you agree to it. Untick a box to delete that answer.</p>
+        {SENSITIVE.some((q) => !agreedTo(q.key)) && (
+          <button type="button" onClick={agreeToAll}>
+            Agree to all five and show the questions
+          </button>
+        )}
       </div>
       {SENSITIVE.map((q) => (
         <div className={styles.question} key={q.key}>

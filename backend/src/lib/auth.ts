@@ -4,6 +4,7 @@ import { APIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { twoFactor } from "better-auth/plugins";
 import { passkey } from "@better-auth/passkey";
+import { checkDataUses, SENSITIVE } from "./dataUses.ts";
 import { prisma } from "./prisma.ts";
 import { sendEmail } from "./email.ts";
 
@@ -50,15 +51,17 @@ export const enabledOAuthProviders = {
   reddit: !!reddit,
 };
 
-// The Privacy Act counts these as sensitive information, so each needs its own consent.
-const SENSITIVE = ["federalVote2025", "leftRight", "religion", "indigenousStatus", "unionMember"] as const;
-
 /** Refuses a sensitive answer that arrives without consent to it, whatever the page sent. */
-async function checkConsent(user: Record<string, unknown>) {
+function checkConsent(user: Record<string, unknown>) {
   // "religion:2026-12-24,unionMember:2026-12-24"
   const agreed = String(user.sensitiveConsent ?? "").split(",").map((entry) => entry.split(":")[0]);
   const missing = SENSITIVE.find((key) => user[key] && !agreed.includes(key));
   if (missing) throw new APIError("BAD_REQUEST", { message: "Tick the box to agree before answering that question." });
+}
+
+async function checkDetails(user: Record<string, unknown>) {
+  checkConsent(user);
+  checkDataUses(user);
 }
 
 export const auth = betterAuth({
@@ -124,10 +127,11 @@ export const auth = betterAuth({
       indigenousStatus: { type: "string", required: false },
       unionMember: { type: "string", required: false },
       sensitiveConsent: { type: "string", required: false },
+      dataUses: { type: "string", required: false },
     },
   },
   databaseHooks: {
-    user: { create: { before: checkConsent }, update: { before: checkConsent } },
+    user: { create: { before: checkDetails }, update: { before: checkDetails } },
   },
   plugins: [
     twoFactor({ issuer: "Argument Atlas" }),

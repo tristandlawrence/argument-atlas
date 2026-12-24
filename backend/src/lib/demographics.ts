@@ -1,4 +1,5 @@
 import { prisma } from "./prisma.ts";
+import { allowsUse } from "./dataUses.ts";
 import { isYes } from "./serialize.ts";
 
 const MIN_GROUP_SIZE = 20;
@@ -27,14 +28,19 @@ export async function claimVoteDemographicBreakdown(claimId: string, dimension: 
   const userIds = votes.map((v) => v.voterId);
   const users = await prisma.user.findMany({
     where: { id: { in: userIds } },
-    select: { id: true, [dimension]: true },
+    select: { id: true, dataUses: true, [dimension]: true },
   });
-  const dimensionByUserId = new Map(users.map((u) => [u.id, (u as Record<string, unknown>)[dimension] as string | null]));
+  // Only people who allow this detail to be used for site analysis count, towards the minimum too.
+  const dimensionByUserId = new Map(
+    users
+      .filter((u) => allowsUse(u.dataUses as unknown as string | null, dimension, "analysis"))
+      .map((u) => [u.id, (u as Record<string, unknown>)[dimension] as string | null])
+  );
 
   const groups = new Map<string, { total: number; agree: number; wellConstructed: number }>();
   for (const vote of votes) {
     const value = dimensionByUserId.get(vote.voterId);
-    if (!value) continue; // anonymous voters or unset profile fields carry no demographic signal
+    if (!value) continue; // anonymous voters, unset profile fields and details not allowed for this use carry no demographic signal
     const group = groups.get(value) ?? { total: 0, agree: 0, wellConstructed: 0 };
     group.total += 1;
     if (isYes(vote.agree)) group.agree += 1;

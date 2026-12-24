@@ -1,0 +1,93 @@
+.uses {
+  display: grid;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.uses h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.uses p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.uses fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.all {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--surface);
+  border: 1px solid var(--text-3);
+}
+
+.use {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 0;
+  font-size: 16px;
+}
+
+.use input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.use small {
+  display: block;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.apart summary {
+  padding: 10px 0;
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.apart summary span {
+  font-weight: 400;
+  color: var(--text-2);
+}
+
+.apart .all {
+  margin: 10px 0;
+}
+
+.apart fieldset {
+  border-top: 1px solid var(--rule);
+}
+
+.apart legend {
+  padding: 10px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.own {
+  padding-left: 30px;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

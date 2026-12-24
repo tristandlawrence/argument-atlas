@@ -702,6 +702,10 @@ Real accounts via **Better Auth** (Prisma-adapted, self-hosted) replace the orig
 - Gender, age range, education level, relationship status — option sets chosen to align with how Newspoll/Essential and similar firms report cross-tabs, so this platform's aggregates read the same way
 - On the account page only, so that sign-up stays short: work, household income (on the census's band edges), housing, children at home, born in Australia or not, English or another language at home
 - Sensitive, on the account page only, each behind its own unticked consent box and refused by the API without it: 2025 federal vote, left-right position, religion, Aboriginal or Torres Strait Islander, union member. Unticking a box deletes the answer
+- People choose what their details are used for: showing them content, site analysis, impartial research, commercial research, political party research. Everything starts off. The choice covers every detail, with exceptions for any one of them; everything found from an address is one detail. "Allow all five uses" is a button, never a default. It doesn't cover the sensitive answers, which stay off until allowed one by one or with their own button
+- The research uses mean being counted in group results for that audience. Individual answers and ratings are never handed over, whatever someone allows
+- Every use of a detail must check `allowsUse` in `backend/src/lib/dataUses.ts`, and the 20-person minimum counts only people who allow that use. Site analysis (the published breakdowns) does. The other four have nothing built yet
+- **Before any research report is built:** each use has its own pool of people, so two results for the same group can differ by one person and give away their answer. One rule must cover every use, such as publishing a group only where the pools are the same or differ by at least 20 people
 
 **Privacy rule — aggregate-only cross-tabs**, fulfilling the original "never presented at the individual level" principle:
 - Individual votes are never joined to a person's demographic profile in any API response

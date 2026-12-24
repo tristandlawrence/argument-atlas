@@ -176,6 +176,7 @@ These rules apply to seeded content and to the guidance shown to users in the ed
 - **Type follows the claim, not the author's intent.** A Fact is checkable against evidence. An Opinion is a judgement on the facts. A Value rests on principle. A Proposal is a course of action. Misclassification is an ordinary edit and anyone may fix it (see Classification, below).
 - **Facts carry evidence.** A Fact claim with no evidence item shows the "No evidence" badge and is expected to acquire one. The editor warns, but does not block, on saving a Fact without evidence.
 - **The crux is a claim.** The "where the disagreement sits" note names the pivot of the debate in prose; the pivot itself is also entered as a claim and connected, so it can be argued and rated.
+- **Notes attribute views; they do not settle them.** Context and disagreement notes say who holds each view. They do not say that a contested point is agreed, that a claim is included only because it circulates, or that one side is mistaken.
 - **Context is written, never templated.** Background and disagreement prose is specific to the claim. Generated or copied context is worse than none.
 - **Connections carry a reason.** Every connection has a stated reason that says why this claim bears on that one at the stated strength. "Matches the community distribution" is not a reason.
 
@@ -259,6 +260,8 @@ The six seeded debates were checked against the public record. Three had moved u
 | Migration cap | Budget forecasts 245,000 then 225,000 a year; 2026 student planning level 295,000; Coalition proposes 240,000 | Students, confirmed. The gap a 200,000 cap would close has narrowed to 25,000–45,000 a year |
 | Approval deadlines | Reforms passed 28 November 2025; EPA from July 2026; streamlined pathway by December 2026 | Shifted entirely: the national-interest exemption and the EPA's independence. Root reframed; the deadline-design claims retired |
 | Parking minimums | Victoria removed minimums near transport December 2025; Grattan's *Wasted space* May 2026 | Spillover versus who pays, confirmed. Grattan's street-occupancy data is new evidence; no organised opposition has made a public case |
+
+**Correction, 24 December 2026.** Two of these rows were wrong or were soon overtaken. Negative gearing had already become law on 25 June 2026. The gas scheme passed on 27 November 2026 and starts on 1 January 2028, not July 2027; protection for contracts signed by 22 December 2025 is at the minister's discretion, not automatic. The last stage of the environment reforms took effect on 1 December 2026. The seed has been updated.
 
 Lessons folded into the roadmap:
 

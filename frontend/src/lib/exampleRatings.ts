@@ -12,6 +12,7 @@ export const EXAMPLE_RATINGS: Rating[] = [
   { slug: "keeping-gas-supply-projects-in-the-slowest-approval-lane-conflicts-with-the-gove", agree: 2, well: 4 },
   { slug: "the-reforms-leave-the-minister-not-the-national-environmental-standards-as-the-f", agree: 4, well: 5 },
   { slug: "parliament-should-pass-the-2026-budget-s-restriction-of-negative-gearing-to-newl", agree: 4, well: 4 },
+  { slug: "negative-gearing-should-stay-limited-to-newly-built-homes", agree: 4, well: 4 },
   { slug: "the-tax-system-should-not-treat-buying-a-second-home-more-favourably-than-buying", agree: 4, well: 3 },
   { slug: "winding-back-negative-gearing-would-push-rents-up-as-investors-leave-the-market", agree: 2, well: 4 },
   { slug: "net-overseas-migration-should-be-held-below-200-000-a-year", agree: 2, well: 4 },

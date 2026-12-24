@@ -8,7 +8,7 @@
  * - 1 means the claim is close to a statement of the value; 0.5 means it only hints at it.
  * - A value needs claims from at least two debates. Otherwise it is an opinion on one debate under a grander name.
  *
- * Keyed by slug. A claim that isn't here still counts towards how someone rates, but not towards their values.
+ * Keyed by slug. Where a claim was retitled, its old and new slugs are both listed. A claim that isn't here still counts towards how someone rates, but not towards their values.
  */
 
 export const VALUES = [
@@ -56,6 +56,7 @@ export const VALUE_LABELS: Record<string, ValueLabel> = {
   "without-minimums-residents-cars-spill-onto-surrounding-streets-and-crowd-out-exi": { debate: PARKING, pull: { market: -0.5 } },
 
   "the-east-coast-gas-reservation-scheme-starting-in-july-2027-will-materially-lowe": { debate: GAS, pull: { market: -0.5 } },
+  "the-east-coast-gas-reservation-scheme-starting-in-january-2028-will-materially-l": { debate: GAS, pull: { market: -0.5 } },
   "higher-east-coast-gas-prices-are-the-market-working-they-signal-scarcity-and-spe": { debate: GAS, pull: { market: 1, nature: -0.5 } },
   "mandatory-reservation-will-deter-investment-in-new-gas-supply-and-worsen-the-sho": { debate: GAS, pull: { market: 1, invest: 0.5 } },
   "western-australia-s-low-domestic-gas-prices-owe-more-to-abundant-cheap-offshore-": { debate: GAS, pull: { market: 0.5 } },
@@ -73,6 +74,7 @@ export const VALUE_LABELS: Record<string, ValueLabel> = {
   "the-reforms-leave-the-minister-not-the-national-environmental-standards-as-the-f": { debate: ENVIRONMENT, pull: { nature: -0.5 } },
 
   "parliament-should-pass-the-2026-budget-s-restriction-of-negative-gearing-to-newl": { debate: GEARING, pull: { invest: -1 } },
+  "negative-gearing-should-stay-limited-to-newly-built-homes": { debate: GEARING, pull: { invest: -1 } },
   "the-tax-system-should-not-treat-buying-a-second-home-more-favourably-than-buying": { debate: GEARING, pull: { invest: -1 } },
   "grandfathering-existing-investors-indefinitely-keeps-the-concession-alive-on-mos": { debate: GEARING, pull: { invest: -0.5 } },
   "limiting-negative-gearing-to-new-builds-would-make-housing-materially-more-affor": { debate: GEARING, pull: { invest: -0.5 } },

@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { twoFactor } from "better-auth/plugins";
 import { passkey } from "@better-auth/passkey";
@@ -49,6 +50,17 @@ export const enabledOAuthProviders = {
   reddit: !!reddit,
 };
 
+// The Privacy Act counts these as sensitive information, so each needs its own consent.
+const SENSITIVE = ["federalVote2025", "leftRight", "religion", "indigenousStatus", "unionMember"] as const;
+
+/** Refuses a sensitive answer that arrives without consent to it, whatever the page sent. */
+async function checkConsent(user: Record<string, unknown>) {
+  // "religion:2026-12-24,unionMember:2026-12-24"
+  const agreed = String(user.sensitiveConsent ?? "").split(",").map((entry) => entry.split(":")[0]);
+  const missing = SENSITIVE.find((key) => user[key] && !agreed.includes(key));
+  if (missing) throw new APIError("BAD_REQUEST", { message: "Tick the box to agree before answering that question." });
+}
+
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:4000",
   secret: process.env.BETTER_AUTH_SECRET,
@@ -87,11 +99,35 @@ export const auth = betterAuth({
       postcode: { type: "string", required: false },
       state: { type: "string", required: false },
       federalElectorate: { type: "string", required: false },
+      stateElectorate: { type: "string", required: false },
+      upperHouseElectorate: { type: "string", required: false },
+      council: { type: "string", required: false },
+      ward: { type: "string", required: false },
+      neighbourhood: { type: "string", required: false },
+      region: { type: "string", required: false },
+      remoteness: { type: "string", required: false },
+      areasEdition: { type: "string", required: false },
       gender: { type: "string", required: false },
       ageRange: { type: "string", required: false },
       educationLevel: { type: "string", required: false },
       relationshipStatus: { type: "string", required: false },
+      employmentStatus: { type: "string", required: false },
+      householdIncome: { type: "string", required: false },
+      housingTenure: { type: "string", required: false },
+      childrenAtHome: { type: "string", required: false },
+      birthplace: { type: "string", required: false },
+      homeLanguage: { type: "string", required: false },
+      // Kept only with the person's consent to each; see checkConsent.
+      federalVote2025: { type: "string", required: false },
+      leftRight: { type: "string", required: false },
+      religion: { type: "string", required: false },
+      indigenousStatus: { type: "string", required: false },
+      unionMember: { type: "string", required: false },
+      sensitiveConsent: { type: "string", required: false },
     },
+  },
+  databaseHooks: {
+    user: { create: { before: checkConsent }, update: { before: checkConsent } },
   },
   plugins: [
     twoFactor({ issuer: "Argument Atlas" }),

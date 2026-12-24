@@ -769,8 +769,14 @@ Real accounts via **Better Auth** (Prisma-adapted, self-hosted) replace the orig
 - Sign-up asks for name, email and password; the demographic fields sit folded under "About you (optional)", and the same fields are on the account page
 
 **Demographic fields, collected at sign-up (all optional)** — supersedes the original "age range / region / political orientation" placeholder fields:
-- Postcode, with a lookup that resolves state deterministically and federal electorate from a curated reference table where available (postcodes can span more than one electorate; there is no complete authoritative postcode→electorate dataset, only AEC GIS boundaries, so the UI falls back to state-only plus a link to the AEC's own tool when an electorate can't be resolved)
+- Where they live, found from their address **in their own browser**. `GET /areas/:postcode` sends every street in a postcode; the street and house number are matched on the device and never reach the server. Someone can stop at the postcode, or choose their electorates by hand
+- Kept from it: postcode, state, federal electorate, state electorate, upper house electorate (Victoria and Tasmania), council, ward, census area (the ABS's SA2), capital or rest of state, remoteness, and the edition of the boundaries. Wider ABS areas and area income or advantage can be looked up from the SA2, so they are not stored. Nothing smaller than an SA2 is kept
+- Where fewer than 200 addresses share the same combination, the ward and census area are left out, and then the postcode
+- Areas choose which content is relevant to someone. They are **not** a dimension of the published breakdowns
+- The lookup file is `backend/data/areas.json.gz`, made by `backend/scripts/build-areas.py`. Rebuild it when electorates are redrawn
 - Gender, age range, education level, relationship status — option sets chosen to align with how Newspoll/Essential and similar firms report cross-tabs, so this platform's aggregates read the same way
+- On the account page only, so that sign-up stays short: work, household income (on the census's band edges), housing, children at home, born in Australia or not, English or another language at home
+- Sensitive, on the account page only, each behind its own unticked consent box and refused by the API without it: 2025 federal vote, left-right position, religion, Aboriginal or Torres Strait Islander, union member. Unticking a box deletes the answer
 
 **Privacy rule — aggregate-only cross-tabs**, fulfilling the original "never presented at the individual level" principle:
 - Individual votes are never joined to a person's demographic profile in any API response
@@ -874,7 +880,7 @@ Current schema (`backend/prisma/schema.prisma`), renamed from the original Conte
 - Code, `createdBy`, `usedBy`, `expiresAt`
 
 ### Postcode
-- Reference table for the postcode → state/electorate lookup
+- No longer used. Kept until local databases can drop it without a reset
 
 **Not yet modelled:** a `Tag` entity with admin-managed taxonomy (Phase 3); a `Question` entity for sibling proposals (Phase 4).
 

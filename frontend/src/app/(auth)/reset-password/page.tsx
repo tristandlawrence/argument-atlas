@@ -4,6 +4,8 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { authClient } from "@/lib/authClient";
+import { PasswordField } from "@/components/PasswordField";
+import { FormError } from "../FormNotes";
 import styles from "../AuthForm.module.css";
 
 function ResetPasswordForm() {
@@ -17,7 +19,7 @@ function ResetPasswordForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!token) {
-      setError("This reset link is missing its token — request a new one.");
+      setError("This reset link is incomplete. Request a new one.");
       return;
     }
     setSubmitting(true);
@@ -44,26 +46,14 @@ function ResetPasswordForm() {
 
   return (
     <main className={styles.page}>
-      <h1 className={styles.heading}>Choose a new password</h1>
-      <div className={styles.card}>
-        <form className={styles.form} onSubmit={handleSubmit}>
-          <div className={styles.field}>
-            <span className={styles.label}>NEW PASSWORD</span>
-            <input
-              className={styles.input}
-              type="password"
-              minLength={8}
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              required
-            />
-          </div>
-          {error && <span className={styles.error}>{error}</span>}
-          <button type="submit" className={styles.primaryButton} disabled={submitting}>
-            {submitting ? "Saving…" : "Save new password"}
-          </button>
-        </form>
-      </div>
+      <h1 className={`${styles.heading} ${styles.alone}`}>Choose a new password</h1>
+      <form className={styles.form} onSubmit={handleSubmit}>
+        <PasswordField isNew label="New password" value={newPassword} onChange={setNewPassword} />
+        <FormError message={error} />
+        <button type="submit" className={styles.primaryButton} disabled={submitting}>
+          {submitting ? "Saving…" : "Save new password"}
+        </button>
+      </form>
     </main>
   );
 }

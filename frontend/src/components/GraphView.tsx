@@ -1,319 +1,372 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { TypeBadge, TagBadge } from "./ClassificationBadge";
-import type { GraphData, GraphNode } from "@/lib/types";
+import { TYPE_LABEL } from "@/lib/copy";
+import { around, layOut, type Point, type Region } from "@/lib/graphLayout";
+import type { GraphData, GraphEdge, GraphNode } from "@/lib/types";
+import { usePanZoom, type View } from "@/lib/usePanZoom";
 import styles from "./GraphView.module.css";
 
 /**
- * A force-directed map of every claim and connection: the atlas as a graph.
- * Dependency-free: a small simulation runs in requestAnimationFrame and
- * settles within a few seconds. Hover a node to see its title and light up
- * its neighbours; click to open the claim. Edges keep the row language:
- * green supports, red contradicts, thickness by stated strength, a dashed
- * accent stroke where editors have marked the connection contentious.
+ * A map of every claim and connection, one region per debate. Tap a debate to zoom in, tap a circle to read the
+ * claim and what it is connected to. Edges keep the row language: green supports, red contradicts, thickness by
+ * stated strength, dashed accent where editors have marked the connection contentious.
  */
 
-const W = 1100;
-const H = 720;
-const STRENGTH_WIDTH: Record<string, number> = { DECISIVE: 2.6, RELEVANT: 1.6, TANGENTIAL: 0.9 };
-const REST: Record<string, number> = { DECISIVE: 70, RELEVANT: 90, TANGENTIAL: 110 };
+const STRENGTH_WIDTH: Record<string, number> = { DECISIVE: 3, RELEVANT: 1.75, TANGENTIAL: 1 };
+const STRENGTH_ORDER = ["DECISIVE", "RELEVANT", "TANGENTIAL"];
+const TYPES = ["FACT", "OPINION", "VALUE", "PROPOSAL"];
+const PHONE = 720;
+const TAP_REACH = 28;
+const PANEL_WIDTH = 360;
+/** Zoomed in past this, circles start to carry their titles. */
+const LABEL_ZOOM = 1.5;
+const LABEL = { w: 150, h: 36 };
 
-type Pos = { x: number; y: number; vx: number; vy: number };
-
-function radius(n: GraphNode) {
-  return 4 + Math.log2(1 + n.raterCount) * 1.4 + (n.isRoot ? 5 : 0) + Math.min(n.arguedByCount, 6) * 0.5;
-}
-
-function neighbourhood(data: GraphData, startId: string, depth: number) {
-  const keep = new Set<string>([startId]);
-  let frontier = new Set<string>([startId]);
-  for (let d = 0; d < depth; d++) {
-    const next = new Set<string>();
-    for (const e of data.edges) {
-      if (frontier.has(e.from) && !keep.has(e.to)) next.add(e.to);
-      if (frontier.has(e.to) && !keep.has(e.from)) next.add(e.from);
-    }
-    next.forEach((id) => keep.add(id));
-    frontier = next;
-  }
-  return keep;
-}
+const sentence = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 
 export function GraphView({ data, focusSlug, initialTag }: { data: GraphData; focusSlug?: string; initialTag?: string }) {
-  const router = useRouter();
-  const [tag, setTag] = useState<string | null>(initialTag ?? null);
-  const [types, setTypes] = useState<Set<string>>(new Set(["FACT", "OPINION", "VALUE", "PROPOSAL"]));
+  const focus = useMemo(() => data.nodes.find((n) => n.slug === focusSlug) ?? null, [data, focusSlug]);
   const [depth, setDepth] = useState(2);
+  const [tag, setTag] = useState(initialTag ?? "");
+  const [types, setTypes] = useState(TYPES);
   const [hover, setHover] = useState<string | null>(null);
-  // Positions live in a ref for the simulation and are copied into state once
-  // per frame for rendering, so render never reads the ref.
-  const [positions, setPositions] = useState<Pos[]>([]);
+  const [selected, setSelected] = useState<string | null>(focus?.id ?? null);
 
-  const focusNode = useMemo(() => data.nodes.find((n) => n.slug === focusSlug) ?? null, [data, focusSlug]);
-
-  // Which nodes are in play: the focus neighbourhood if focused, else everything.
-  const visibleIds = useMemo(() => {
-    const base = focusNode ? neighbourhood(data, focusNode.id, depth) : new Set(data.nodes.map((n) => n.id));
-    return new Set(data.nodes.filter((n) => base.has(n.id) && types.has(n.type)).map((n) => n.id));
-  }, [data, focusNode, depth, types]);
-
-  const nodes = useMemo(() => data.nodes.filter((n) => visibleIds.has(n.id)), [data, visibleIds]);
-  const edges = useMemo(() => data.edges.filter((e) => visibleIds.has(e.from) && visibleIds.has(e.to)), [data, visibleIds]);
-  const index = useMemo(() => new Map(nodes.map((n, i) => [n.id, i])), [nodes]);
-  const allTags = useMemo(() => Array.from(new Set(data.nodes.flatMap((n) => n.tags))).sort(), [data]);
-
-  const pos = useRef<Pos[]>([]);
-  const frame = useRef<number>(0);
-
-  // Simulation: restart whenever the visible set changes.
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   useEffect(() => {
-    const n = nodes.length;
-    pos.current = nodes.map((node, i) => {
-      const a = (i / Math.max(1, n)) * Math.PI * 2;
-      const r = node.isRoot ? 120 : 260;
-      return { x: W / 2 + Math.cos(a) * r, y: H / 2 + Math.sin(a) * r, vx: 0, vy: 0 };
-    });
-    let alpha = 1;
-    let steps = 0;
-    const run = () => {
-      const p = pos.current;
-      // repulsion
-      for (let i = 0; i < n; i++) {
-        for (let j = i + 1; j < n; j++) {
-          let dx = p[j].x - p[i].x;
-          let dy = p[j].y - p[i].y;
-          let d2 = dx * dx + dy * dy;
-          if (d2 < 1) {
-            dx = (Math.random() - 0.5) * 2;
-            dy = (Math.random() - 0.5) * 2;
-            d2 = 1;
-          }
-          const f = (2200 / d2) * alpha;
-          const d = Math.sqrt(d2);
-          const fx = (dx / d) * f;
-          const fy = (dy / d) * f;
-          p[i].vx -= fx;
-          p[i].vy -= fy;
-          p[j].vx += fx;
-          p[j].vy += fy;
-        }
-      }
-      // springs
-      for (const e of edges) {
-        const a = index.get(e.from);
-        const b = index.get(e.to);
-        if (a === undefined || b === undefined) continue;
-        const dx = p[b].x - p[a].x;
-        const dy = p[b].y - p[a].y;
-        const d = Math.max(1, Math.sqrt(dx * dx + dy * dy));
-        const k = 0.045 * alpha;
-        const f = (d - REST[e.strength]) * k;
-        const fx = (dx / d) * f;
-        const fy = (dy / d) * f;
-        p[a].vx += fx;
-        p[a].vy += fy;
-        p[b].vx -= fx;
-        p[b].vy -= fy;
-      }
-      // gravity, damping, bounds
-      for (let i = 0; i < n; i++) {
-        const g = nodes[i].isRoot ? 0.03 : 0.012;
-        p[i].vx += (W / 2 - p[i].x) * g * alpha;
-        p[i].vy += (H / 2 - p[i].y) * g * alpha;
-        p[i].vx *= 0.82;
-        p[i].vy *= 0.82;
-        p[i].x = Math.min(W - 20, Math.max(20, p[i].x + p[i].vx));
-        p[i].y = Math.min(H - 20, Math.max(20, p[i].y + p[i].vy));
-      }
-      alpha = Math.max(0.02, alpha * 0.985);
-      steps++;
-      setPositions(p.map((q) => ({ ...q })));
-      if (steps < 420) frame.current = requestAnimationFrame(run);
-    };
-    frame.current = requestAnimationFrame(run);
-    return () => cancelAnimationFrame(frame.current);
-  }, [nodes, edges, index]);
+    const observer = new ResizeObserver(([entry]) => setSize({ w: entry.contentRect.width, h: entry.contentRect.height }));
+    observer.observe(canvasRef.current!);
+    return () => observer.disconnect();
+  }, []);
 
-  const hoverNeighbours = useMemo(() => {
-    if (!hover) return null;
-    const set = new Set<string>([hover]);
-    for (const e of edges) {
-      if (e.from === hover) set.add(e.to);
-      if (e.to === hover) set.add(e.from);
+  const graph = useMemo(() => (focus ? around(data, focus.id, depth) : data), [data, focus, depth]);
+  const layout = useMemo(() => (size ? layOut(graph, size.w, size.h, focus?.id ?? null) : null), [graph, size, focus]);
+  const tags = useMemo(() => [...new Set(data.nodes.flatMap((n) => n.tags))].sort(), [data]);
+  const byId = useMemo(() => new Map(graph.nodes.map((n) => [n.id, n])), [graph]);
+
+  const nodes = graph.nodes.filter((n) => types.includes(n.type));
+  const shown = new Set(nodes.map((n) => n.id));
+  const edges = graph.edges.filter((e) => shown.has(e.from) && shown.has(e.to));
+  const phone = size !== null && size.w <= PHONE;
+
+  const { view, glide, zoomBy, reset, handlers } = usePanZoom(canvasRef, size, (x, y) => select(nearest(x, y)));
+  const place = (id: string): Point | null => {
+    const p = layout?.at.get(id);
+    return p ? { x: p.x * view.k + view.x, y: p.y * view.k + view.y } : null;
+  };
+
+  function nearest(x: number, y: number): string | null {
+    let best: string | null = null;
+    let reach = TAP_REACH;
+    for (const n of nodes) {
+      const p = place(n.id);
+      const d = p ? Math.hypot(p.x - x, p.y - y) : Infinity;
+      if (d < reach) [best, reach] = [n.id, d];
     }
-    return set;
-  }, [hover, edges]);
-
-  const hovered = hover ? nodes[index.get(hover) ?? -1] : null;
-  const hoveredPos = hover ? positions[index.get(hover) ?? -1] : null;
-
-  function toggleType(t: string) {
-    setTypes((prev) => {
-      const next = new Set(prev);
-      if (next.has(t)) next.delete(t);
-      else next.add(t);
-      return next;
-    });
+    return best;
   }
 
-  const dimmed = (id: string, nodeTags: string[]) => {
-    if (hoverNeighbours && !hoverNeighbours.has(id)) return true;
-    if (tag && !nodeTags.includes(tag)) return true;
-    return false;
-  };
+  /** Opens a claim's details and brings it into the part of the canvas they leave free. */
+  function select(id: string | null) {
+    setSelected(id);
+    const p = id ? layout?.at.get(id) : null;
+    if (!p || !size) return;
+    const k = Math.max(view.k, 2);
+    const free = phone ? { x: size.w / 2, y: size.h * 0.24 } : { x: (size.w - PANEL_WIDTH) / 2, y: size.h / 2 };
+    glide({ k, x: free.x - p.x * k, y: free.y - p.y * k });
+  }
+
+  function zoomTo(r: Region) {
+    if (!size) return;
+    setSelected(null);
+    const k = Math.min(size.w / r.w, size.h / r.h);
+    glide({ k, x: size.w / 2 - (r.x + r.w / 2) * k, y: size.h / 2 - (r.y + r.h / 2) * k });
+  }
+
+  const active = hover ?? selected;
+  const lit = active ? new Set([active, ...edges.flatMap((e) => (e.from === active ? [e.to] : e.to === active ? [e.from] : []))]) : null;
+  const isDim = (n: GraphNode) => (lit ? !lit.has(n.id) : tag !== "" && !n.tags.includes(tag));
+  const radius = (n: GraphNode) =>
+    (4 + Math.log2(1 + n.raterCount) * 1.2 + (n.isRoot ? 4 : 0) + Math.min(n.arguedByCount, 6) * 0.4) *
+    (phone ? 0.75 : 1) *
+    Math.min(1.5, Math.sqrt(view.k));
+
+  const current = selected ? byId.get(selected) : undefined;
+  const regions = focus ? [] : (layout?.regions.filter((r) => r.root) ?? []);
+  const labels = size ? pickLabels({ nodes, place, radius, size, view, regions, active, selected, lit, isDim }) : [];
+  const steps = (n: number) => `${n} ${n === 1 ? "step" : "steps"}`;
 
   return (
     <main className={styles.main}>
       <div className={styles.topBar}>
-        <div>
-          <h1 className={styles.heading}>{focusNode ? "Around one claim" : "The atlas as a graph"}</h1>
-          <p className={styles.sub}>
-            {focusNode ? (
-              <>
-                <strong>{focusNode.title}</strong> and everything within {depth} {depth === 1 ? "step" : "steps"} of it.{" "}
-                <button type="button" className={styles.linkButton} onClick={() => setDepth(depth === 1 ? 2 : depth === 2 ? 3 : 1)}>
-                  Show {depth === 1 ? "two" : depth === 2 ? "three" : "one"} {depth === 3 ? "step" : "steps"}
-                </button>{" "}
-                · <Link href="/graph">Show the whole atlas</Link>
-              </>
-            ) : (
-              <>
-                {nodes.length} claims, {edges.length} connections. Larger circles are debate roots and claims with more raters. Hover to read a
-                title and light up its neighbours; click to open the claim.
-              </>
-            )}
-          </p>
-        </div>
-        <div className={styles.legend}>
-          <span className={styles.legendItem}>
-            <span className={styles.legendLine} style={{ background: "var(--supports)" }} /> supports
-          </span>
-          <span className={styles.legendItem}>
-            <span className={styles.legendLine} style={{ background: "var(--contradicts)" }} /> contradicts
-          </span>
-          <span className={styles.legendItem}>
-            <span className={`${styles.legendLine} ${styles.legendDashed}`} /> contentious
-          </span>
-          <span className={styles.legendItem}>thicker = decisive</span>
-        </div>
-      </div>
-
-      <div className={styles.filters}>
-        <span className={styles.filterLabel}>TYPES</span>
-        {["FACT", "OPINION", "VALUE", "PROPOSAL"].map((t) => (
-          <button
-            key={t}
-            type="button"
-            className={`${styles.chip} ${types.has(t) ? styles.chipOn : ""}`}
-            onClick={() => toggleType(t)}
-            aria-pressed={types.has(t)}
-          >
-            <span className={`${styles.swatch} ${styles[`sw${t}`]}`} /> {t}
-          </button>
-        ))}
-        <span className={styles.filterLabel} style={{ marginLeft: 16 }}>
-          TOPIC
-        </span>
-        <button type="button" className={`${styles.chip} ${tag === null ? styles.chipOn : ""}`} onClick={() => setTag(null)}>
-          ALL
-        </button>
-        {allTags.map((t) => (
-          <button key={t} type="button" className={`${styles.chip} ${tag === t ? styles.chipOn : ""}`} onClick={() => setTag(tag === t ? null : t)}>
-            {t}
-          </button>
-        ))}
-      </div>
-
-      <div className={styles.canvasWrap}>
-        <svg viewBox={`0 0 ${W} ${H}`} className={styles.canvas} role="img" aria-label="Graph of claims and their connections">
-          <defs>
-            {/* Proposal nodes use the same hatch texture as the proposal badge. */}
-            <pattern id="proposal-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <rect width="5" height="5" className={styles.hatchBg} />
-              <rect width="2" height="5" className={styles.hatchFg} />
-            </pattern>
-          </defs>
-          {edges.map((e) => {
-            const a = positions[index.get(e.from) ?? -1];
-            const b = positions[index.get(e.to) ?? -1];
-            if (!a || !b) return null;
-            const faded = hoverNeighbours ? !(e.from === hover || e.to === hover) : tag ? dimmed(e.from, nodes[index.get(e.from)!].tags) && dimmed(e.to, nodes[index.get(e.to)!].tags) : false;
-            return (
-              <line
-                key={e.id}
-                x1={a.x}
-                y1={a.y}
-                x2={b.x}
-                y2={b.y}
-                stroke={e.contentious ? "var(--accent)" : e.relation === "SUPPORTS" ? "var(--supports)" : "var(--contradicts)"}
-                strokeWidth={STRENGTH_WIDTH[e.strength]}
-                strokeDasharray={e.contentious ? "5 4" : undefined}
-                opacity={faded ? 0.08 : 0.6}
-              />
-            );
-          })}
-          {nodes.map((n, i) => {
-            const p = positions[i];
-            if (!p) return null;
-            const r = radius(n);
-            const isDim = dimmed(n.id, n.tags);
-            const isFocus = focusNode?.id === n.id;
-            return (
-              <g
-                key={n.id}
-                transform={`translate(${p.x} ${p.y})`}
-                className={styles.node}
-                opacity={isDim ? 0.18 : 1}
-                onMouseEnter={() => setHover(n.id)}
-                onMouseLeave={() => setHover(null)}
-                onFocus={() => setHover(n.id)}
-                onBlur={() => setHover(null)}
-                onClick={() => router.push(`/claim/${n.slug}`)}
-                onKeyDown={(ev) => {
-                  if (ev.key === "Enter") router.push(`/claim/${n.slug}`);
-                }}
-                tabIndex={0}
-                role="link"
-                aria-label={n.title}
-              >
-                {isFocus && <circle r={r + 6} fill="none" stroke="var(--primary)" strokeWidth={1.5} strokeDasharray="3 3" />}
-                <circle r={r} className={styles[`n${n.type}`]} />
-                {(n.isRoot || isFocus || hover === n.id) && (
-                  <text y={r + 12} textAnchor="middle" className={styles.label}>
-                    {n.title.length > 46 ? n.title.slice(0, 44) + "…" : n.title}
-                  </text>
-                )}
-              </g>
-            );
-          })}
-        </svg>
-
-        {hovered && hoveredPos && (
-          <div
-            className={styles.tooltip}
-            style={{
-              left: `${(hoveredPos.x / W) * 100}%`,
-              top: `${(hoveredPos.y / H) * 100}%`,
-              transform: `translate(${hoveredPos.x > W * 0.6 ? "-104%" : "12px"}, ${hoveredPos.y > H * 0.7 ? "-104%" : "12px"})`,
-            }}
-          >
-            <div className={styles.tooltipBadges}>
-              <TypeBadge type={hovered.type} />
-              {hovered.tags.slice(0, 2).map((t) => (
-                <TagBadge tag={t} key={t} />
+        <h1 className={styles.heading}>{focus ? "Around one claim" : "Graph"}</h1>
+        <p className={`${styles.sub} ${focus ? "" : styles.intro}`}>
+          {focus ? (
+            <Link href="/graph">Show whole atlas</Link>
+          ) : (
+            <>
+              {nodes.length} claims, {edges.length} connections. Choose a debate to zoom in, or a circle to read the claim.
+            </>
+          )}
+        </p>
+        <div className={styles.filters}>
+          {focus ? (
+            <select className={styles.select} aria-label="How far to look" value={depth} onChange={(e) => setDepth(Number(e.target.value))}>
+              {[1, 2, 3].map((n) => (
+                <option key={n} value={n}>
+                  Within {steps(n)}
+                </option>
               ))}
-            </div>
-            <div className={styles.tooltipTitle}>{hovered.title}</div>
-            <div className={styles.tooltipMeta}>
-              {hovered.raterCount} raters · {hovered.arguedByCount} arguments beneath · used in {hovered.usedInCount}
-              {hovered.isRoot ? " · debate root" : ""} · click to open
-            </div>
+            </select>
+          ) : (
+            <select className={styles.select} aria-label="Topic" value={tag} onChange={(e) => setTag(e.target.value)}>
+              <option value="">All topics</option>
+              {tags.map((t) => (
+                <option key={t} value={t}>
+                  {sentence(t)}
+                </option>
+              ))}
+            </select>
+          )}
+          <div className={styles.types} role="group" aria-label="Types shown">
+            {TYPES.map((t) => (
+              <button
+                key={t}
+                type="button"
+                className={styles.type}
+                aria-pressed={types.includes(t)}
+                onClick={() => setTypes(types.includes(t) ? types.filter((x) => x !== t) : [...types, t])}
+              >
+                <span className={`${styles.swatch} ${styles[`sw${t}`]}`} aria-hidden="true" />
+                {TYPE_LABEL[t]}
+              </button>
+            ))}
           </div>
-        )}
+        </div>
+      </div>
+
+      <div className={styles.stage}>
+        <div className={styles.canvas} ref={canvasRef} {...handlers}>
+          {size && layout && (
+            <svg width={size.w} height={size.h} role="group" aria-label="Claims and their connections">
+              <defs>
+                {/* Proposal nodes use the same hatch texture as the proposal badge. */}
+                <pattern id="proposal-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <rect width="5" height="5" className={styles.hatchBg} />
+                  <rect width="2" height="5" className={styles.hatchFg} />
+                </pattern>
+              </defs>
+              {edges.map((e) => {
+                const a = place(e.from);
+                const b = place(e.to);
+                if (!a || !b) return null;
+                // Links between debates matter once you ask about a claim; until then they only cross out the names.
+                const away = !active && !focus && layout.home.get(e.from) !== layout.home.get(e.to);
+                const dim = active ? e.from !== active && e.to !== active : isDim(byId.get(e.from)!) && isDim(byId.get(e.to)!);
+                return (
+                  <line
+                    key={e.id}
+                    x1={a.x}
+                    y1={a.y}
+                    x2={b.x}
+                    y2={b.y}
+                    className={e.contentious ? styles.contentious : e.relation === "SUPPORTS" ? styles.supports : styles.contradicts}
+                    strokeWidth={STRENGTH_WIDTH[e.strength]}
+                    opacity={dim ? 0.1 : away ? 0.2 : 0.65}
+                  />
+                );
+              })}
+              {nodes.map((n) => {
+                const p = place(n.id);
+                if (!p) return null;
+                const r = radius(n);
+                return (
+                  <g
+                    key={n.id}
+                    transform={`translate(${p.x} ${p.y})`}
+                    className={styles.node}
+                    opacity={isDim(n) ? 0.2 : 1}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={n.title}
+                    aria-pressed={selected === n.id}
+                    onPointerEnter={(ev) => ev.pointerType === "mouse" && setHover(n.id)}
+                    onPointerLeave={() => setHover(null)}
+                    onClick={() => select(n.id)}
+                    onKeyDown={(ev) => {
+                      if (ev.key !== "Enter" && ev.key !== " ") return;
+                      ev.preventDefault();
+                      select(n.id);
+                    }}
+                  >
+                    <circle r={r + 5} className={selected === n.id ? styles.chosen : styles.halo} />
+                    {n.isRoot && <circle r={r + 3} className={styles.rootRing} />}
+                    <circle r={r} className={styles[`n${n.type}`]} />
+                  </g>
+                );
+              })}
+            </svg>
+          )}
+          {labels.map((l) => (
+            <span key={l.id} className={styles.label} data-strong={l.id === active || undefined} style={{ left: l.x, top: l.y, width: LABEL.w }}>
+              {l.title}
+            </span>
+          ))}
+        </div>
+
+        {regions.map((r) => (
+          <button
+            key={r.root!.id}
+            type="button"
+            className={styles.debate}
+            data-dim={(lit && !lit.has(r.root!.id)) || undefined}
+            style={{ left: r.x * view.k + view.x, top: r.y * view.k + view.y, width: r.w }}
+            onClick={() => zoomTo(r)}
+          >
+            <span>{r.root!.title}</span>
+          </button>
+        ))}
+
+        <div className={styles.legend} aria-hidden="true">
+          <span className={styles.keySupports}>Supports</span>
+          <span className={styles.keyContradicts}>Contradicts</span>
+          <span className={styles.keyContentious}>Contentious</span>
+          <span className={styles.keyNote}>Thicker is more decisive</span>
+        </div>
+
+        <div className={styles.zoom} data-shifted={current ? true : undefined}>
+          <button type="button" onClick={() => zoomBy(1.6)} aria-label="Zoom in">
+            +
+          </button>
+          <button type="button" onClick={() => zoomBy(1 / 1.6)} aria-label="Zoom out" disabled={view.k <= 1}>
+            −
+          </button>
+          <button type="button" onClick={reset} disabled={view.k <= 1}>
+            Fit
+          </button>
+        </div>
+
+        {current && <ClaimDetails key={current.id} node={current} edges={edges} byId={byId} onSelect={select} isFocus={focus?.id === current.id} />}
       </div>
     </main>
+  );
+}
+
+type LabelInput = {
+  nodes: GraphNode[];
+  place: (id: string) => Point | null;
+  radius: (n: GraphNode) => number;
+  size: { w: number; h: number };
+  view: View;
+  regions: Region[];
+  active: string | null;
+  selected: string | null;
+  lit: Set<string> | null;
+  isDim: (n: GraphNode) => boolean;
+};
+
+/** Titles for as many circles as have room, the most connected first, so that no title ever covers another or a circle. */
+function pickLabels({ nodes, place, radius, size, view, regions, active, selected, lit, isDim }: LabelInput) {
+  const circles = nodes.flatMap((n) => {
+    const p = place(n.id);
+    const r = radius(n);
+    return p ? [{ x: p.x - r, y: p.y - r, w: r * 2, h: r * 2 }] : [];
+  });
+  const headings = regions.map((r) => ({ x: r.x * view.k + view.x, y: r.y * view.k + view.y, w: r.w, h: 56 }));
+  const taken = [...headings, ...circles];
+  const headed = new Set(regions.map((r) => r.root!.id));
+  const rank = (n: GraphNode) => (n.id === active ? 1000 : 0) + (lit?.has(n.id) ? 500 : 0) + n.arguedByCount + n.usedInCount;
+  const crowded = view.k < LABEL_ZOOM && nodes.length > 30;
+  return (
+    nodes
+      // The details panel already names the selected claim.
+      .filter((n) => n.id !== selected)
+      .filter((n) => n.id === active || (!isDim(n) && !crowded && !headed.has(n.id)))
+      .sort((a, b) => rank(b) - rank(a))
+      .flatMap((n) => {
+        const p = place(n.id);
+        if (!p || p.x < 0 || p.x > size.w || p.y < 0 || p.y > size.h) return [];
+        const box = {
+          x: Math.min(size.w - LABEL.w - 4, Math.max(4, p.x - LABEL.w / 2)),
+          y: p.y + radius(n) + 4,
+          w: LABEL.w,
+          h: n.id === active ? LABEL.h * 2 : LABEL.h,
+        };
+        const hit = taken.some((t) => box.x < t.x + t.w && t.x < box.x + box.w && box.y < t.y + t.h && t.y < box.y + box.h);
+        if (hit && n.id !== active) return [];
+        taken.push(box);
+        return [{ id: n.id, title: n.title, x: box.x, y: box.y }];
+      })
+  );
+}
+
+function ClaimDetails({
+  node,
+  edges,
+  byId,
+  onSelect,
+  isFocus,
+}: {
+  node: GraphNode;
+  edges: GraphEdge[];
+  byId: Map<string, GraphNode>;
+  onSelect: (id: string | null) => void;
+  isFocus: boolean;
+}) {
+  const groups = [
+    { title: "Supported by", rows: edges.filter((e) => e.to === node.id && e.relation === "SUPPORTS").map((e) => ({ e, other: e.from })) },
+    { title: "Contradicted by", rows: edges.filter((e) => e.to === node.id && e.relation !== "SUPPORTS").map((e) => ({ e, other: e.from })) },
+    { title: "Used to support", rows: edges.filter((e) => e.from === node.id && e.relation === "SUPPORTS").map((e) => ({ e, other: e.to })) },
+    { title: "Used to contradict", rows: edges.filter((e) => e.from === node.id && e.relation !== "SUPPORTS").map((e) => ({ e, other: e.to })) },
+  ].filter((g) => g.rows.length > 0);
+
+  return (
+    <aside className={styles.details} aria-label="Claim details">
+      <div className={styles.detailsTop}>
+        <p className={styles.meta}>
+          {node.isRoot ? "Debate, " : ""}
+          {node.isRoot ? TYPE_LABEL[node.type].toLowerCase() : TYPE_LABEL[node.type]} · {node.tags.map(sentence).join(", ")}
+        </p>
+        <button type="button" className={styles.close} onClick={() => onSelect(null)}>
+          Close
+        </button>
+      </div>
+      <h2 className={styles.detailsTitle}>{node.title}</h2>
+      <div className={styles.actions}>
+        <Link href={`/claim/${node.slug}`} className={styles.open}>
+          Open this claim
+        </Link>
+        {!isFocus && <Link href={`/graph?focus=${node.slug}`}>Show only what’s around it</Link>}
+      </div>
+      {groups.map((g) => (
+        <section key={g.title} className={styles.group}>
+          <h3>{g.title}</h3>
+          <ul>
+            {g.rows
+              .sort((a, b) => STRENGTH_ORDER.indexOf(a.e.strength) - STRENGTH_ORDER.indexOf(b.e.strength))
+              .map(({ e, other }) => (
+                <li key={e.id}>
+                  <button
+                    type="button"
+                    className={styles.neighbour}
+                    data-relation={e.relation}
+                    data-strength={e.strength}
+                    onClick={() => onSelect(other)}
+                  >
+                    {byId.get(other)!.title}
+                    <span>
+                      {sentence(e.strength)}
+                      {e.contentious ? ", contentious" : ""}
+                    </span>
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))}
+    </aside>
   );
 }

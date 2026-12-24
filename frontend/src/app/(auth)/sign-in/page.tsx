@@ -5,6 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/authClient";
 import { OAuthButtonRow } from "@/components/OAuthButtonRow";
+import { Field } from "@/components/Field";
+import { PasswordField } from "@/components/PasswordField";
+import { IS_STATIC } from "@/lib/static";
+import { FormError, ReadOnlyNote } from "../FormNotes";
 import styles from "../AuthForm.module.css";
 
 export default function SignInPage() {
@@ -59,27 +63,28 @@ export default function SignInPage() {
   if (needsTotp) {
     return (
       <main className={styles.page}>
-        <h1 className={styles.heading}>Enter your authenticator code</h1>
-        <p className={styles.subheading}>This account has two-factor authentication enabled.</p>
-        <div className={styles.card}>
-          <form className={styles.form} onSubmit={handleTotpSubmit}>
-            <div className={styles.field}>
-              <span className={styles.label}>6-DIGIT CODE</span>
+        <h1 className={styles.heading}>Enter your code</h1>
+        <p className={styles.subheading}>Open your authenticator app and enter the 6-digit code for Argument Atlas.</p>
+        <form className={styles.form} onSubmit={handleTotpSubmit}>
+          <Field label="6-digit code">
+            {(props) => (
               <input
-                className={styles.input}
+                {...props}
+                inputMode="numeric"
+                autoComplete="one-time-code"
                 value={totpCode}
                 onChange={(e) => setTotpCode(e.target.value)}
                 maxLength={6}
                 autoFocus
                 required
               />
-            </div>
-            {error && <span className={styles.error}>{error}</span>}
-            <button type="submit" className={styles.primaryButton} disabled={submitting}>
-              Verify
-            </button>
-          </form>
-        </div>
+            )}
+          </Field>
+          <FormError message={error} />
+          <button type="submit" className={styles.primaryButton} disabled={submitting}>
+            {submitting ? "Checking…" : "Sign in"}
+          </button>
+        </form>
       </main>
     );
   }
@@ -87,49 +92,32 @@ export default function SignInPage() {
   return (
     <main className={styles.page}>
       <h1 className={styles.heading}>Sign in</h1>
-      <p className={styles.subheading}>Vote, rate connection strength, and edit claims under your own account.</p>
-
-      <div className={styles.card}>
-        <OAuthButtonRow />
-        <button type="button" className={styles.secondaryButton} onClick={handlePasskey}>
-          Sign in with a passkey →
-        </button>
-        <div className={styles.divider}>OR</div>
-
-        <form className={styles.form} onSubmit={handleSubmit}>
-          <div className={styles.field}>
-            <span className={styles.label}>EMAIL</span>
-            <input
-              className={styles.input}
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
-          <div className={styles.field}>
-            <span className={styles.label}>PASSWORD</span>
-            <input
-              className={styles.input}
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-          {error && <span className={styles.error}>{error}</span>}
-          <button type="submit" className={styles.primaryButton} disabled={submitting}>
-            {submitting ? "Signing in…" : "Sign in"}
-          </button>
-          <Link href="/forgot-password" className={styles.secondaryButton}>
-            Forgot your password?
-          </Link>
-        </form>
-      </div>
-
-      <p className={styles.footNote}>
-        Don&rsquo;t have an account? <Link href="/sign-up">Sign up</Link>
+      <p className={styles.subheading}>
+        New here? <Link href="/sign-up">Create an account</Link>
       </p>
+      <ReadOnlyNote />
+
+      <form className={styles.form} onSubmit={handleSubmit}>
+        <Field label="Email">
+          {(props) => <input {...props} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />}
+        </Field>
+        <PasswordField value={password} onChange={setPassword} />
+        <FormError message={error} />
+        <button type="submit" className={styles.primaryButton} disabled={submitting || IS_STATIC}>
+          {submitting ? "Signing in…" : "Sign in"}
+        </button>
+        <Link href="/forgot-password" className={styles.textLink}>
+          Forgot your password?
+        </Link>
+      </form>
+
+      <div className={styles.divider}>or</div>
+      <div className={styles.others}>
+        <button type="button" className={styles.secondaryButton} onClick={handlePasskey} disabled={IS_STATIC}>
+          Use a passkey
+        </button>
+        <OAuthButtonRow />
+      </div>
     </main>
   );
 }

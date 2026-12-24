@@ -1,0 +1,38 @@
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 16px text: anything smaller makes an iPhone zoom the page when it is tapped */
+.control {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--text-3);
+}
+
+textarea.control {
+  min-height: 96px;
+  resize: vertical;
+  field-sizing: content;
+}
+
+.control:disabled {
+  color: var(--text-2);
+  background: var(--surface-alt);
+}
+
+.hint {
+  font-size: 14px;
+  color: var(--text-2);
+}

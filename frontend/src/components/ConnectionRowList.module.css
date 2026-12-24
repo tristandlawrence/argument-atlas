@@ -109,6 +109,8 @@
 }
 
 .challengeTag {
+  /* A tag that can't break off from the last word would push a phone page wider than its screen */
+  display: inline-block;
   color: var(--text-2);
   border: 1px solid var(--rule);
 }

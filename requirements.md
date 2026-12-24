@@ -12,6 +12,8 @@ This is the single source of truth for the product. Sections are marked **(build
 
 **Revision note, 24 December 2026 (design review).** The debate page becomes a **weighing sheet**: arguments sit in rows by strength with the two sides facing each other, and they move above the background. The homepage leads with the debates. Phones get a bottom tab bar, both sides of the argument at once with a swipe to zoom in on either, and touch-sized controls. Text has a 12px floor and muted text is darkened to meet contrast, which adds two ink tokens to the palette.
 
+**Revision note, 24 December 2026 (design review, second part).** The claims list, graph, sign-in, account and edit screens are redrawn. The claims list shows 20 rows at a time and phones filter from a sheet. The graph gives each debate its own region, can be zoomed, and opens a claim's details in place. Sign-in puts the email form first and shows only the providers that work, which reverses the earlier rule to show the others as "coming soon". The edit panel warns before losing changes and says whether a save worked.
+
 ---
 
 ## Project Overview
@@ -387,11 +389,11 @@ Slices with no members are hidden rather than shown empty.
 
 **`/claims` is the browser.** Every classification the product uses is a filter, nothing is ever ordered by agreement, and two presentations share the same state:
 
-- **Cards** with a sticky filter rail of chips: topic (with counts), type, evidence, how it rates (the quadrants plus Unrated), and status (debate root, argument, has a live question, is the question, contested, used elsewhere, not yet rated). Chips explain themselves on hover where the value is not self-evident.
-- On phones the rail folds behind a **Filters** button that shows how many are on.
+- **List**: one row per claim with its title, one-line description, type, topics, evidence, arguments for and against, and ratings; the whole row is a link. It shows 20 claims and a **Show more** button, and the number shown is kept in the URL so going back returns to the same place. Beside it is a filter rail of chips: topic (with counts), type, evidence, how it rates (the quadrants plus Unrated), and status (debate root, argument, has a live question, is the question, contested, used elsewhere, not yet rated). Each filter that is on also sits above the list, where it can be removed on its own.
+- On phones the rail becomes a sheet behind a **Filters** button, which closes with a button saying how many claims match. Search, filters and sort stay at the top while scrolling. Rows drop the one-line description and evidence. Phones always get the list, not the table.
 - **Table** for a compact view: one row per claim with type, topics, evidence, for, against, used in, raters, agree, well made, quadrant and status columns, and the same filters as a row of dropdowns above it.
 - A title search (client-side, a stopgap until Phase 3 search) and sorts of most rated, most argued, newest and A to Z.
-- Filter state is mirrored into the URL (`view`, `q`, `tag`, `type`, `evidence`, `quadrant`, `status`, `sort`, comma-separated where multiple), which is how the homepage's slices and any shared link work.
+- Filter state is mirrored into the URL (`view`, `q`, `tag`, `type`, `evidence`, `quadrant`, `status`, `sort`, `show`, comma-separated where multiple), which is how the homepage's slices and any shared link work.
 
 **"Turns on" has a threshold.** A debate card shows the claim it turns on only when the contentious mark is current (not review-due) and the question claim has at least five raters (`TURNS_ON_MIN_RATERS`). Below that the line is withheld rather than shown with false confidence; the debate still appears, after those that have one. The claim page applies the same rule to its **What it turns on** box. Phase 2 replaces this heuristic with the derived contentious signal.
 
@@ -401,15 +403,17 @@ The former "Debates" scope was really "proposals that are contentious", so it be
 
 ## Graph view **(build status: prototype shipped)**
 
-`/graph` draws the whole atlas as a force-directed map: every claim a node, every connection an edge. It answers the question the page model cannot, which is what the shape of the argument is, and it is the fastest way to see how the six debates share claims.
+`/graph` draws the whole atlas as a map: every claim a node, every connection an edge. It answers the question the page model cannot, which is what the shape of the argument is, and it is the fastest way to see how the six debates share claims.
 
-- **Nodes** follow the type treatments used on badges: Fact filled ink, Opinion dashed outline, Value accent outline, Proposal filled primary. Size grows with rater count and number of arguments beneath; debate roots are larger and always labelled.
+- **One region per debate.** Each debate's claims settle around it in their own part of the map, under its title. A claim shared between debates sits with the nearest. Links between debates are drawn faintly until a claim is chosen. The same data always gives the same map: three regions across on a desktop, two on a phone.
+- **Zoom**: choosing a debate's title zooms to it. Dragging pans; pinching, the wheel and the + and − buttons zoom; Fit returns to the whole map on a desktop. Claim titles appear once there is room, and never cover each other or a node.
+- **Choosing a node** opens its details in place, beside the map on a desktop and in a sheet on a phone: title, type, topics, every connection with its direction and strength in words, and a button that opens the claim. Choosing a connection moves to that claim. Hovering lights up a node's neighbours. Nodes are keyboard-focusable, and Enter or Space chooses one.
+- **Nodes** follow the type treatments used on badges: Fact filled ink, Opinion dashed outline, Value accent outline, Proposal hatched. Size grows with rater count and number of arguments beneath; debate roots are larger, with a second ring.
 - **Edges** keep the row language: supports green, contradicts red, thickness by stated strength, a dashed accent stroke where the connection is marked currently contentious.
-- **Hover** a node to read its title, type, topics and counts and to light up its neighbours; everything else fades. **Click** opens the claim. Nodes are keyboard-focusable and Enter opens them.
-- **Filters**: type chips and a single topic filter; filtered-out nodes fade rather than disappear so the shape stays legible.
+- **Filters**: type chips, which are also the key and remove a type from the map, and a topic menu, which fades the rest so the shape stays legible.
 - **Focus mode**: every claim page links to `/graph?focus=<slug>`, which shows that claim and everything within two steps, switchable to one or three. A link returns to the whole atlas.
-- **No dependency.** The layout is a small simulation in the page that settles within a few seconds; the atlas is small enough that this is the right trade for now. If it grows past a few hundred claims, swap in a proper force library and move layout off the main thread (Phase 3).
-- **Phase 3 additions**: pan and zoom, drag to pin, persisted layout so the map stops moving between visits, a "paths between two claims" mode, and colouring by rating quadrant as an alternative to type.
+- **No dependency.** The layout is a small simulation (`lib/graphLayout.ts`) worked out before the map is drawn; the atlas is small enough that this is the right trade for now. If it grows past a few hundred claims, swap in a proper force library and move layout off the main thread (Phase 3).
+- **Phase 3 additions**: drag to pin, a "paths between two claims" mode, and colouring by rating quadrant as an alternative to type.
 
 ---
 
@@ -567,16 +571,17 @@ Every classification badge explains itself on hover, focus, or tap. Same copy wh
 
 ## Editing **(build status: shipped, identity model incomplete — see Open Items)**
 
-Editing happens in a **side panel** beside the live claim, never on a separate page. Three tabs: Write / Evidence / History.
+Editing happens in a **side panel** beside the live claim, never on a separate page; on a phone it fills the screen. Four tabs: Write / Evidence / Connections / History. Closing with unsaved writing asks first, and every save says whether it worked, failed or went to review.
 
-- **Write** — claim, one-liner, body, context and history, where the disagreement sits (all prose fields in markdown, with a hint under the field), type, evidence strength, tags, and a required one-line "why this change?"
-- **Evidence** — attach and remove evidence items (type, citation, URL); attach and remove **voices** in a clearly separate block; also hosts per-connection strength editing
+- **Write** — claim, one-liner, body, context and history, where the disagreement sits (all prose fields in markdown, with a hint under the field), type, evidence strength, tags, and a required one-line "why this change?" Your name, the reason and the save button stay in view
+- **Evidence** — attach and remove evidence items (type, citation, URL); attach and remove **voices** in a clearly separate block. Removing takes a second tap, because it cannot be undone
+- **Connections** — the stated strength of each connection where this claim is used; shown only when there is one
 - **History** — revision list with author, date and change summary; readable diff; revert without leaving the page
 - Entry points: the edit affordance on any claim, and a one-time dismissible prompt after a low quality rating: *"You rated this claim as poorly constructed — want to help improve it?"*, linking directly to the edit view
 
 **Structural changes do not require moderator approval.** Re-parenting a claim, or flipping it between supports and contradicts, is an ordinary edit: it publishes immediately, appears in history, and anyone can revert it. (The original spec left structural-move approval as for-vs-moderator TBD; this resolves it in favour of the open-edit model, backstopped by contested status below.)
 
-Per-connection strength editing: the distribution (decisive/relevant/tangential counts, same bar thicknesses) is shown as reference above a segmented control that sets the connection's stated strength; a one-line reason is required; the change is recorded in history and anyone can revert it.
+Per-connection strength editing: the three strengths are choices with their definitions in view, each showing how many raters picked it, and the choice sets the connection's stated strength; a one-line reason is required; the change is recorded in history and anyone can revert it.
 
 Debate titles, descriptions, and claim content are all community-editable, per the original Wikipedia-model principle. Any registered user can create new claims and submit new connections/evidence; new content goes live immediately, subject to the contested-status safety valve below.
 
@@ -635,8 +640,9 @@ Real accounts via **Better Auth** (Prisma-adapted, self-hosted) replace the orig
 - Forgotten-password reset by email link
 - App-based 2FA (TOTP: QR enrolment + backup codes), optional, enabled from account settings
 - Passkeys (WebAuthn), any number per account, added from account settings
-- OAuth2: Google and Microsoft are live; Apple, Facebook, Twitter/X, Discord and Reddit are wired in code and rendered in the sign-in/sign-up UI in a fixed order, but shown disabled with a "coming soon" mark until credentials are configured — nothing is hidden, so the eventual rollout doesn't change layout
+- OAuth2: Google and Microsoft are live; Apple, Facebook, Twitter/X, Discord and Reddit are wired in code and appear, in a fixed order, only once their credentials are configured. The email form comes first and the providers follow it, so turning one on does not move the form
 - Account linking is enabled across all methods (email-password counts as a linkable method), so a person can add e.g. Google to an account they first created with a password
+- Sign-up asks for name, email and password; the demographic fields sit folded under "About you (optional)", and the same fields are on the account page
 
 **Demographic fields, collected at sign-up (all optional)** — supersedes the original "age range / region / political orientation" placeholder fields:
 - Postcode, with a lookup that resolves state deterministically and federal electorate from a curated reference table where available (postcodes can span more than one electorate; there is no complete authoritative postcode→electorate dataset, only AEC GIS boundaries, so the UI falls back to state-only plus a link to the AEC's own tool when an electorate can't be resolved)
@@ -870,7 +876,7 @@ The features that make it safe for many people to add content, in the order they
 - Voice submission form, duplicate-URL detection and a moderator queue for voices.
 - Challenge counts and contentious status as inputs to column ordering.
 - Lens tag on connections (mechanism, effects, magnitude, governance, alternatives, values) with a reader-side filter, driven by the coverage rubric.
-- Graph view: pan and zoom, drag to pin, persisted layout, paths between two claims, colour by quadrant; a force library and off-thread layout once the atlas outgrows the in-page simulation.
+- Graph view: drag to pin, paths between two claims, colour by quadrant; a force library and off-thread layout once the atlas outgrows the in-page simulation.
 - Re-evaluate open registration.
 
 ### Phase 4 — Insight *(enough data to learn from)*

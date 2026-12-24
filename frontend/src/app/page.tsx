@@ -48,6 +48,7 @@ export default async function Home() {
             {PLACE_LABEL[p.key]} <span>({p.count})</span>
           </Link>
         ))}
+        <Link href="/groups">Where the parties stand</Link>
       </nav>
       <ListCarousel slides={slides} />
       <div className={styles.browse}>

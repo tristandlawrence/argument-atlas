@@ -4,20 +4,21 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { ArticleVote } from "./ArticleVote";
+import { GroupName } from "./GroupName";
 import { ReturnVote, type OpenedArticle } from "./ReturnVote";
 import { SourceReader } from "./SourceReader";
 import { useSession } from "@/lib/authClient";
-import { day, VOICE_KIND_LABEL } from "@/lib/copy";
+import { day } from "@/lib/copy";
 import { opensInReader } from "@/lib/embeddable";
 import { noteOpened, useMyArticles } from "@/lib/myArticles";
 import { loadVotes, onVotesChange, votesOf } from "@/lib/myVotes";
 import { NEWS_LISTS, newsFor, newsFrom, newsParams, type NewsState, type Side } from "@/lib/news";
 import { inPlace, PLACE_LABEL, PLACES } from "@/lib/places";
 import { IS_STATIC } from "@/lib/static";
-import { MIN_RATERS, type NewsItem, type VoiceStance } from "@/lib/types";
+import type { NewsItem, VoiceStance } from "@/lib/types";
 import styles from "./NewsPage.module.css";
 
-const PAGE = 15;
+const PAGE = 20;
 const STANCE: Record<VoiceStance, { label: string; className: string }> = {
   SUPPORTS: { label: "For", className: styles.for },
   CONTRADICTS: { label: "Against", className: styles.against },
@@ -74,6 +75,9 @@ export function NewsPage({ items }: { items: NewsItem[] }) {
     setShown(PAGE);
   }
 
+  /** A debate picked in The other side stays with that list, unless the filters are open and show it. */
+  const choose = (list: NewsState["list"]) => set(s.list === "other-side" && !filtering ? { list, debate: "" } : { list });
+
   // The view is linkable, without a history entry for every letter typed.
   useEffect(() => {
     const qs = newsParams(s).toString();
@@ -92,6 +96,8 @@ export function NewsPage({ items }: { items: NewsItem[] }) {
 
   const list = NEWS_LISTS.find((l) => l.key === s.list)!;
   const found = newsFor(items, s, mine);
+  const filterCount = [s.q, s.tag, s.place, s.list === "other-side" ? "" : s.debate].filter(Boolean).length;
+  const [filtering, setFiltering] = useState(filterCount > 0);
   const picking = s.list === "other-side" && !personal;
 
   function open(item: NewsItem, event: MouseEvent<HTMLAnchorElement>) {
@@ -107,56 +113,63 @@ export function NewsPage({ items }: { items: NewsItem[] }) {
     setReading(item);
   }
 
+  const debateSelect = (none: string) => (
+    <select aria-label="Debate" value={s.debate} onChange={(e) => set({ debate: e.target.value })}>
+      <option value="">{none}</option>
+      {options.debates.map(([slug, title]) => (
+        <option key={slug} value={slug}>
+          {title}
+        </option>
+      ))}
+    </select>
+  );
+
   return (
     <main className={styles.main}>
       <h1 className={styles.heading}>News</h1>
-      <p className={styles.sub}>Recent articles, next to the claims they argue about. Open one to rate it.</p>
-
       <div className={styles.tabs} role="group" aria-label="Lists">
         {NEWS_LISTS.map((l) => (
-          <button key={l.key} type="button" aria-pressed={l.key === s.list} onClick={() => set({ list: l.key })}>
+          <button key={l.key} type="button" aria-pressed={l.key === s.list} onClick={() => choose(l.key)}>
             {l.title}
           </button>
         ))}
       </div>
 
-      <div className={styles.filters}>
-        <input type="search" placeholder="Search articles" aria-label="Search articles" value={s.q} onChange={(e) => set({ q: e.target.value })} />
-        <select aria-label="Debate" value={s.debate} onChange={(e) => set({ debate: e.target.value })}>
-          <option value="">{picking ? "Pick a debate" : "All debates"}</option>
-          {options.debates.map(([slug, title]) => (
-            <option key={slug} value={slug}>
-              {title}
-            </option>
-          ))}
-        </select>
-        <select aria-label="Topic" value={s.tag} onChange={(e) => set({ tag: e.target.value })}>
-          <option value="">All topics</option>
-          {options.tags.map((t) => (
-            <option key={t} value={t}>
-              {sentence(t)}
-            </option>
-          ))}
-        </select>
-        <select aria-label="Place" value={s.place} onChange={(e) => set({ place: e.target.value })}>
-          <option value="">Anywhere</option>
-          {options.places.map((p) => (
-            <option key={p} value={p}>
-              {PLACE_LABEL[p]}
-            </option>
-          ))}
-        </select>
+      <div className={styles.toolbar}>
+        <p>{list.blurb}</p>
+        <button type="button" className={styles.filterButton} aria-expanded={filtering} aria-controls="news-filters" onClick={() => setFiltering(!filtering)}>
+          {filterCount > 0 ? `Search and filter (${filterCount})` : "Search and filter"}
+        </button>
       </div>
-
-      <p className={styles.blurb}>
-        {list.blurb} {IS_STATIC && "The ratings on this copy are made-up examples."}
-      </p>
+      {filtering && (
+        <div id="news-filters" className={styles.filters}>
+          <input type="search" placeholder="Search articles" aria-label="Search articles" value={s.q} onChange={(e) => set({ q: e.target.value })} />
+          {debateSelect("All debates")}
+          <select aria-label="Topic" value={s.tag} onChange={(e) => set({ tag: e.target.value })}>
+            <option value="">All topics</option>
+            {options.tags.map((t) => (
+              <option key={t} value={t}>
+                {sentence(t)}
+              </option>
+            ))}
+          </select>
+          <select aria-label="Place" value={s.place} onChange={(e) => set({ place: e.target.value })}>
+            <option value="">Anywhere</option>
+            {options.places.map((p) => (
+              <option key={p} value={p}>
+                {PLACE_LABEL[p]}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {s.list === "other-side" && (
         <div className={styles.choose}>
           {picking && (
             <div className={styles.sides} role="group" aria-label="Your side">
-              <span>{s.debate ? "I am mostly" : "Pick a debate above, then your side. I am mostly"}</span>
+              {!filtering && debateSelect("Pick a debate")}
+              <span>I am mostly</span>
               {(["SUPPORTS", "CONTRADICTS"] as Side[]).map((side) => (
                 <button key={side} type="button" aria-pressed={s.side === side} onClick={() => set({ side })}>
                   {side === "SUPPORTS" ? "for it" : "against it"}
@@ -175,7 +188,7 @@ export function NewsPage({ items }: { items: NewsItem[] }) {
         </div>
       )}
 
-      <p className={styles.count} role="status">
+      <p className={filterCount > 0 ? styles.count : "sr-only"} role="status">
         {found.length} {found.length === 1 ? "article" : "articles"}
       </p>
       {found.length === 0 && (
@@ -198,6 +211,7 @@ export function NewsPage({ items }: { items: NewsItem[] }) {
           Show {Math.min(PAGE, found.length - shown)} more of {found.length - shown}
         </button>
       )}
+      {IS_STATIC && <p className={styles.count}>The ratings on this copy are made-up examples.</p>}
 
       {reading && (
         <SourceReader
@@ -221,53 +235,39 @@ function Article({ n, onOpen, hideResults }: { n: NewsItem; onOpen: (e: MouseEve
   const rated = !!answers && answers.agree !== null && answers.well !== null;
   return (
     <li className={styles.article}>
-      <div>
-        <p className={styles.meta}>
-          {n.kind === "party" && <strong className={styles.party}>Party material</strong>}
-          {[n.outlet, n.author, n.kind !== "party" && (VOICE_KIND_LABEL[n.kind] ?? sentence(n.kind)), n.publishedOn ? day(n.publishedOn) : "No date given"]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
-        <h2 className={styles.title}>
-          <a href={n.url} target="_blank" rel="noopener noreferrer" onClick={onOpen} onAuxClick={(e) => e.button === 1 && onOpen(e)}>
-            {n.title}
-            {!opensInReader(n.url) && <span className={styles.out}> ↗</span>}
-          </a>
-        </h2>
-        {n.newArgument && (
-          <p className={styles.adds}>
-            <strong>What it adds:</strong> {n.newArgument}
-          </p>
+      <p className={styles.meta}>
+        {n.kind === "party" && <strong className={styles.party}>Party material</strong>}
+        {n.group && (
+          <>
+            <GroupName group={n.group} link /> ·{" "}
+          </>
         )}
-        <div className={styles.rate}>
-          {n.agreePct === null ? (
-            <p>{n.raterCount === 0 ? "Not yet rated" : `${n.raterCount} rated this. Results show once ${MIN_RATERS} have.`}</p>
-          ) : hideResults && !rated ? (
-            <p>{n.raterCount} have rated this. Rate it to see what they think.</p>
-          ) : (
-            <p>
-              {[
-                `${n.agreePct}% persuaded`,
-                `${n.wellConstructedPct}% say well made`,
-                n.newArgumentPct !== null && `${n.newArgumentPct}% met a new argument`,
-                `${n.raterCount} raters`,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          )}
-          {answers && <ArticleVote voiceId={n.voiceId} url={n.url} />}
-        </div>
-      </div>
+        {[n.outlet, n.publishedOn ? day(n.publishedOn) : "No date given"].join(" · ")}
+      </p>
+      <h2 className={styles.title}>
+        <a href={n.url} target="_blank" rel="noopener noreferrer" onClick={onOpen} onAuxClick={(e) => e.button === 1 && onOpen(e)}>
+          {n.title}
+          {!opensInReader(n.url) && <span className={styles.out}> ↗</span>}
+        </a>
+      </h2>
+      {n.adds && (
+        <p className={styles.adds}>
+          <strong>What it adds:</strong> {n.adds}
+        </p>
+      )}
       <ul className={styles.claims} aria-label="Claims it argues about">
         {n.claims.map((c) => (
           <li key={c.id}>
-            <span className={STANCE[c.stance].className}>{STANCE[c.stance].label}</span>
-            <Link href={`/claim/${c.slug}`}>{c.title}</Link>
-            {c.debate.slug !== c.slug && <span className={styles.within}>In: {c.debate.title}</span>}
+            <span className={STANCE[c.stance].className}>{STANCE[c.stance].label}</span> <Link href={`/claim/${c.slug}`}>{c.title}</Link>
           </li>
         ))}
       </ul>
+      {n.agreePct !== null && (!hideResults || rated) && (
+        <p className={styles.meta}>
+          {n.agreePct}% persuaded, {n.wellConstructedPct}% say well made, {n.raterCount} raters
+        </p>
+      )}
+      {answers && <ArticleVote voiceId={n.voiceId} url={n.url} />}
     </li>
   );
 }

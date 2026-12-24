@@ -16,6 +16,8 @@ This is the single source of truth for the product. Sections are marked **(build
 
 **Revision note, 25 December 2026 (content, places and news).** Debates have **stages** and a date their editors check them again, and a new debate has to pass an entry test. Claims have a **place**. Party versions of a proposal sit under it as **ways of doing this**, and **where groups stand** records what groups have said. A **news page** lists the articles in the atlas beside the claims they argue about, and people rate an article once they have opened it. Nothing is chosen from a person's own ratings unless they turn that on, and party material never is. Nine debates are added.
 
+**Revision note, 25 December 2026 (parties and a simpler news page).** Every party and group that takes a position has **a page of its own**, and one table shows where the parties stand on each debate. Parties carry a small flag in their colour. The news page shows less at once, and more articles say **what they add**.
+
 ---
 
 ## Project Overview
@@ -273,6 +275,16 @@ Not every group has a proposal of its own. **Where groups stand** lists what par
 - It is not a rating and never changes a score.
 - Use a version when a group has its own number or design that people could rate separately. Use a position when it only backs or opposes the claim.
 - Positions are set in the seed. An edit screen comes with voice submission *(Phase 3)*.
+
+### Parties and groups **(shipped)**
+
+`/groups` is a table of debates against federal parties: for, partly, against, or a dash. `/group/<slug>` is the page for one party, council, government or other group: what it has said on each debate with the date and source, its own version if it has one, and its own articles.
+
+- **Same rules for every group.** Every page has the same layout, every position needs a source, and parties are in alphabetical order.
+- **Silence is shown as silence.** A party's page lists the debates where nothing is recorded, and says that this does not mean it has no view.
+- "For" means for the claim as it is worded here, not for a law or a party. The page says so.
+- In a state debate the table shows the party's branch in that state, because it can differ from the federal party.
+- **Party colour is only a small flag beside the name.** Red and green already mean against and for, and they are also Labor's and the Greens' colours. Cards, text and scores never take a party's colour. Only parties have one.
 
 ### Lifecycle states of a claim
 
@@ -596,7 +608,7 @@ A **voice** is a public piece that makes the argument: an op-ed, explainer, spee
 - Each voice has a title, outlet, optional author, URL, kind and **stance** (for, against, mixed).
 - Voices are rated on the same two signals as claims ("Persuaded?" and "Well made?"), one vote per voter per voice.
 - A voice with at least one rating is drawn on the claim's two-axis plot as a **ring**, coloured by stance, at its aggregate position. Hover or focus shows title, outlet, stance and rater count; the ring links to the piece. Vote dots and voice rings are visibly different populations.
-- A voice also has the date it was published, if the page gives one, and optionally **what it adds**: an argument its debate did not already have. An editor writes that.
+- A voice also has the date it was published, if the page gives one, and optionally **what it adds**: one plain sentence, written by an editor who has read it, on what the piece argues or reports. The editor also says if its debate did not already have that argument.
 - An article attached to several claims is one article, so a rating counts on all of them. A third, optional question asks whether it had a **new argument**.
 - **Rate after opening.** The questions appear once someone has opened the article on that device.
 - Voices are added and removed from the edit panel's Evidence tab, in a block labelled so that the distinction from evidence is explicit.
@@ -604,7 +616,7 @@ A **voice** is a public piece that makes the argument: an op-ed, explainer, spee
 
 ### News page **(shipped)**
 
-`/news` lists every voice once, newest first, beside the claims it argues about and which side it takes. Pieces with no date go last. It can be searched and filtered by debate, topic and place, and the view is kept in the URL.
+`/news` lists every voice once, newest first, beside the claims it argues about and which side it takes. Pieces with no date go last. Each one shows its title, **what it adds** and its claims, and the questions appear only once it has been opened. Search and filters stay folded until asked for. It can be searched and filtered by debate, topic and place, and the view is kept in the URL.
 
 | List | What is in it |
 | --- | --- |
@@ -787,7 +799,7 @@ Current schema (`backend/prisma/schema.prisma`), renamed from the original Conte
 - Context block: background prose + dated timeline
 - `place` (WORLD, AUSTRALIA, each state and territory, UNITED_STATES)
 - For a debate: `stage`, `stageNote`, `reviewOn`
-- For a version of a proposal: `wayOfId`, `proposedBy`, `proposedOn`, `target`, `proposalStatus`
+- For a version of a proposal: `wayOfId`, `proposedById` (a Group), `proposedOn`, `target`, `proposalStatus`
 - Contested fields: `contestedAt`, `contestedReason`, `contestedUntil`
 - Revision history, votes, reverts, flags
 - Connections in both directions (`usedIn` / `arguedBy`)
@@ -799,14 +811,17 @@ Current schema (`backend/prisma/schema.prisma`), renamed from the original Conte
 - `contentiousAsOf` (date, editor-set; one or two per parent; review-due after 90 days)
 - Community strength votes, challenges, revision history
 
+### Group
+- `slug`, `name`, `kind`, `place`, `about`, `color?` (parties only), `url?`, `branchOfId?`
+
 ### ClaimPosition
-- `claimId`, `holder`, `holderKind`, `stance`, `summary`, `asOf?`, `sourceTitle`, `url`
+- `claimId`, `groupId`, `stance`, `summary`, `asOf?`, `sourceTitle`, `url`
 
 ### ConnectionChallenge
 - `connectionId`, `voterId`, `kind` (NOT_RELEVANT / WRONG_DIRECTION); one per (connection, voter), replaceable
 
 ### Voice
-- `claimId`, `title`, `outlet`, `author?`, `url`, `kind`, `stance` (SUPPORTS / CONTRADICTS / MIXED), `publishedOn?`, `newArgument?`
+- `claimId`, `title`, `outlet`, `author?`, `url`, `kind`, `stance` (SUPPORTS / CONTRADICTS / MIXED), `publishedOn?`, `adds?`, `isNew`, `groupId?`
 - Never joined to evidence strength
 
 ### VoiceVote

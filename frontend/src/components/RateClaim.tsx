@@ -208,7 +208,7 @@ function VoiceRow({ voice, onMutated, source, onCloseSource }: {
               ? ` · ${voice.raterCount} ${voice.raterCount === 1 ? "rater" : "raters"}, results show at ${MIN_RATERS}`
               : ` · ${voice.agreePct}% persuaded · ${voice.wellConstructedPct}% well made · ${voice.raterCount} raters`}
         </div>
-        {voice.newArgument && <p className={styles.voiceNew}>What it adds: {voice.newArgument}</p>}
+        {voice.adds && <p className={styles.voiceNew}>What it adds: {voice.adds}</p>}
         {opened && controls}
       </div>
       {source && onCloseSource && (

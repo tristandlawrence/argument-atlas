@@ -21,16 +21,20 @@ import {
 
 export const claimsRouter = Router();
 
+/** Enough of a group to name it and link to its page. */
+export const GROUP_REF = { slug: true, name: true, kind: true, color: true };
+
 const DETAIL_INCLUDE = {
   timeline: { orderBy: { sortOrder: "asc" as const } },
   evidenceItems: { orderBy: { createdAt: "asc" as const } },
   votes: true,
   revisions: { orderBy: { createdAt: "desc" as const } },
   // Newest first, and pieces with no date last.
-  voices: { include: { votes: true }, orderBy: [{ publishedOn: { sort: "desc" as const, nulls: "last" as const } }, { createdAt: "asc" as const }] },
-  positions: { orderBy: { sortOrder: "asc" as const } },
+  voices: { include: { votes: true, group: { select: GROUP_REF } }, orderBy: [{ publishedOn: { sort: "desc" as const, nulls: "last" as const } }, { createdAt: "asc" as const }] },
+  positions: { include: { group: { select: GROUP_REF } }, orderBy: { sortOrder: "asc" as const } },
+  proposedBy: { select: GROUP_REF },
   wayOf: { select: { slug: true, title: true } },
-  ways: { include: { _count: { select: { votes: true } }, arguedBy: { select: { relation: true } } }, orderBy: { proposedBy: "asc" as const } },
+  ways: { include: { proposedBy: { select: GROUP_REF }, _count: { select: { votes: true } }, arguedBy: { select: { relation: true } } }, orderBy: { proposedBy: { name: "asc" as const } } },
   usedIn: {
     include: {
       toClaim: { include: { votes: true, arguedBy: { include: { fromClaim: true } } } },
@@ -149,7 +153,7 @@ claimsRouter.get("/claims", async (req, res) => {
       stage: true,
       reviewOn: true,
       wayOfId: true,
-      proposedBy: true,
+      proposedBy: { select: GROUP_REF },
       votes: { select: { agree: true, wellConstructed: true } },
       arguedBy: {
         select: {
@@ -310,10 +314,9 @@ claimsRouter.get("/claims/:idOrSlug", async (req, res) => {
       supportsCount: w.arguedBy.filter((a) => a.relation === "SUPPORTS").length,
       contradictsCount: w.arguedBy.filter((a) => a.relation === "CONTRADICTS").length,
     })),
-    positions: fresh.positions.map(({ id, holder, holderKind, stance, summary, asOf, sourceTitle, url }) => ({
+    positions: fresh.positions.map(({ id, group, stance, summary, asOf, sourceTitle, url }) => ({
       id,
-      holder,
-      holderKind,
+      group,
       stance,
       summary,
       asOf,
@@ -478,7 +481,7 @@ claimsRouter.post("/claims/:id/contest", async (req, res) => {
 const VOICE_STANCES = ["SUPPORTS", "CONTRADICTS", "MIXED"];
 
 claimsRouter.post("/claims/:id/voices", async (req, res) => {
-  const { title, outlet, author, url, kind, stance, publishedOn, newArgument } = req.body;
+  const { title, outlet, author, url, kind, stance, publishedOn, adds, isNew } = req.body;
   if (!title || !outlet || !url || !stance) {
     return res.status(400).json({ error: "title, outlet, url and stance are required" });
   }
@@ -495,7 +498,8 @@ claimsRouter.post("/claims/:id/voices", async (req, res) => {
       kind: kind || "article",
       stance,
       publishedOn: publishedOn ? new Date(publishedOn) : null,
-      newArgument: newArgument || null,
+      adds: adds || null,
+      isNew: !!adds && isNew === true,
     },
   });
   res.status(201).json(voice);

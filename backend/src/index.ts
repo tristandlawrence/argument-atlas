@@ -4,6 +4,7 @@ import cors from "cors";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./lib/auth.ts";
 import { claimsRouter } from "./routes/claims.ts";
+import { groupsRouter } from "./routes/groups.ts";
 import { newsRouter } from "./routes/news.ts";
 import { connectionsRouter } from "./routes/connections.ts";
 import { authInfoRouter } from "./routes/authInfo.ts";
@@ -24,6 +25,7 @@ app.use(express.json());
 
 app.use("/api", claimsRouter);
 app.use("/api", newsRouter);
+app.use("/api", groupsRouter);
 app.use("/api", connectionsRouter);
 app.use("/api", authInfoRouter);
 app.use("/api", myVotesRouter);

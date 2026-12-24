@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { day, STAGE_COPY } from "@/lib/copy";
-import type { ClaimDetail, GroupPosition, ProposalStatus, Stage, VoiceStance, Way } from "@/lib/types";
+import { GroupName } from "./GroupName";
+import { day, STAGE_COPY, STANCE_WORD, STATUS_LABEL } from "@/lib/copy";
+import type { ClaimDetail, GroupPosition, Stage, VoiceStance, Way } from "@/lib/types";
 import styles from "./DebateFacts.module.css";
 
 /** Where a debate is in its life, and when its editors next check it. */
@@ -14,15 +15,18 @@ export function DebateStage({ stage }: { stage: Stage }) {
   );
 }
 
-const STATUS_LABEL: Record<ProposalStatus, string> = { PROPOSED: "Proposed", ADOPTED: "Adopted", DROPPED: "Dropped" };
-
 const facts = (w: Way) => [w.status && STATUS_LABEL[w.status], w.proposedOn && day(w.proposedOn)].filter(Boolean).join(", ");
 
 /** On one version of a proposal: whose it is, and the general proposal it belongs to. */
 export function WayOf({ way }: { way: Way }) {
   return (
     <p className={styles.stage}>
-      <strong>{way.proposedBy ? `${way.proposedBy}’s version` : "One version"}</strong> of <Link href={`/claim/${way.slug}`}>{way.title}</Link>
+      <strong>One version</strong> of <Link href={`/claim/${way.slug}`}>{way.title}</Link>
+      {way.proposedBy && (
+        <>
+          , by the <GroupName group={way.proposedBy} link />
+        </>
+      )}
       {facts(way) && ` (${facts(way)})`}
     </p>
   );
@@ -36,7 +40,7 @@ export function Ways({ ways }: { ways: ClaimDetail["ways"] }) {
       <ul className={styles.ways}>
         {ways.map((w) => (
           <li key={w.slug} className={styles.way}>
-            <p className={styles.holder}>{w.proposedBy}</p>
+            <p className={styles.holder}>{w.proposedBy && <GroupName group={w.proposedBy} link />}</p>
             <p className={styles.target}>{w.target}</p>
             <Link href={`/claim/${w.slug}`} className={styles.wayTitle}>
               {w.title}
@@ -51,36 +55,36 @@ export function Ways({ ways }: { ways: ClaimDetail["ways"] }) {
   );
 }
 
-const SIDES: { stance: VoiceStance; label: string; className: string }[] = [
-  { stance: "SUPPORTS", label: "For", className: styles.for },
-  { stance: "MIXED", label: "Partly", className: styles.mixed },
-  { stance: "CONTRADICTS", label: "Against", className: styles.against },
+const SIDES: { stance: VoiceStance; className: string }[] = [
+  { stance: "SUPPORTS", className: styles.for },
+  { stance: "MIXED", className: styles.mixed },
+  { stance: "CONTRADICTS", className: styles.against },
 ];
 
 /** What parties, councils and other groups have said, each with a date and a source. */
 export function GroupPositions({ positions }: { positions: GroupPosition[] }) {
   return (
     <>
-      <p className={styles.note}>What each group has said, with where and when. These are not ratings and do not change any score.</p>
+      <p className={styles.note}>What each group has said, with where and when. These are not ratings and do not change any score. <Link href="/groups">Compare the parties across every debate</Link>.</p>
       <div className={styles.sides}>
-        {SIDES.map(({ stance, label, className }) => {
+        {SIDES.map(({ stance, className }) => {
           const here = positions.filter((p) => p.stance === stance);
           if (here.length === 0) return null;
           return (
             <section key={stance}>
-              <h3 className={`${styles.side} ${className}`}>{label}</h3>
+              <h3 className={`${styles.side} ${className}`}>{STANCE_WORD[stance]}</h3>
               <ul className={styles.positions}>
                 {here.map((p) => (
                   <li key={p.id}>
                     <p className={styles.holder}>
-                      {p.holder} <span>{p.holderKind}</span>
+                      <GroupName group={p.group} link /> <small>{p.group.kind}</small>
                     </p>
                     <p>{p.summary}</p>
                     <p className={styles.small}>
                       <a href={p.url} target="_blank" rel="noopener noreferrer">
                         {p.sourceTitle}
                       </a>
-                      {p.asOf ? `, ${day(p.asOf)}` : ", no date given"}
+                      {p.asOf ? `, ${day(p.asOf)}` : ", no exact date given"}
                     </p>
                   </li>
                 ))}

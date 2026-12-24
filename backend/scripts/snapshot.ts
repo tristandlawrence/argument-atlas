@@ -28,11 +28,12 @@ async function write(rel: string, data: unknown) {
 async function main() {
   await rm(OUT, { recursive: true, force: true });
   const claims = await get<{ slug: string }[]>("/claims");
-  const [facets, graph, news] = await Promise.all([get("/claims/facets"), get("/graph"), get<unknown[]>("/news")]);
+  const [facets, graph, news, groups] = await Promise.all([get("/claims/facets"), get("/graph"), get<unknown[]>("/news"), get("/groups")]);
   await write("claims.json", claims);
   await write("facets.json", facets);
   await write("graph.json", graph);
   await write("news.json", news);
+  await write("groups.json", groups);
   let n = 0;
   for (const c of claims) {
     await write(`claims/${c.slug}.json`, await get(`/claims/${c.slug}`));

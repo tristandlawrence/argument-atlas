@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import styles from "./SiteHeader.module.css";
 
 const ITEMS: { href: string; label: string; /** For the phone bar, where five have to fit. */ short?: string; icon: string; match: (path: string) => boolean }[] = [
-  { href: "/", label: "Active debates", short: "Debates", icon: "M3 5h14M3 10h14M3 15h9", match: (p: string) => p === "/" || p.startsWith("/claim/") },
+  { href: "/", label: "Active debates", short: "Debates", icon: "M3 5h14M3 10h14M3 15h9", match: (p: string) => p === "/" || /^\/(claim|groups?)(\/|$)/.test(p) },
   { href: "/claims", label: "All claims", short: "Claims", icon: "M3 3h14v5H3zM3 12h14v5H3z", match: (p: string) => /^\/(claims|type|tag)(\/|$)/.test(p) },
   { href: "/news", label: "News", icon: "M3 4h14v12H3zM6 7.5h8M6 10h3.5v3H6zM12 10h2M12 13h2", match: (p: string) => p.startsWith("/news") },
   {

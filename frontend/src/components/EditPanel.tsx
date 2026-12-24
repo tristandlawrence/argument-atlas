@@ -347,7 +347,7 @@ function EvidenceTab({ claim, onMutated }: TabProps) {
   );
 }
 
-const NO_VOICE = { title: "", outlet: "", author: "", url: "", kind: "op-ed", stance: "SUPPORTS" as VoiceStance, publishedOn: "", newArgument: "" };
+const NO_VOICE = { title: "", outlet: "", author: "", url: "", kind: "op-ed", stance: "SUPPORTS" as VoiceStance, publishedOn: "", adds: "", isNew: false };
 
 // Voices: public pieces that make the argument. Kept apart from evidence so
 // an op-ed never raises the evidence badge.
@@ -428,9 +428,13 @@ function VoicesEditor({ claim, onMutated }: TabProps) {
         <Field label="Date published (optional)" hint="Leave it out if the page gives no date.">
           {(props) => <input {...props} type="date" value={voice.publishedOn} onChange={(e) => set({ publishedOn: e.target.value })} />}
         </Field>
-        <Field label="What it adds (optional)" hint="An argument this debate did not already have. Leave it out if there isn’t one.">
-          {(props) => <input {...props} value={voice.newArgument} onChange={(e) => set({ newArgument: e.target.value })} />}
+        <Field label="What it adds (optional)" hint="One plain sentence on what the piece argues or reports. Say what it says, and not whether you agree.">
+          {(props) => <input {...props} value={voice.adds} onChange={(e) => set({ adds: e.target.value })} />}
         </Field>
+        <label className={styles.check}>
+          <input type="checkbox" checked={voice.isNew} disabled={!voice.adds} onChange={(e) => set({ isNew: e.target.checked })} />
+          This debate did not already have that argument
+        </label>
         <button type="submit" className={styles.saveButton} disabled={IS_STATIC || saving || !voice.title || !voice.outlet || !voice.url}>
           Add voice
         </button>

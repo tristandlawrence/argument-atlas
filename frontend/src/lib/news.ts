@@ -61,7 +61,7 @@ const arguesAgainst = (n: NewsItem, mine: ReadonlyMap<string, MyVote>) =>
 export function newsFor(items: NewsItem[], s: NewsState, mine: ReadonlyMap<string, MyVote> | null) {
   const needle = s.q.trim().toLowerCase();
   const list = items.filter((n) => {
-    if (needle && ![n.title, n.outlet, n.author ?? "", n.newArgument ?? "", ...n.claims.map((c) => c.title)].join(" ").toLowerCase().includes(needle)) return false;
+    if (needle && ![n.title, n.outlet, n.author ?? "", n.adds ?? "", ...n.claims.map((c) => c.title)].join(" ").toLowerCase().includes(needle)) return false;
     return n.claims.some(
       (c) => (!s.debate || c.debate.slug === s.debate) && (!s.tag || c.tags.includes(s.tag)) && (!s.place || inPlace(c.place, s.place)),
     );
@@ -75,7 +75,7 @@ export function newsFor(items: NewsItem[], s: NewsState, mine: ReadonlyMap<strin
     case "persuasive":
       return list.filter((n) => score(n, "agreePct") >= 50).sort((a, b) => score(b, "agreePct") - score(a, "agreePct"));
     case "new-arguments":
-      return list.filter((n) => n.newArgument || (n.newArgumentPct ?? 0) >= 50);
+      return list.filter((n) => n.isNew || (n.newArgumentPct ?? 0) >= 50);
     case "other-side": {
       const independent = list.filter((n) => !isParty(n)).sort(byWellMade);
       if (mine) return independent.filter((n) => arguesAgainst(n, mine));

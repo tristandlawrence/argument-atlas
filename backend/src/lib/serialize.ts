@@ -152,7 +152,9 @@ type VoiceLike = {
   kind: string;
   stance: string;
   publishedOn: Date | null;
-  newArgument: string | null;
+  adds: string | null;
+  isNew: boolean;
+  group: { slug: string; name: string; kind: string; color: string | null } | null;
   votes: VoiceVoteLike[];
 };
 
@@ -184,7 +186,9 @@ export function voiceSummary(v: VoiceLike) {
     kind: v.kind,
     stance: v.stance,
     publishedOn: v.publishedOn,
-    newArgument: v.newArgument,
+    adds: v.adds,
+    isNew: v.isNew,
+    group: v.group,
     ...stats,
     // Clamped a few percent inside the edges so a 0% or 100% ring is not clipped.
     plot:

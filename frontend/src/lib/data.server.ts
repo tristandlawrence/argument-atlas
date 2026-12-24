@@ -1,6 +1,6 @@
-import { fetchClaim, fetchClaims, fetchFacets, fetchGraph, fetchNews } from "./api";
+import { fetchClaim, fetchClaims, fetchFacets, fetchGraph, fetchGroups, fetchNews } from "./api";
 import { IS_STATIC } from "./static";
-import type { ClaimDetail, ClaimListItem, GraphData, NewsItem } from "./types";
+import type { ClaimDetail, ClaimListItem, GraphData, Group, NewsItem } from "./types";
 
 /**
  * Data access for server components. In the normal build this is the API.
@@ -43,6 +43,11 @@ export async function loadGraph(): Promise<GraphData> {
 export async function loadNews(): Promise<NewsItem[]> {
   if (!IS_STATIC) return fetchNews();
   return (await readJson<NewsItem[]>("news.json")) ?? [];
+}
+
+export async function loadGroups(): Promise<Group[]> {
+  if (!IS_STATIC) return fetchGroups();
+  return (await readJson<Group[]>("groups.json")) ?? [];
 }
 
 export async function loadSnapshotMeta(): Promise<{ takenAt: string; claimCount: number; source: string } | null> {

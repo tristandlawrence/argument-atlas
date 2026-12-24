@@ -10,6 +10,8 @@ import type {
   ProposalStatus,
   VoiceStance,
 } from "../generated/prisma/enums.ts";
+import { adds } from "./seed-articles.ts";
+import { groups, type GroupDef, type GroupKey } from "./seed-groups.ts";
 import { newClaims, newConnections } from "./seed-new-debates.ts";
 
 /**
@@ -111,14 +113,15 @@ type VoiceDef = {
   publishedOn?: string;
   /** The argument this piece adds that the debate did not already have, in the editors' words. */
   newArgument?: string;
+  /** Whose party material this is. Required when the kind is "party". */
+  by?: GroupKey;
   /** Demo-only; a rated voice appears on the plot as a ring. */
   votes?: DemoVotes;
 };
 
 /** What a party, council or group has said about a claim, dated and sourced. A record, not a rating. */
 type PositionDef = {
-  holder: string;
-  holderKind: "Party" | "Government" | "Council" | "Industry group" | "Advocacy group" | "Union" | "Expert body";
+  group: GroupKey;
   stance: VoiceStance;
   summary: string;
   asOf?: string;
@@ -130,7 +133,7 @@ type PositionDef = {
 type StageDef = { stage: ClaimStage; note: string; reviewOn: string };
 
 /** This claim is one specific version of a general proposal. */
-type WayOfDef = { claim: string; proposedBy: string; target: string; proposedOn?: string; status: ProposalStatus };
+type WayOfDef = { claim: string; proposedBy: GroupKey; target: string; proposedOn?: string; status: ProposalStatus };
 
 export type ClaimDef = {
   key: string;
@@ -189,9 +192,11 @@ const originalClaims: ClaimDef[] = [
     tags: [...ENERGY, "CLIMATE"],
     stage: { stage: "OPEN", note: "The ban stands. The Coalition has promised to repeal it, so the next federal election could change that.", reviewOn: "2027-09-30" },
     positions: [
-      { holder: "Coalition", holderKind: "Party", stance: "SUPPORTS", summary: "Would repeal every ban on nuclear power and let it compete for the same support as other energy.", asOf: "2026-09-23", source: "ABC News", url: "https://www.abc.net.au/news/2026-09-23/coalition-energy-plan-scrap-renewables-climate-laws/107184376" },
-      { holder: "Labor", holderKind: "Party", stance: "CONTRADICTS", summary: "The energy minister calls nuclear power for data centres a pipe dream.", asOf: "2026-08-25", source: "The Nightly", url: "https://thenightly.com.au/politics/chris-bowen-declares-nuclear-to-power-data-centres-a-pipe-dream-ahead-of-national-cabinet-clash-over-energy-c-22772856" },
-      { holder: "Climate Council", holderKind: "Advocacy group", stance: "CONTRADICTS", summary: "Says nuclear is too slow, too costly and too risky for Australia.", asOf: "2026-07-13", source: "Climate Council", url: "https://www.climatecouncil.org.au/nuclear-power-stations-are-not-appropriate-for-australia-and-probably-never-will-be/" },
+      { group: "coalition", stance: "SUPPORTS", summary: "Would repeal every ban on nuclear power and let it compete for the same support as other energy.", asOf: "2026-09-23", source: "ABC News", url: "https://www.abc.net.au/news/2026-09-23/coalition-energy-plan-scrap-renewables-climate-laws/107184376" },
+      { group: "labor", stance: "CONTRADICTS", summary: "The energy minister calls nuclear power for data centres a pipe dream.", asOf: "2026-08-25", source: "The Nightly", url: "https://thenightly.com.au/politics/chris-bowen-declares-nuclear-to-power-data-centres-a-pipe-dream-ahead-of-national-cabinet-clash-over-energy-c-22772856" },
+      { group: "greens", stance: "CONTRADICTS", summary: "Policy is to prohibit nuclear power plants.", source: "Greens policy, as amended in June 2026", url: "https://greens.org.au/policies/nuclear-and-uranium" },
+      { group: "oneNation", stance: "SUPPORTS", summary: "Opposes the ban on commercial nuclear power and would move to repeal it.", asOf: "2026-11-07", source: "One Nation", url: "https://www.onenation.org.au/embracing-nuclear-energy-hydro-australia-future" },
+      { group: "climateCouncil", stance: "CONTRADICTS", summary: "Says nuclear is too slow, too costly and too risky for Australia.", asOf: "2026-07-13", source: "Climate Council", url: "https://www.climatecouncil.org.au/nuclear-power-stations-are-not-appropriate-for-australia-and-probably-never-will-be/" },
     ],
     context:
       "Australia is the only G20 country with a legislated ban on nuclear power. The prohibition was inserted into [federal environment law](https://www.legislation.gov.au/C2004A00485/latest/text) and radiation-safety law in 1998 and 1999 as a condition of the Senate passing the bill that created the national radiation regulator ([Wikipedia overview](https://en.wikipedia.org/wiki/Nuclear_power_in_Australia)).\n\nThe question returned in 2024 when the federal opposition proposed government-owned reactors on coal sites. A [House select committee](https://en.wikipedia.org/wiki/Select_Committee_on_Nuclear_Energy) reported in February 2025 that nuclear was too expensive and too slow; the Coalition dissented. After losing the May 2025 election the Coalition dropped public ownership but, in its [September 2026 energy plan](https://www.abc.net.au/news/2026-09-23/coalition-energy-plan-scrap-renewables-climate-laws/107184376), pledged to repeal every legislative prohibition on nuclear and let it compete for the same underwriting as coal, gas and renewables. The new argument for repeal is demand from AI data centres.",
@@ -565,9 +570,11 @@ const originalClaims: ClaimDef[] = [
     tags: [...ENERGY, "ECONOMY"],
     stage: { stage: "DECIDED", note: "The law has passed. Whether prices fall can only be tested after the scheme starts on 1 January 2028.", reviewOn: "2028-01-01" },
     positions: [
-      { holder: "Federal Labor government", holderKind: "Government", stance: "SUPPORTS", summary: "Says the scheme will bring prices down, but has not said by how much.", asOf: "2026-05-07", source: "ABC News", url: "https://www.abc.net.au/news/2026-05-07/east-coast-gas-reservation-policy-announced-to-avert-shortages/106651532" },
-      { holder: "Greens", holderKind: "Party", stance: "CONTRADICTS", summary: "Say the industry wrote the policy. Want a tax on gas exports instead.", asOf: "2026-05-07", source: "ABC News", url: "https://www.abc.net.au/news/2026-05-07/east-coast-gas-reservation-policy-announced-to-avert-shortages/106651532" },
-      { holder: "Australian Energy Producers", holderKind: "Industry group", stance: "CONTRADICTS", summary: "Says the scheme will put off investment in new supply.", asOf: "2026-05-19", source: "Mining Weekly (Reuters)", url: "https://www.miningweekly.com/article/australian-energy-producers-say-gas-review-falls-short-on-supply-goals-2026-05-19" },
+      { group: "labor", stance: "SUPPORTS", summary: "Says the scheme will bring prices down, but has not said by how much.", asOf: "2026-05-07", source: "ABC News", url: "https://www.abc.net.au/news/2026-05-07/east-coast-gas-reservation-policy-announced-to-avert-shortages/106651532" },
+      { group: "greens", stance: "CONTRADICTS", summary: "Say a reservation does not guarantee cheaper gas. Want an export tax of at least 25 per cent instead.", asOf: "2026-11-26", source: "Greens release, via The National Tribune", url: "https://www.nationaltribune.com.au/labor-liberal-gas-reservation-deal-leaves-australians-shortchanged-by-billions/" },
+      { group: "coalition", stance: "MIXED", summary: "Backs a gas reservation and let the bill pass. Says it must lower prices through more supply and not price controls.", asOf: "2026-09-10", source: "Senator Susan McDonald", url: "https://susanmcdonald.com.au/labors-reservation-must-secure-more-gas-more-investment-and-cheaper-power/" },
+      { group: "oneNation", stance: "SUPPORTS", summary: "Says reserving gas would push local prices down, but opposes it because it would hurt onshore development.", source: "One Nation gas policy, July 2026", url: "https://assets.nationbuilder.com/onenation/pages/47805/attachments/original/1784168858/ON-GasPolicy.pdf" },
+      { group: "aep", stance: "CONTRADICTS", summary: "Says the scheme will put off investment in new supply.", asOf: "2026-05-19", source: "Mining Weekly (Reuters)", url: "https://www.miningweekly.com/article/australian-energy-producers-say-gas-review-falls-short-on-supply-goals-2026-05-19" },
     ],
     context:
       "Until 2015 the east-coast market was isolated. The Gladstone export terminals linked domestic prices to Asian ones just as the Bass Strait fields began to decline, and east-coast prices roughly tripled. The competition regulator has run a [standing inquiry](https://www.accc.gov.au/inquiries-and-consultations/gas-inquiry-2017-30) since 2017; governments added an export-control mechanism, a price cap and a code of conduct, but not reservation.\n\nThat changed in 2026. A [Gas Market Review](https://industry.gov.au/news/australian-governments-gas-market-review-recommends-domestic-gas-reservation-policy) recommended reservation; on [7 May 2026](https://www.abc.net.au/news/2026-05-07/east-coast-gas-reservation-policy-announced-to-avert-shortages/106651532) the government announced a 20 per cent reservation of export volumes from July 2027, with pre-December-2025 contracts preserved. Producers split: APLNG and Shell accepted it, Santos opposed it. In September 2026 the rule was softened to reserve about 110 per cent of forecast domestic demand. The [law passed on 27 November](https://www.eutility.com.au/article/gas-reservation-bill-passes-parliament/) with Coalition support, and moved the start to 1 January 2028. See the [Wikipedia summary](https://en.wikipedia.org/wiki/Domestic_Gas_Reservation_Scheme_Australia_2027).",
@@ -930,10 +937,11 @@ const originalClaims: ClaimDef[] = [
     tags: [...HOUSING, "TAX"],
     stage: { stage: "DECIDED", note: "The law has passed and starts on 1 July 2027. The Coalition has promised to repeal it.", reviewOn: "2027-07-01" },
     positions: [
-      { holder: "Labor", holderKind: "Party", stance: "SUPPORTS", summary: "Wrote and passed the change.", asOf: "2026-06-25", source: "Australian Broker", url: "https://www.brokernews.com.au/news/breaking-news/negative-gearing-and-cgt-overhaul-becomes-law-289572.aspx" },
-      { holder: "Greens", holderKind: "Party", stance: "SUPPORTS", summary: "Voted for it.", asOf: "2026-06-25", source: "Australian Broker", url: "https://www.brokernews.com.au/news/breaking-news/negative-gearing-and-cgt-overhaul-becomes-law-289572.aspx" },
-      { holder: "Coalition", holderKind: "Party", stance: "CONTRADICTS", summary: "Has promised to repeal the property tax changes.", asOf: "2026-05-13", source: "The Nightly", url: "https://thenightly.com.au/politics/federal-budget-chalmers-braced-for-liar-accusations-as-coalition-pledges-to-repeal-property-tax-changes-c-22279880" },
-      { holder: "Property Council of Australia", holderKind: "Industry group", stance: "CONTRADICTS", summary: "Says it will shrink investment and the supply of new homes.", asOf: "2026-06-15", source: "Property Council", url: "https://www.propertycouncil.com.au/media-releases/property-council-opening-statement-tax-hikes-will-shrink-investment-confidence-and-new-project-supply" },
+      { group: "labor", stance: "SUPPORTS", summary: "Wrote and passed the change.", asOf: "2026-06-25", source: "Australian Broker", url: "https://www.brokernews.com.au/news/breaking-news/negative-gearing-and-cgt-overhaul-becomes-law-289572.aspx" },
+      { group: "greens", stance: "SUPPORTS", summary: "Voted for it.", asOf: "2026-06-25", source: "Australian Broker", url: "https://www.brokernews.com.au/news/breaking-news/negative-gearing-and-cgt-overhaul-becomes-law-289572.aspx" },
+      { group: "coalition", stance: "CONTRADICTS", summary: "Has promised to repeal the property tax changes.", asOf: "2026-05-13", source: "The Nightly", url: "https://thenightly.com.au/politics/federal-budget-chalmers-braced-for-liar-accusations-as-coalition-pledges-to-repeal-property-tax-changes-c-22279880" },
+      { group: "oneNation", stance: "CONTRADICTS", summary: "Would allow it on new and existing homes, for up to two properties an investor.", asOf: "2026-10-19", source: "The Nightly", url: "https://thenightly.com.au/politics/pauline-hanson-declares-one-nation-will-reverse-labors-budget-taxes-and-restore-negative-gearing-c-23040418" },
+      { group: "propertyCouncil", stance: "CONTRADICTS", summary: "Says it will shrink investment and the supply of new homes.", asOf: "2026-06-15", source: "Property Council", url: "https://www.propertycouncil.com.au/media-releases/property-council-opening-statement-tax-hikes-will-shrink-investment-confidence-and-new-project-supply" },
     ],
     context:
       "Australia is unusual in letting rental losses offset wage income without limit. With the capital gains discount introduced in 1999, this made a loss-making rental a tax-effective way to hold an appreciating asset ([Wikipedia](https://en.wikipedia.org/wiki/Negative_gearing_in_Australia)). The concession was quarantined in 1985 and restored in 1987; a new-builds-only policy lost the 2016 and 2019 elections; the prime minister ruled out changes during the 2025 campaign.\n\nIn February 2026 Treasury was [reported to be modelling options](https://www.abc.net.au/news/2026-02-27/labor-not-ruling-out-negative-gearing-changes/106395074). The May budget adopted new-builds-only with grandfathering. Treasury's secretary told the Senate the measures mainly [change who owns housing](https://thenightly.com.au/politics/jenny-wilkinson-says-labor-tax-changes-will-reallocate-housing-as-investors-pull-back-c-22353594) rather than how much is built; the property industry's commissioned modelling forecasts higher rents and fewer homes. The [bill passed](https://www.brokernews.com.au/news/breaking-news/negative-gearing-and-cgt-overhaul-becomes-law-289572.aspx) on 25 June 2026 with Greens support.",
@@ -1257,10 +1265,10 @@ const originalClaims: ClaimDef[] = [
     tags: ["IMMIGRATION", ...HOUSING],
     stage: { stage: "OPEN", note: "Each party has a number and none is law. The next budget will update the forecasts.", reviewOn: "2027-05-31" },
     positions: [
-      { holder: "Labor", holderKind: "Party", stance: "SUPPORTS", summary: "Expects the number to fall to 245,000 in 2026–27 and 225,000 a year after that.", asOf: "2026-12-17", source: "InDaily (AAP)", url: "https://www.indailysa.com.au/news/just-in/2026/12/17/net-migration-falls-to-lowest-level-since-pandemic" },
-      { holder: "Coalition", holderKind: "Party", stance: "SUPPORTS", summary: "100,000 a year for two years, then 130,000, then 160,000.", asOf: "2026-10-06", source: "The Nightly", url: "https://thenightly.com.au/australia/coalition-immigration-policy-what-angus-taylors-migration-cuts-mean-for-you-c-22975122" },
-      { holder: "One Nation", holderKind: "Party", stance: "SUPPORTS", summary: "More departures than arrivals for three years, then 130,000 a year.", asOf: "2026-10-14", source: "The Conversation", url: "https://theconversation.com/australia-has-3-competing-migration-policies-the-problem-none-are-based-in-evidence-293945" },
-      { holder: "Greens", holderKind: "Party", stance: "CONTRADICTS", summary: "Does not propose a cut. Would raise the humanitarian intake to 50,000 a year.", asOf: "2026-06-19", source: "SBS News", url: "https://www.sbs.com.au/news/article/migration-policy-labor-coalition-greens-one-nation/7dsd8r7y9" },
+      { group: "labor", stance: "SUPPORTS", summary: "Expects the number to fall to 245,000 in 2026–27 and 225,000 a year after that.", asOf: "2026-12-17", source: "InDaily (AAP)", url: "https://www.indailysa.com.au/news/just-in/2026/12/17/net-migration-falls-to-lowest-level-since-pandemic" },
+      { group: "coalition", stance: "SUPPORTS", summary: "100,000 a year for two years, then 130,000, then 160,000.", asOf: "2026-10-06", source: "The Nightly", url: "https://thenightly.com.au/australia/coalition-immigration-policy-what-angus-taylors-migration-cuts-mean-for-you-c-22975122" },
+      { group: "oneNation", stance: "SUPPORTS", summary: "More departures than arrivals for three years, then 130,000 a year.", asOf: "2026-10-14", source: "The Conversation", url: "https://theconversation.com/australia-has-3-competing-migration-policies-the-problem-none-are-based-in-evidence-293945" },
+      { group: "greens", stance: "CONTRADICTS", summary: "Does not propose a cut. Would raise the humanitarian intake to 50,000 a year.", asOf: "2026-06-19", source: "SBS News", url: "https://www.sbs.com.au/news/article/migration-policy-labor-coalition-greens-one-nation/7dsd8r7y9" },
     ],
     context:
       "Australia sets an annual permanent migration program but does not directly cap [net overseas migration](https://www.abs.gov.au/statistics/people/population/overseas-migration/latest-release), most of which is temporary: students, working-holiday makers and temporary skilled workers. The post-pandemic rebound pushed net migration above 500,000 in 2022–23. At the 2025 election the Coalition pledged to cut it to 160,000. It [now proposes](https://thenightly.com.au/australia/coalition-immigration-policy-what-angus-taylors-migration-cuts-mean-for-you-c-22975122) 100,000 a year for two years, rising to 160,000 by the fourth. One Nation proposes more departures than arrivals for three years, then a cap of 130,000. The [May 2026 budget](https://kpmg.com/xx/en/our-insights/gms-flash-alert/2026/flash-alert-2026-124.html) forecasts 295,000 for 2025–26, 245,000 for 2026–27 and 225,000 a year from 2027–28.\n\nAll three plans rely on fewer international students or their families. A [2026 planning level of 295,000](https://theconversation.com/australias-student-caps-will-ease-up-in-2026-but-times-will-still-be-tough-for-international-education-262521) new students applies through visa-processing 'slow lanes' because the Senate rejected legislated caps in 2024; the Coalition proposes 240,000; and from [2 October 2026](https://www.ed.events/post/international-students-australias-intensifying-migration-debate) most student visa applicants may no longer bring partners or children.",
@@ -1598,6 +1606,11 @@ const originalClaims: ClaimDef[] = [
       { label: "Apr 2026", text: "A Senate committee backs the package with 14 recommendations, chiefly for published limits on the national-interest power and clearer standards." },
       { label: "1 Jul 2026", text: "The National Environmental Protection Agency and Environment Information Australia are established." },
       { label: "1 Dec 2026", text: "The final stage takes effect, including the streamlined assessment pathway. Four national environmental standards are in place." },
+    ],
+    positions: [
+      { group: "labor", stance: "SUPPORTS", summary: "Says a streamlined pathway will significantly cut the time for projects that give enough information up front.", asOf: "2025-11-27", source: "Labor", url: "https://alp.org.au/news/albanese-government-to-pass-historic-environmental-reforms" },
+      { group: "coalition", stance: "CONTRADICTS", summary: "Before the final changes, one of its MPs told Parliament the bills would create more bureaucracy.", asOf: "2025-11-04", source: "Andrew Wallace MP, speech to Parliament", url: "https://andrewwallacemp.com.au/?p=10918" },
+      { group: "oneNation", stance: "MIXED", summary: "Says it would fast-track renewables by letting projects skip full assessment.", source: "One Nation", url: "https://www.onenation.org.au/environment-protection-bill" },
     ],
     voices: [
       { title: "Historic environment reforms: what happened in parliament and what comes next", outlet: "Environmental Defenders Office", url: "https://www.edo.org.au/2025/11/28/historic-environment-reforms-what-happened-in-parliament-and-what-comes-next/", kind: "explainer", stance: "MIXED", publishedOn: "2025-11-28", votes: { n: 4, agree: 2, well: 4 } },
@@ -2012,7 +2025,7 @@ const originalClaims: ClaimDef[] = [
     voices: [
       { title: "Wasted space: Axe car-parking rules to ease the housing crisis", outlet: "Grattan Institute", author: "Aruna Sathanapally, Ashleigh Chang, Dominic Behrens and Matthew Bowes", url: "https://grattan.edu.au/report/wasted-space/", kind: "report", stance: "SUPPORTS", votes: { n: 5, agree: 4, well: 5 } },
       { title: "Axe car-parking rules to cut the cost of housing", outlet: "Grattan Institute", author: "Georgia Folker", url: "https://grattan.edu.au/axe-car-parking-rules-to-cut-the-cost-of-housing/", kind: "op-ed", stance: "SUPPORTS", publishedOn: "2026-05-19" },
-      { title: "Yes to more homes and yes to more local infrastructure", outlet: "Premier of Victoria (former Labor government)", url: "https://www.premier.vic.gov.au/yes-more-homes-and-yes-more-local-infrastructure", kind: "party", stance: "SUPPORTS", publishedOn: "2025-12-02", votes: { n: 2, agree: 1, well: 1 } },
+      { title: "Yes to more homes and yes to more local infrastructure", outlet: "Premier of Victoria (former Labor government)", url: "https://www.premier.vic.gov.au/yes-more-homes-and-yes-more-local-infrastructure", kind: "party", by: "vicLabor", stance: "SUPPORTS", publishedOn: "2025-12-02", votes: { n: 2, agree: 1, well: 1 } },
       { title: "Car parking rules for apartments are wasting space and billions of dollars", outlet: "WhichCar", url: "https://www.whichcar.com.au/news/car-parking-rules-apartments-wasting-space-money-grattan-institute", kind: "report", stance: "MIXED", publishedOn: "2026-05-20" },
       { title: "Australia's $1 billion car park problem has an answer", outlet: "Drive", author: "Ethan Cardinal", url: "https://www.drive.com.au/caradvice/australias-1-billion-car-park-problem-has-an-answer/", kind: "op-ed", stance: "SUPPORTS", publishedOn: "2026-05-27" },
       { title: "Unlocking Victorian development with modernised car parking requirements", outlet: "Urbis", url: "https://urbis.com.au/perspectives/unlocking-victorian-development-with-modernised-car-parking-requirements", kind: "explainer", stance: "SUPPORTS" },
@@ -2402,7 +2415,10 @@ function validate() {
     if (c.wayOf && c.type !== "PROPOSAL") problems.push(`${c.key}: only a proposal can be a way of doing another`);
     if (c.wayOf && !claims.some((x) => x.key === c.wayOf!.claim && !x.wayOf)) problems.push(`${c.key}: wayOf must name a general proposal`);
     for (const p of c.positions ?? []) {
-      if (!/^https?:\/\//.test(p.url)) problems.push(`${c.key}: position of "${p.holder}" has no http(s) URL`);
+      if (!/^https?:\/\//.test(p.url)) problems.push(`${c.key}: position of "${groups[p.group].name}" has no http(s) URL`);
+    }
+    for (const v of c.voices ?? []) {
+      if ((v.kind === "party") !== !!v.by) problems.push(`${c.key}: "${v.title}" needs both the kind "party" and the party it is by`);
     }
     for (const d of [c.stage?.reviewOn, c.wayOf?.proposedOn, ...(c.positions ?? []).map((p) => p.asOf), ...(c.voices ?? []).map((v) => v.publishedOn)]) {
       if (d && !(/^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)))) problems.push(`${c.key}: "${d}" is not a date`);
@@ -2538,6 +2554,14 @@ async function main() {
   await prisma.claimPosition.deleteMany();
   await prisma.claim.updateMany({ data: { wayOfId: null } });
   await prisma.claim.deleteMany();
+  await prisma.group.updateMany({ data: { branchOfId: null } });
+  await prisma.group.deleteMany();
+
+  const groupIds: Record<string, string> = {};
+  for (const [key, { branchOf, ...g }] of Object.entries<GroupDef>(groups)) {
+    const made = await prisma.group.create({ data: { ...g, slug: slugify(g.name), branchOfId: branchOf ? groupIds[branchOf] : null } });
+    groupIds[key] = made.id;
+  }
 
   console.log(`Seeding ${claims.length} claims (demo votes ${DEMO_VOTES ? "on" : "off"})...`);
   const ids: Record<string, string> = {};
@@ -2558,14 +2582,13 @@ async function main() {
         stage: c.stage?.stage ?? null,
         stageNote: c.stage?.note ?? null,
         reviewOn: c.stage ? new Date(c.stage.reviewOn) : null,
-        proposedBy: c.wayOf?.proposedBy ?? null,
+        proposedById: c.wayOf ? groupIds[c.wayOf.proposedBy] : null,
         proposedOn: c.wayOf?.proposedOn ? new Date(c.wayOf.proposedOn) : null,
         target: c.wayOf?.target ?? null,
         proposalStatus: c.wayOf?.status ?? null,
         positions: {
           create: (c.positions ?? []).map((p, i) => ({
-            holder: p.holder,
-            holderKind: p.holderKind,
+            groupId: groupIds[p.group],
             stance: p.stance,
             summary: p.summary,
             asOf: p.asOf ? new Date(p.asOf) : null,
@@ -2591,7 +2614,9 @@ async function main() {
             kind: v.kind,
             stance: v.stance,
             publishedOn: v.publishedOn ? new Date(v.publishedOn) : null,
-            newArgument: v.newArgument ?? null,
+            groupId: v.by ? groupIds[v.by] : null,
+            adds: v.newArgument ?? adds[v.url] ?? null,
+            isNew: !!v.newArgument,
             votes: { create: demoVoiceVotes(`${c.key}-voice-${i}`, v.votes) },
           })),
         },

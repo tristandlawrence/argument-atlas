@@ -100,7 +100,8 @@ model Claim {
   wayOfId        String?
   wayOf          Claim?          @relation("WayOf", fields: [wayOfId], references: [id])
   ways           Claim[]         @relation("WayOf")
-  proposedBy     String?
+  proposedById   String?
+  proposedBy     Group?          @relation(fields: [proposedById], references: [id])
   proposedOn     DateTime?
   target         String?
   proposalStatus ProposalStatus?
@@ -199,14 +200,35 @@ enum VoiceStance {
   MIXED
 }
 
+// A party, government, council or other group that takes public positions. A
+// state branch is its own group, because it can differ from its federal party.
+model Group {
+  id         String  @id @default(cuid())
+  slug       String  @unique
+  name       String
+  kind       String
+  place      Place   @default(AUSTRALIA)
+  about      String
+  // Only for parties: close to the colour they use, as a marker beside the name.
+  color      String?
+  url        String?
+  branchOfId String?
+  branchOf   Group?  @relation("Branch", fields: [branchOfId], references: [id])
+  branches   Group[] @relation("Branch")
+
+  positions ClaimPosition[]
+  proposals Claim[]
+  voices    Voice[]
+}
+
 // What a party, council or group has said about a claim, on a date, with a
 // source. It is a record, not a rating, and never affects the scores.
 model ClaimPosition {
   id          String      @id @default(cuid())
   claimId     String
   claim       Claim       @relation(fields: [claimId], references: [id])
-  holder      String
-  holderKind  String
+  groupId     String
+  group       Group       @relation(fields: [groupId], references: [id])
   stance      VoiceStance
   summary     String
   asOf        DateTime?
@@ -215,6 +237,7 @@ model ClaimPosition {
   sortOrder   Int         @default(0)
 
   @@index([claimId])
+  @@index([groupId])
 }
 
 model Voice {
@@ -229,8 +252,13 @@ model Voice {
   stance      VoiceStance
   // The date on the piece. Null when the page does not give one.
   publishedOn DateTime?
-  // What it adds that the debate did not already have, in an editor's words.
-  newArgument String?
+  // What it brings to the debate, in one sentence of an editor's words, and
+  // whether that is an argument the debate did not already have.
+  adds        String?
+  isNew       Boolean     @default(false)
+  // For party material, whose it is.
+  groupId     String?
+  group       Group?      @relation(fields: [groupId], references: [id])
   createdAt   DateTime    @default(now())
 
   votes VoiceVote[]

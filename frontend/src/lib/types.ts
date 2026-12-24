@@ -21,10 +21,13 @@ export type Stage = { stage: "OPEN" | "DECIDING" | "DECIDED" | "ARCHIVED"; note:
 export type ProposalStatus = "PROPOSED" | "ADOPTED" | "DROPPED";
 
 /** One party's or group's version of a more general proposal. */
+/** Enough of a party or group to name it and link to its page. Only parties have a colour. */
+export type GroupRef = { slug: string; name: string; kind: string; color: string | null };
+
 export type Way = {
   slug: string;
   title: string;
-  proposedBy: string | null;
+  proposedBy: GroupRef | null;
   proposedOn: string | null;
   target: string | null;
   status: ProposalStatus | null;
@@ -33,13 +36,26 @@ export type Way = {
 /** What a party, council or group has said about a claim. A dated record, not a rating. */
 export type GroupPosition = {
   id: string;
-  holder: string;
-  holderKind: string;
+  group: GroupRef;
   stance: VoiceStance;
   summary: string;
   asOf: string | null;
   sourceTitle: string;
   url: string;
+};
+
+type ClaimRef = { slug: string; title: string; tags: string[]; place: Place };
+
+/** A party or group with everything it has said about the claims here. */
+export type Group = GroupRef & {
+  place: Place;
+  about: string;
+  url: string | null;
+  branchOf: GroupRef | null;
+  branches: GroupRef[];
+  positions: (Omit<GroupPosition, "id" | "group"> & { claim: ClaimRef })[];
+  proposals: (ClaimRef & { target: string | null; status: ProposalStatus | null; proposedOn: string | null; wayOf: { slug: string; title: string } | null })[];
+  voices: { title: string; url: string; author: string | null; publishedOn: string | null }[];
 };
 
 export type ConnectionStrength = "TANGENTIAL" | "RELEVANT" | "DECISIVE";
@@ -108,7 +124,11 @@ export type Voice = {
   stance: VoiceStance;
   publishedOn: string | null;
   /** What it adds that the debate did not already have, in an editor's words. */
-  newArgument: string | null;
+  /** What it brings to the debate, in one sentence, and whether that argument is new to it. */
+  adds: string | null;
+  isNew: boolean;
+  /** For party material, whose it is. */
+  group: GroupRef | null;
   raterCount: number;
   agreePct: number | null;
   wellConstructedPct: number | null;
@@ -199,7 +219,7 @@ export type ClaimListItem = {
   createdAt: string;
   place: Place;
   stage: Stage | null;
-  proposedBy: string | null;
+  proposedBy: GroupRef | null;
   raterCount: number;
   agreePct: number | null;
   wellConstructedPct: number | null;

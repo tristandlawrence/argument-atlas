@@ -1,4 +1,4 @@
-import type { ConnectionStrength, Stage } from "./types";
+import type { ConnectionStrength, ProposalStatus, Stage, VoiceStance } from "./types";
 import { isClose, quadrantOf, type Position, type Quadrant } from "./types";
 
 export const STRENGTH_LABEL: Record<ConnectionStrength, string> = {
@@ -123,3 +123,8 @@ export function ratingTag(c: { positions: Position[] }) {
   if (!isClose(c)) return { label: word.charAt(0).toUpperCase() + word.slice(1), meaning: QUADRANT_COPY[quadrant] };
   return { label: `Somewhat ${word}`, meaning: `${QUADRANT_COPY[quadrant]} It's close, so "somewhat".` };
 }
+
+/** Where a group stands on a claim. */
+export const STANCE_WORD: Record<VoiceStance, string> = { SUPPORTS: "For", MIXED: "Partly", CONTRADICTS: "Against" };
+
+export const STATUS_LABEL: Record<ProposalStatus, string> = { PROPOSED: "Proposed", ADOPTED: "Adopted", DROPPED: "Dropped" };

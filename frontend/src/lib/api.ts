@@ -1,4 +1,4 @@
-import type { ChallengeKind, ClaimDetail, ClaimListItem, ConnectionStrength, GraphData, NewsItem, Score, VoiceStance } from "./types";
+import type { ChallengeKind, ClaimDetail, ClaimListItem, ConnectionStrength, GraphData, Group, NewsItem, Score, VoiceStance } from "./types";
 import { authClient } from "./authClient";
 import { noteVote } from "./myVotes";
 import { DATA_URL, IS_STATIC } from "./static";
@@ -167,7 +167,7 @@ export async function challengeConnection(connectionId: string, kind: ChallengeK
 
 export async function addVoice(
   claimId: string,
-  voice: { title: string; outlet: string; author?: string; url: string; kind: string; stance: VoiceStance; publishedOn?: string; newArgument?: string }
+  voice: { title: string; outlet: string; author?: string; url: string; kind: string; stance: VoiceStance; publishedOn?: string; adds?: string; isNew?: boolean }
 ) {
   if (IS_STATIC) return READ_ONLY;
   return json(
@@ -199,6 +199,10 @@ export async function voteVoice(voiceId: string, agree: boolean, wellConstructed
 
 export async function fetchNews(): Promise<NewsItem[]> {
   return json(await fetch(`${API_URL}/news`, { cache: "no-store" }));
+}
+
+export async function fetchGroups(): Promise<Group[]> {
+  return json(await fetch(`${API_URL}/groups`, { cache: "no-store" }));
 }
 
 export async function fetchGraph(): Promise<GraphData> {

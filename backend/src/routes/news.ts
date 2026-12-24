@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma.ts";
 import { articleStats } from "../lib/serialize.ts";
+import { GROUP_REF } from "./claims.ts";
 
 export const newsRouter = Router();
 
@@ -13,6 +14,7 @@ newsRouter.get("/news", async (_req, res) => {
     prisma.voice.findMany({
       include: {
         votes: { select: { voterId: true, agree: true, wellConstructed: true, newArgument: true } },
+        group: { select: GROUP_REF },
         claim: { select: { id: true, slug: true, title: true, tags: true, place: true, wayOfId: true } },
       },
       orderBy: { createdAt: "asc" },
@@ -51,7 +53,10 @@ newsRouter.get("/news", async (_req, res) => {
       author: first.author,
       kind: first.kind,
       publishedOn: same.find((v) => v.publishedOn)?.publishedOn ?? null,
-      newArgument: same.find((v) => v.newArgument)?.newArgument ?? null,
+      // One article can be on several claims, and only one of them may have the line.
+      adds: same.find((v) => v.adds)?.adds ?? null,
+      isNew: same.some((v) => v.isNew),
+      group: first.group,
       ...articleStats(votes),
       claims: same.map((v) => ({
         id: v.claim.id,

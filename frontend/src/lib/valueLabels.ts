@@ -57,6 +57,7 @@ export const VALUE_LABELS: Record<string, ValueLabel> = {
 
   "the-east-coast-gas-reservation-scheme-starting-in-july-2027-will-materially-lowe": { debate: GAS, pull: { market: -0.5 } },
   "the-east-coast-gas-reservation-scheme-starting-in-january-2028-will-materially-l": { debate: GAS, pull: { market: -0.5 } },
+  "the-gas-reservation-scheme-will-lower-east-coast-gas-prices": { debate: GAS, pull: { market: -0.5 } },
   "higher-east-coast-gas-prices-are-the-market-working-they-signal-scarcity-and-spe": { debate: GAS, pull: { market: 1, nature: -0.5 } },
   "mandatory-reservation-will-deter-investment-in-new-gas-supply-and-worsen-the-sho": { debate: GAS, pull: { market: 1, invest: 0.5 } },
   "western-australia-s-low-domestic-gas-prices-owe-more-to-abundant-cheap-offshore-": { debate: GAS, pull: { market: 0.5 } },
@@ -68,6 +69,8 @@ export const VALUE_LABELS: Record<string, ValueLabel> = {
   "repealing-the-ban-is-a-separate-decision-from-building-reactors-it-removes-a-pro": { debate: NUCLEAR, pull: { market: 0.5 } },
 
   "the-2025-overhaul-of-national-environment-law-will-deliver-faster-approvals-with": { debate: ENVIRONMENT, pull: { nature: 0.5 } },
+  "the-new-environment-law-will-speed-up-project-approvals": { debate: ENVIRONMENT, pull: { nature: 0.5 } },
+  "the-new-environment-law-will-weaken-protection-for-nature": { debate: ENVIRONMENT, pull: { nature: -0.5 } },
   "coal-gas-and-petroleum-projects-should-be-excluded-from-the-streamlined-approval": { debate: ENVIRONMENT, pull: { nature: -1 } },
   "keeping-gas-supply-projects-in-the-slowest-approval-lane-conflicts-with-the-gove": { debate: ENVIRONMENT, pull: { nature: 1 } },
   "the-streamlined-pathway-bioregional-plans-and-the-national-interest-exemption-co": { debate: ENVIRONMENT, pull: { nature: -0.5 } },
@@ -80,8 +83,11 @@ export const VALUE_LABELS: Record<string, ValueLabel> = {
   "limiting-negative-gearing-to-new-builds-would-make-housing-materially-more-affor": { debate: GEARING, pull: { invest: -0.5 } },
   "winding-back-negative-gearing-would-push-rents-up-as-investors-leave-the-market": { debate: GEARING, pull: { invest: 0.5 } },
   "foreign-buyers-are-the-main-reason-house-prices-are-out-of-reach": { debate: GEARING, pull: { border: 0.5 } },
+  "foreign-buyers-push-up-the-price-of-new-homes": { debate: GEARING, pull: { border: 0.5 } },
 
   "net-overseas-migration-should-be-held-below-200-000-a-year": { debate: MIGRATION, pull: { border: 1 } },
+  "australia-should-reduce-net-overseas-migration": { debate: MIGRATION, pull: { border: 1 } },
   "migrants-take-jobs-that-would-otherwise-go-to-australian-born-workers": { debate: MIGRATION, pull: { border: 1 } },
+  "high-migration-weakens-the-pay-and-prospects-of-some-local-workers": { debate: MIGRATION, pull: { border: 1 } },
   "a-country-is-entitled-to-decide-how-many-people-it-admits-each-year": { debate: MIGRATION, pull: { border: 0.5 } },
 };

@@ -11,8 +11,14 @@ function pct(count: number, total: number) {
   return total > 0 ? Math.round((count / total) * 100) : null;
 }
 
+/**
+ * Until this many people have answered, only the number of them leaves the server, because the results of a few people
+ * can show what one of them said. The same number is in frontend/src/lib/types.ts, for the wording.
+ */
+export const MIN_RATERS = 5;
+
 type ClaimVoteLike = { agree: number; wellConstructed: number };
-type VoiceVoteLike = { agree: boolean; wellConstructed: boolean };
+type VoiceVoteLike = { agree: boolean; wellConstructed: boolean; newArgument: boolean | null };
 
 /** Both questions about a claim are answered from 1 to 5. The top two count as yes, the bottom two as no, and 3 as neither. */
 export const SCALE = 5;
@@ -135,7 +141,7 @@ export function capitalize(word: string) {
 // --- voices -------------------------------------------------------------------
 // A voice is rated on the same two signals as a claim, but with yes or no, so
 // it sits on the claim's own plot at the share of people who said yes to each,
-// and only once someone has rated it.
+// and only once enough people have rated it.
 
 type VoiceLike = {
   id: string;
@@ -145,20 +151,30 @@ type VoiceLike = {
   url: string;
   kind: string;
   stance: string;
+  publishedOn: Date | null;
+  newArgument: string | null;
   votes: VoiceVoteLike[];
 };
+
+/** The third question is optional, so its share is of the people who answered it. */
+export function articleStats(votes: VoiceVoteLike[]) {
+  const answered = votes.filter((v) => v.newArgument !== null);
+  const share = (yes: number, of: number) => (of >= MIN_RATERS ? pct(yes, of) : null);
+  return {
+    raterCount: votes.length,
+    agreePct: share(votes.filter((v) => v.agree).length, votes.length),
+    wellConstructedPct: share(votes.filter((v) => v.wellConstructed).length, votes.length),
+    newArgumentCount: answered.length,
+    newArgumentPct: share(answered.filter((v) => v.newArgument).length, answered.length),
+  };
+}
 
 function clampPct(n: number) {
   return Math.min(95, Math.max(5, n));
 }
 
 export function voiceSummary(v: VoiceLike) {
-  const raterCount = v.votes.length;
-  const stats = {
-    raterCount,
-    agreePct: pct(v.votes.filter((r) => r.agree).length, raterCount),
-    wellConstructedPct: pct(v.votes.filter((r) => r.wellConstructed).length, raterCount),
-  };
+  const stats = articleStats(v.votes);
   return {
     id: v.id,
     title: v.title,
@@ -167,12 +183,12 @@ export function voiceSummary(v: VoiceLike) {
     url: v.url,
     kind: v.kind,
     stance: v.stance,
-    raterCount: stats.raterCount,
-    agreePct: stats.agreePct,
-    wellConstructedPct: stats.wellConstructedPct,
+    publishedOn: v.publishedOn,
+    newArgument: v.newArgument,
+    ...stats,
     // Clamped a few percent inside the edges so a 0% or 100% ring is not clipped.
     plot:
-      stats.raterCount > 0 && stats.agreePct !== null && stats.wellConstructedPct !== null
+      stats.agreePct !== null && stats.wellConstructedPct !== null
         ? { left: clampPct(stats.agreePct), top: clampPct(100 - stats.wellConstructedPct) }
         : null,
   };
@@ -201,4 +217,13 @@ export function contentiousStatus(asOf: Date | null) {
     label: `${MONTHS[asOf.getMonth()]} ${asOf.getFullYear()}`,
     reviewDue: ageDays > REVIEW_AFTER_DAYS,
   };
+}
+
+// --- where a debate is in its life ---------------------------------------------
+// The review date follows an event, such as a vote or a start date. Once it has
+// passed, the debate says it is due for a check instead of looking up to date.
+
+export function stageStatus(c: { stage: string | null; stageNote?: string | null; reviewOn: Date | null }) {
+  if (!c.stage) return null;
+  return { stage: c.stage, note: c.stageNote ?? null, reviewOn: c.reviewOn, reviewDue: !!c.reviewOn && c.reviewOn.getTime() < Date.now() };
 }

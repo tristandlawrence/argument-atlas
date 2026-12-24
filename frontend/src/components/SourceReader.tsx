@@ -58,7 +58,9 @@ export function SourceReader({
         className={styles.frame}
         src={source.url}
         title={source.title}
-        sandbox="allow-scripts"
+        // Some publishers' pages stay blank unless they can use their own storage. This is safe only because every page
+        // shown here comes from another site: one of ours could use it to reach out of the frame.
+        sandbox="allow-scripts allow-same-origin allow-popups"
         referrerPolicy="no-referrer"
       />
     </dialog>

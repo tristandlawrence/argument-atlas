@@ -1,4 +1,4 @@
-import type { ChallengeKind, ClaimDetail, ClaimListItem, ConnectionStrength, GraphData, Score, VoiceStance } from "./types";
+import type { ChallengeKind, ClaimDetail, ClaimListItem, ConnectionStrength, GraphData, NewsItem, Score, VoiceStance } from "./types";
 import { authClient } from "./authClient";
 import { noteVote } from "./myVotes";
 import { DATA_URL, IS_STATIC } from "./static";
@@ -167,7 +167,7 @@ export async function challengeConnection(connectionId: string, kind: ChallengeK
 
 export async function addVoice(
   claimId: string,
-  voice: { title: string; outlet: string; author?: string; url: string; kind: string; stance: VoiceStance }
+  voice: { title: string; outlet: string; author?: string; url: string; kind: string; stance: VoiceStance; publishedOn?: string; newArgument?: string }
 ) {
   if (IS_STATIC) return READ_ONLY;
   return json(
@@ -185,15 +185,20 @@ export async function removeVoice(claimId: string, voiceId: string) {
   if (!res.ok && res.status !== 204) throw new Error("Failed to remove voice");
 }
 
-export async function voteVoice(voiceId: string, agree: boolean, wellConstructed: boolean) {
+/** Rates the article, wherever else it is attached. The third answer can be left out. */
+export async function voteVoice(voiceId: string, agree: boolean, wellConstructed: boolean, newArgument: boolean | null) {
   if (IS_STATIC) return READ_ONLY;
   return json(
     await fetch(`${API_URL}/voices/${voiceId}/vote`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-voter-id": await getVoterId() },
-      body: JSON.stringify({ agree, wellConstructed }),
+      body: JSON.stringify({ agree, wellConstructed, newArgument }),
     })
   );
+}
+
+export async function fetchNews(): Promise<NewsItem[]> {
+  return json(await fetch(`${API_URL}/news`, { cache: "no-store" }));
 }
 
 export async function fetchGraph(): Promise<GraphData> {

@@ -27,11 +27,10 @@ export function toCards(claims: ClaimListItem[], graph: GraphData): CardClaim[] 
     ...c,
     args: graph.edges.flatMap(({ from, to, relation, strength }) => {
       const claim = to === c.id && byId.get(from);
-      return claim ? [{ relation, strength, claim }] : [];
+      return claim && relation !== "WAY_OF" ? [{ relation, strength, claim }] : [];
     }),
     arguesIn: graph.edges
-      .filter((e) => e.from === c.id)
-      .sort((a, b) => ORDER.indexOf(a.strength) - ORDER.indexOf(b.strength))
-      .map(({ to, relation, strength }) => ({ relation, strength, title: titles.get(to) ?? "" })),
+      .flatMap(({ from, to, relation, strength }) => (from === c.id && relation !== "WAY_OF" ? [{ relation, strength, title: titles.get(to) ?? "" }] : []))
+      .sort((a, b) => ORDER.indexOf(a.strength) - ORDER.indexOf(b.strength)),
   }));
 }

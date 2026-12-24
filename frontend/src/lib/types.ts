@@ -1,6 +1,47 @@
 export type ClaimType = "FACT" | "OPINION" | "VALUE" | "PROPOSAL";
 export type EvidenceStrength = "NONE" | "WEAK" | "MODERATE" | "STRONG";
 export type ConnectionRelation = "SUPPORTS" | "CONTRADICTS";
+/** Where a claim is about. Choosing Australia includes its states. */
+export type Place =
+  | "WORLD"
+  | "AUSTRALIA"
+  | "NEW_SOUTH_WALES"
+  | "VICTORIA"
+  | "QUEENSLAND"
+  | "WESTERN_AUSTRALIA"
+  | "SOUTH_AUSTRALIA"
+  | "TASMANIA"
+  | "AUSTRALIAN_CAPITAL_TERRITORY"
+  | "NORTHERN_TERRITORY"
+  | "UNITED_STATES";
+
+/** Where a debate is in its life. Only debates have one. */
+export type Stage = { stage: "OPEN" | "DECIDING" | "DECIDED" | "ARCHIVED"; note: string | null; reviewOn: string | null; reviewDue: boolean };
+
+export type ProposalStatus = "PROPOSED" | "ADOPTED" | "DROPPED";
+
+/** One party's or group's version of a more general proposal. */
+export type Way = {
+  slug: string;
+  title: string;
+  proposedBy: string | null;
+  proposedOn: string | null;
+  target: string | null;
+  status: ProposalStatus | null;
+};
+
+/** What a party, council or group has said about a claim. A dated record, not a rating. */
+export type GroupPosition = {
+  id: string;
+  holder: string;
+  holderKind: string;
+  stance: VoiceStance;
+  summary: string;
+  asOf: string | null;
+  sourceTitle: string;
+  url: string;
+};
+
 export type ConnectionStrength = "TANGENTIAL" | "RELEVANT" | "DECISIVE";
 
 /** An answer to either question about a claim, from 1 (strongly no) to 5 (strongly yes). */
@@ -8,6 +49,9 @@ export type Score = 1 | 2 | 3 | 4 | 5;
 
 /** How many people gave a claim this pair of answers. */
 export type Position = { agree: number; well: number; count: number };
+
+/** The server sends results only once this many people have rated something. Before that it sends just how many have. */
+export const MIN_RATERS = 5;
 
 export type VoteStats = {
   raterCount: number;
@@ -62,10 +106,22 @@ export type Voice = {
   url: string;
   kind: string;
   stance: VoiceStance;
+  publishedOn: string | null;
+  /** What it adds that the debate did not already have, in an editor's words. */
+  newArgument: string | null;
   raterCount: number;
   agreePct: number | null;
   wellConstructedPct: number | null;
+  /** The third question is optional, so fewer people may have answered it. */
+  newArgumentCount: number;
+  newArgumentPct: number | null;
   plot: { left: number; top: number } | null;
+};
+
+/** An article once, with every claim it is attached to. */
+export type NewsItem = Omit<Voice, "id" | "stance" | "plot"> & {
+  voiceId: string;
+  claims: { id: string; slug: string; title: string; tags: string[]; place: Place; stance: VoiceStance; debate: { slug: string; title: string } }[];
 };
 
 export type ConnectionRow = {
@@ -109,6 +165,11 @@ export type ClaimDetail = {
   contextDisagreement: string;
   contested: { reason: string; since: string; until: string } | null;
   ageLabel: string;
+  place: Place;
+  stage: Stage | null;
+  wayOf: Way | null;
+  ways: (Way & { raterCount: number; supportsCount: number; contradictsCount: number })[];
+  positions: GroupPosition[];
   timeline: { label: string; text: string }[];
   evidenceItems: { id: string; type: string; citation: string; url: string | null }[];
   stats: {
@@ -136,6 +197,9 @@ export type ClaimListItem = {
   evidenceStrength: EvidenceStrength;
   contestedAt: string | null;
   createdAt: string;
+  place: Place;
+  stage: Stage | null;
+  proposedBy: string | null;
   raterCount: number;
   agreePct: number | null;
   wellConstructedPct: number | null;
@@ -203,7 +267,8 @@ export type GraphEdge = {
   id: string;
   from: string;
   to: string;
-  relation: ConnectionRelation;
+  /** WAY_OF joins one version of a proposal to the general one, and is neither for nor against it. */
+  relation: ConnectionRelation | "WAY_OF";
   strength: ConnectionStrength;
   contentious: boolean;
 };

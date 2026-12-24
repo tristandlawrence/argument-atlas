@@ -173,7 +173,7 @@ export function GraphView({ data, focusSlug, initialTag }: { data: GraphData; fo
                     y1={a.y}
                     x2={b.x}
                     y2={b.y}
-                    className={e.contentious ? styles.contentious : e.relation === "SUPPORTS" ? styles.supports : styles.contradicts}
+                    className={e.contentious ? styles.contentious : EDGE_CLASS[e.relation]}
                     strokeWidth={STRENGTH_WIDTH[e.strength]}
                     opacity={dim ? 0.1 : away ? 0.2 : 0.65}
                   />
@@ -303,6 +303,8 @@ function pickLabels({ nodes, place, radius, size, view, regions, active, selecte
   );
 }
 
+const EDGE_CLASS = { SUPPORTS: styles.supports, CONTRADICTS: styles.contradicts, WAY_OF: styles.wayOf };
+
 function ClaimDetails({
   node,
   edges,
@@ -318,9 +320,11 @@ function ClaimDetails({
 }) {
   const groups = [
     { title: "Supported by", rows: edges.filter((e) => e.to === node.id && e.relation === "SUPPORTS").map((e) => ({ e, other: e.from })) },
-    { title: "Contradicted by", rows: edges.filter((e) => e.to === node.id && e.relation !== "SUPPORTS").map((e) => ({ e, other: e.from })) },
+    { title: "Contradicted by", rows: edges.filter((e) => e.to === node.id && e.relation === "CONTRADICTS").map((e) => ({ e, other: e.from })) },
     { title: "Used to support", rows: edges.filter((e) => e.from === node.id && e.relation === "SUPPORTS").map((e) => ({ e, other: e.to })) },
-    { title: "Used to contradict", rows: edges.filter((e) => e.from === node.id && e.relation !== "SUPPORTS").map((e) => ({ e, other: e.to })) },
+    { title: "Used to contradict", rows: edges.filter((e) => e.from === node.id && e.relation === "CONTRADICTS").map((e) => ({ e, other: e.to })) },
+    { title: "Ways of doing this", rows: edges.filter((e) => e.to === node.id && e.relation === "WAY_OF").map((e) => ({ e, other: e.from })) },
+    { title: "One way of doing", rows: edges.filter((e) => e.from === node.id && e.relation === "WAY_OF").map((e) => ({ e, other: e.to })) },
   ].filter((g) => g.rows.length > 0);
 
   return (
@@ -358,7 +362,7 @@ function ClaimDetails({
                   >
                     {byId.get(other)!.title}
                     <span>
-                      {sentence(e.strength)}
+                      {e.relation !== "WAY_OF" && sentence(e.strength)}
                       {e.contentious ? ", contentious" : ""}
                     </span>
                   </button>

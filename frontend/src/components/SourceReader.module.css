@@ -78,6 +78,8 @@
   width: 100%;
   height: 100%;
   background: white;
+  /* Pages with no colours of their own are written for a light window. */
+  color-scheme: light;
 }
 
 @media (max-width: 600px) {

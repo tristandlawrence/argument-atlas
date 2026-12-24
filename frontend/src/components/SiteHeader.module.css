@@ -39,6 +39,7 @@
   font-weight: 500;
   padding: 10px 0;
   border-bottom: 2px solid transparent;
+  white-space: nowrap;
 }
 
 .navLink:hover {
@@ -100,6 +101,13 @@
 
 .tabBar {
   display: none;
+}
+
+/* No room for the links and the search. All claims has its own. */
+@media (max-width: 960px) {
+  .search {
+    display: none;
+  }
 }
 
 @media (max-width: 720px) {

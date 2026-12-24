@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import styles from "./SiteHeader.module.css";
 
 const ITEMS: { href: string; label: string; /** For the phone bar, where five have to fit. */ short?: string; icon: string; match: (path: string) => boolean }[] = [
-  { href: "/", label: "Active debates", short: "Debates", icon: "M3 5h14M3 10h14M3 15h9", match: (p: string) => p === "/" || /^\/(claim|groups?)(\/|$)/.test(p) },
-  { href: "/claims", label: "All claims", short: "Claims", icon: "M3 3h14v5H3zM3 12h14v5H3z", match: (p: string) => /^\/(claims|type|tag)(\/|$)/.test(p) },
+  { href: "/claims", label: "All claims", short: "Claims", icon: "M3 3h14v5H3zM3 12h14v5H3z", match: (p: string) => /^\/(claims?|type|tag)(\/|$)/.test(p) },
+  { href: "/groups", label: "Groups and parties", short: "Groups", icon: "M5 17.5V3M5 3.5h11l-2.5 3.75L16 11H5", match: (p: string) => /^\/groups?(\/|$)/.test(p) },
   { href: "/news", label: "News", icon: "M3 4h14v12H3zM6 7.5h8M6 10h3.5v3H6zM12 10h2M12 13h2", match: (p: string) => p.startsWith("/news") },
   {
     href: "/graph",
@@ -17,7 +17,7 @@ const ITEMS: { href: string; label: string; /** For the phone bar, where five ha
   { href: "/about", label: "About", icon: "M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0M10 9v5M10 6v.6", match: (p: string) => p.startsWith("/about") },
 ];
 
-/** The same links twice: a row in the header on wide screens, a bar fixed to the bottom on phones. */
+/** The same links twice: a row in the header on wide screens, a bar fixed to the bottom on phones. The site name in the header is the way home. */
 export function NavLinks({ variant }: { variant: "header" | "tabs" }) {
   const pathname = usePathname();
   return (

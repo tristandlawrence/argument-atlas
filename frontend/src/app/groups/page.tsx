@@ -6,7 +6,7 @@ import { loadClaims, loadGroups } from "@/lib/data.server";
 import type { Group } from "@/lib/types";
 import styles from "./groups.module.css";
 
-export const metadata: Metadata = { title: "Where the parties stand · Argument Atlas" };
+export const metadata: Metadata = { title: "Groups and parties · Argument Atlas" };
 
 /** Every debate against every federal party, then the other groups by kind. */
 export default async function GroupsPage() {
@@ -21,7 +21,7 @@ export default async function GroupsPage() {
 
   return (
     <main className={styles.main}>
-      <h1 className={styles.heading}>Where the parties stand</h1>
+      <h1 className={styles.heading}>Groups and parties</h1>
       <p className={styles.lede}>
         What each party has said about the debates here. Choose an answer to see their words, the date and the source. Parties are in alphabetical order.
       </p>

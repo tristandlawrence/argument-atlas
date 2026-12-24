@@ -278,7 +278,7 @@ Not every group has a proposal of its own. **Where groups stand** lists what par
 
 ### Parties and groups **(shipped)**
 
-`/groups` is a table of debates against federal parties: for, partly, against, or a dash. `/group/<slug>` is the page for one party, council, government or other group: what it has said on each debate with the date and source, its own version if it has one, and its own articles.
+`/groups`, "Groups and parties" in the main navigation, is a table of debates against federal parties: for, partly, against, or a dash. `/group/<slug>` is the page for one party, council, government or other group: what it has said on each debate with the date and source, its own version if it has one, and its own articles.
 
 - **Same rules for every group.** Every page has the same layout, every position needs a source, and parties are in alphabetical order.
 - **Silence is shown as silence.** A party's page lists the debates where nothing is recorded, and says that this does not mean it has no view.
@@ -408,8 +408,9 @@ Never use colour alone to carry the supports/contradicts distinction — the rel
 
 ### Navigation
 
-- **Desktop:** Active debates, All claims, News, Graph and About in the header, with title search, the theme toggle and sign-in on the right.
-- **Phones (720px and under):** the same five destinations in a fixed bottom tab bar, with the first two shortened to Debates and Claims. The header keeps the name and the theme toggle.
+- **Desktop:** All claims, Groups and parties, News, Graph and About in the header, with title search, the theme toggle and sign-in on the right.
+- **Phones (720px and under):** the same five destinations in a fixed bottom tab bar, with the first two shortened to Claims and Groups. The header keeps the name and the theme toggle.
+- **Home is the site name.** The logo and name at the top left go to the debates on every page, so the bar has no item for it.
 - On phones and touch screens, buttons, inputs and selects are at least 44px tall, and the rating buttons 48px.
 
 ### UI Preferences

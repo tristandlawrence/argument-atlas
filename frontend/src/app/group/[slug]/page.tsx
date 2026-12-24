@@ -42,7 +42,7 @@ export default async function GroupPage({ params }: Props) {
   return (
     <main className={styles.main}>
       <p className={styles.source}>
-        <Link href="/groups">Where the parties stand</Link> · {group.kind}
+        <Link href="/groups">Groups and parties</Link> · {group.kind}
       </p>
       <h1 className={styles.heading}>
         <GroupName group={group} />

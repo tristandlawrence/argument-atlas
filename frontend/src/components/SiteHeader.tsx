@@ -8,7 +8,7 @@ import { BASE_PATH, IS_STATIC } from "@/lib/static";
 export function SiteHeader() {
   return (
     <header className={styles.header}>
-      <Link href="/" className={styles.brand}>
+      <Link href="/" className={styles.brand} title="Home">
         <svg width="24" height="24" viewBox="0 0 36 36" aria-hidden="true">
           <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeWidth="2.5" />
           <ellipse cx="18" cy="18" rx="15" ry="6" fill="none" stroke="currentColor" strokeWidth="2" />

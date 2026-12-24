@@ -69,7 +69,6 @@ export const VALUE_LABELS: Record<string, ValueLabel> = {
   "repealing-the-ban-is-a-separate-decision-from-building-reactors-it-removes-a-pro": { debate: NUCLEAR, pull: { market: 0.5 } },
 
   "the-2025-overhaul-of-national-environment-law-will-deliver-faster-approvals-with": { debate: ENVIRONMENT, pull: { nature: 0.5 } },
-  "the-new-environment-law-will-speed-up-project-approvals": { debate: ENVIRONMENT, pull: { nature: 0.5 } },
   "the-new-environment-law-will-weaken-protection-for-nature": { debate: ENVIRONMENT, pull: { nature: -0.5 } },
   "coal-gas-and-petroleum-projects-should-be-excluded-from-the-streamlined-approval": { debate: ENVIRONMENT, pull: { nature: -1 } },
   "keeping-gas-supply-projects-in-the-slowest-approval-lane-conflicts-with-the-gove": { debate: ENVIRONMENT, pull: { nature: 1 } },
@@ -88,6 +87,6 @@ export const VALUE_LABELS: Record<string, ValueLabel> = {
   "net-overseas-migration-should-be-held-below-200-000-a-year": { debate: MIGRATION, pull: { border: 1 } },
   "australia-should-reduce-net-overseas-migration": { debate: MIGRATION, pull: { border: 1 } },
   "migrants-take-jobs-that-would-otherwise-go-to-australian-born-workers": { debate: MIGRATION, pull: { border: 1 } },
-  "high-migration-weakens-the-pay-and-prospects-of-some-local-workers": { debate: MIGRATION, pull: { border: 1 } },
+  "high-migration-weakens-the-pay-and-prospects-of-some-local-workers": { debate: MIGRATION, pull: { border: 0.5 } },
   "a-country-is-entitled-to-decide-how-many-people-it-admits-each-year": { debate: MIGRATION, pull: { border: 0.5 } },
 };

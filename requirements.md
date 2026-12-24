@@ -12,7 +12,7 @@ This is the single source of truth for the product. Sections are marked **(build
 
 **Revision note, 24 December 2026 (design review).** The debate page becomes a **weighing sheet**: arguments sit in rows by strength with the two sides facing each other, and they move above the background. The homepage leads with the debates. Phones get a bottom tab bar, both sides of the argument at once with a swipe to zoom in on either, and touch-sized controls. Text has a 12px floor and muted text is darkened to meet contrast, which adds two ink tokens to the palette.
 
-**Revision note, 24 December 2026 (design review, second part).** The claims list, graph, sign-in, account and edit screens are redrawn. The claims list shows 20 rows at a time and phones filter from a sheet. The graph gives each debate its own region, can be zoomed, and opens a claim's details in place. Sign-in puts the email form first and shows only the providers that work, which reverses the earlier rule to show the others as "coming soon". The edit panel warns before losing changes and says whether a save worked.
+**Revision note, 24 December 2026 (design review, second part).** The claims list, graph, sign-in, account and edit screens are redrawn. The homepage becomes a carousel of lists, and claims become cards. The claims browser shows 20 at a time, with a plain list of filters on a desktop and a sheet on phones. The graph gives each debate its own region, can be zoomed, and opens a claim's details in place. Sign-in puts the email form first and shows only the providers that work, which reverses the earlier rule to show the others as "coming soon". The edit panel warns before losing changes and says whether a save worked.
 
 ---
 
@@ -370,9 +370,11 @@ Never use colour alone to carry the supports/contradicts distinction — the rel
 
 Two pages, two jobs.
 
-**`/` is the front door.** A short lede, then every **debate** as a list: its title, the claim it turns on, and its arguments as **marks**, one bar per argument, for on the left and against on the right, taller for stronger. Debates with a confident live question come first. The marks show how the case is built, not who is winning, and the counts are always printed beside them.
+**`/` is the front door.** A short lede, then a **carousel of lists**. The debates are the first list and the recommended slices are the others, each a tab with its count. One list is open at a time, with the edges of the lists on either side always showing, and it goes round in a loop. Readers move with the tabs, arrows, a swipe, or by choosing an edge. It never turns by itself. Each list shows up to six cards and links to the rest in the claims browser. The open list is kept in the URL (`list`), so going back returns to it. Debates with a confident live question come first; the slices are ordered by rater count.
 
-Below the debates, **Other ways in** links to the recommended slices, each a pre-canned filter view with its count, and to all claims. The slices are not editorial picks; each is derived from a principle already in this document:
+**The claim card** is the same on the homepage and in the claims browser, and the whole card is a link. It shows the type (with the graph's marks, and how strong the evidence is for a Fact), the topic, the title, the claim it turns on if it has one, and ratings as a number of people ("7 of 17 agree") because few claims have enough raters for a percentage to mean much. A claim used in an argument says what it is for or against, and how strongly, because most claims have nothing beneath them. A claim with arguments also shows them as **marks**, one bar per argument, for on the left and against on the right, taller for stronger. The marks show how the case is built, not who is winning, and the counts are always printed beside them. Debates carry a heavy top rule.
+
+The slices are not editorial picks; each is derived from a principle already in this document:
 
 | Slice | Filter | Comes from |
 | --- | --- | --- |
@@ -389,8 +391,9 @@ Slices with no members are hidden rather than shown empty.
 
 **`/claims` is the browser.** Every classification the product uses is a filter, nothing is ever ordered by agreement, and two presentations share the same state:
 
-- **List**: one row per claim with its title, one-line description, type, topics, evidence, arguments for and against, and ratings; the whole row is a link. It shows 20 claims and a **Show more** button, and the number shown is kept in the URL so going back returns to the same place. Beside it is a filter rail of chips: topic (with counts), type, evidence, how it rates (the quadrants plus Unrated), and status (debate root, argument, has a live question, is the question, contested, used elsewhere, not yet rated). Each filter that is on also sits above the list, where it can be removed on its own.
-- On phones the rail becomes a sheet behind a **Filters** button, which closes with a button saying how many claims match. Search, filters and sort stay at the top while scrolling. Rows drop the one-line description and evidence. Phones always get the list, not the table.
+- **Cards**, two across on a desktop. It shows 20 claims and a **Show more** button, and the number shown is kept in the URL so going back returns to the same place. Beside them is a rail of filters, one option to a line with its count: topic, type, evidence, how it rates (the quadrants plus Unrated), and status (debate root, argument, has a live question, is the question, contested, used elsewhere, not yet rated). Each filter that is on also sits above the cards, where it can be removed on its own.
+- On phones **Filter** and **Sort** sit beside the search box and give way to it while someone is typing. Filter opens a sheet, which closes with a button saying how many claims match. The row stays at the top while scrolling. Phones always get the cards, not the table.
+- The count and the order are said once, together: "87 claims sorted by most rated".
 - **Table** for a compact view: one row per claim with type, topics, evidence, for, against, used in, raters, agree, well made, quadrant and status columns, and the same filters as a row of dropdowns above it.
 - A title search (client-side, a stopgap until Phase 3 search) and sorts of most rated, most argued, newest and A to Z.
 - Filter state is mirrored into the URL (`view`, `q`, `tag`, `type`, `evidence`, `quadrant`, `status`, `sort`, `show`, comma-separated where multiple), which is how the homepage's slices and any shared link work.

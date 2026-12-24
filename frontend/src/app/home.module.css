@@ -1,7 +1,11 @@
 .main {
-  max-width: 1176px;
+  padding: 40px 0 56px;
+}
+
+.hero,
+.browse {
+  width: min(1120px, 100vw - 128px);
   margin: 0 auto;
-  padding: 48px 28px 64px;
 }
 
 .hero {
@@ -9,8 +13,8 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 24px 64px;
-  padding-bottom: 32px;
+  gap: 16px 64px;
+  padding-bottom: 24px;
 }
 
 .heroText {
@@ -32,91 +36,30 @@
   margin-top: 14px;
 }
 
-.debates {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-/* The whole row opens the debate; the title is the only real link in it. */
-.debate {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 16px 48px;
-  padding: 24px 0;
-  border-top: 1px solid var(--rule);
-}
-
-.debateText {
-  flex: 1;
-  min-width: 0;
-}
-
-.debateMarks {
-  flex: 0 0 250px;
-}
-
-.debateTitle {
-  font-size: 24px;
+.browse {
+  padding-top: 16px;
   font-weight: 600;
-  line-height: 1.25;
-  text-wrap: pretty;
 }
 
-.debateTitle a {
-  color: var(--text);
-}
-
-.debateTitle a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-.turnsOn {
-  color: var(--text-2);
-  max-width: 660px;
-  margin-top: 8px;
-  text-wrap: pretty;
-}
-
-.turnsOn strong {
-  color: var(--accent-ink);
-}
-
-.ways {
-  border-top: 2px solid var(--text);
-  padding-top: 20px;
-}
-
-.waysHeading {
-  font-family: var(--font-sans);
-  font-size: 16px;
-}
-
-.waysList {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 32px;
-}
-
-.waysList a {
+.browse a {
   display: inline-block;
   padding: 10px 0;
 }
 
 @media (max-width: 720px) {
   .main {
-    padding: 24px 16px 32px;
+    padding: 24px 0 32px;
+  }
+
+  .hero,
+  .browse {
+    width: auto;
+    margin: 0 26px;
   }
 
   .hero {
     display: block;
-    padding-bottom: 20px;
+    padding-bottom: 12px;
   }
 
   .heading {
@@ -125,23 +68,6 @@
 
   .lede {
     font-size: 16px;
-    margin: 10px 0 14px;
-  }
-
-  .debate {
-    display: block;
-    padding: 18px 0;
-  }
-
-  .debateTitle {
-    font-size: 20px;
-  }
-
-  .turnsOn {
-    font-size: 14px;
-  }
-
-  .debateMarks {
-    margin-top: 14px;
+    margin: 10px 0 12px;
   }
 }

@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ClaimCard } from "./ClaimCard";
 import { TypeBadge, TagBadge, EvidenceBadge } from "./ClassificationBadge";
 import { Term } from "./Term";
+import type { CardClaim } from "@/lib/claimCards";
 import { EVIDENCE_LABEL, QUADRANT_COPY, TAG_COPY, TYPE_LABEL } from "@/lib/copy";
 import { quadrantOf, showTurnsOn, type ClaimListItem, type Quadrant } from "@/lib/types";
 import styles from "./HomeBrowser.module.css";
@@ -48,11 +50,12 @@ const STATUS: { key: string; label: string; tip: string }[] = [
   { key: "CROSS", label: "Used elsewhere", tip: "Appears in more than one place in the atlas." },
   { key: "UNRATED", label: "Not yet rated", tip: "Nobody has rated this claim yet. A good place to start." },
 ];
-const SORTS: { key: Sort; label: string }[] = [
-  { key: "raters", label: "Most rated" },
-  { key: "arguments", label: "Most argued" },
-  { key: "newest", label: "Newest" },
-  { key: "alpha", label: "A to Z" },
+/** `after` completes "87 claims sorted by". */
+const SORTS: { key: Sort; label: string; after: string }[] = [
+  { key: "raters", label: "Most rated", after: "most rated" },
+  { key: "arguments", label: "Most argued", after: "most argued" },
+  { key: "newest", label: "Newest", after: "newest" },
+  { key: "alpha", label: "A to Z", after: "A to Z" },
 ];
 
 function matches(c: ClaimListItem, s: BrowserState) {
@@ -81,6 +84,8 @@ const BY: Record<Sort, (a: ClaimListItem, b: ClaimListItem) => number> = {
   alpha: (a, b) => a.title.localeCompare(b.title),
 };
 
+const NO_FILTERS: BrowserState = { view: "cards", q: "", tag: null, types: [], evidence: [], quadrants: [], status: [], sort: "raters", shown: PAGE };
+
 export function toParams(s: BrowserState) {
   const p = new URLSearchParams();
   if (s.view !== "cards") p.set("view", s.view);
@@ -95,7 +100,7 @@ export function toParams(s: BrowserState) {
   return p;
 }
 
-export function HomeBrowser({ claims, initial }: { claims: ClaimListItem[]; initial: BrowserState }) {
+export function HomeBrowser({ claims, initial }: { claims: CardClaim[]; initial: BrowserState }) {
   const [s, setS] = useState<BrowserState>(initial);
   const sheetRef = useRef<HTMLDialogElement>(null);
   const set = <K extends keyof BrowserState>(k: K, v: BrowserState[K]) => setS((prev) => ({ ...prev, shown: PAGE, [k]: v }));
@@ -109,6 +114,10 @@ export function HomeBrowser({ claims, initial }: { claims: ClaimListItem[]; init
     if (url !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(null, "", url);
   }, [s]);
 
+  // How many claims carry each value, so a filter says what it leads to before it is used.
+  const has = (key: string) => claims.filter((c) => matches(c, { ...NO_FILTERS, status: [key] })).length;
+  const tally = (of: (c: ClaimListItem) => string, value: string) => claims.filter((c) => of(c) === value).length;
+
   const allTags = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const c of claims) for (const t of c.tags) counts[t] = (counts[t] ?? 0) + 1;
@@ -121,9 +130,8 @@ export function HomeBrowser({ claims, initial }: { claims: ClaimListItem[]; init
   const filterCount = activeCount - (s.q ? 1 : 0);
   const clearAll = () => setS((prev) => ({ ...prev, shown: PAGE, q: "", tag: null, types: [], evidence: [], quadrants: [], status: [] }));
 
-  // What is filtering the list, each one removable on its own.
+  // What is filtering the list, each one removable on its own. The search box already shows what was searched for.
   const active: { label: string; clear: () => void }[] = [
-    ...(s.q ? [{ label: `“${s.q}”`, clear: () => set("q", "") }] : []),
     ...(s.tag ? [{ label: sentence(s.tag), clear: () => set("tag", null) }] : []),
     ...s.types.map((t) => ({ label: TYPE_LABEL[t] ?? sentence(t), clear: () => toggleIn("types", t) })),
     ...s.evidence.map((e) => ({ label: sentence(EVIDENCE_LABEL[e] ?? e), clear: () => toggleIn("evidence", e) })),
@@ -135,7 +143,7 @@ export function HomeBrowser({ claims, initial }: { claims: ClaimListItem[]; init
   const groups = (
     <>
       <FilterGroup label="Topic">
-        <Chip on={s.tag === null} onClick={() => set("tag", null)}>
+        <Chip on={s.tag === null} onClick={() => set("tag", null)} count={claims.length}>
           All
         </Chip>
         {allTags.map(([t, n]) => (
@@ -146,28 +154,34 @@ export function HomeBrowser({ claims, initial }: { claims: ClaimListItem[]; init
       </FilterGroup>
       <FilterGroup label="Type" hint="Facts can be settled by evidence; values cannot. Proposals stand on both.">
         {TYPES.map((t) => (
-          <Chip key={t} on={s.types.includes(t)} onClick={() => toggleIn("types", t)}>
+          <Chip key={t} on={s.types.includes(t)} onClick={() => toggleIn("types", t)} count={tally((c) => c.type, t)}>
             {TYPE_LABEL[t]}
           </Chip>
         ))}
       </FilterGroup>
       <FilterGroup label="Evidence">
         {EVIDENCE.map((e) => (
-          <Chip key={e} on={s.evidence.includes(e)} onClick={() => toggleIn("evidence", e)}>
+          <Chip key={e} on={s.evidence.includes(e)} onClick={() => toggleIn("evidence", e)} count={tally((c) => c.evidenceStrength, e)}>
             {e === "NONE" ? "None" : sentence(EVIDENCE_LABEL[e].replace(" EVIDENCE", ""))}
           </Chip>
         ))}
       </FilterGroup>
       <FilterGroup label="How it rates" hint="Agreement and craft are rated separately, so a claim can be well made and still unpersuasive.">
         {QUADRANTS.map((qd) => (
-          <Chip key={qd} on={s.quadrants.includes(qd)} onClick={() => toggleIn("quadrants", qd)} tip={QUADRANT_COPY[qd]}>
+          <Chip
+            key={qd}
+            on={s.quadrants.includes(qd)}
+            onClick={() => toggleIn("quadrants", qd)}
+            tip={QUADRANT_COPY[qd]}
+            count={tally(quadrantOf, qd)}
+          >
             {sentence(qd)}
           </Chip>
         ))}
       </FilterGroup>
       <FilterGroup label="Status">
         {STATUS.map((st) => (
-          <Chip key={st.key} on={s.status.includes(st.key)} onClick={() => toggleIn("status", st.key)} tip={st.tip}>
+          <Chip key={st.key} on={s.status.includes(st.key)} onClick={() => toggleIn("status", st.key)} tip={st.tip} count={has(st.key)}>
             {st.label}
           </Chip>
         ))}
@@ -182,10 +196,15 @@ export function HomeBrowser({ claims, initial }: { claims: ClaimListItem[]; init
       value={s.q}
       onChange={(e) => set("q", e.target.value)}
       aria-label="Search claims"
+      enterKeyHint="search"
+      onKeyDown={(e) => {
+        // Puts the phone keyboard away, which also brings Filter and Sort back.
+        if (e.key === "Enter") e.currentTarget.blur();
+      }}
     />
   );
-  const sort = (
-    <select className={styles.sort} value={s.sort} onChange={(e) => set("sort", e.target.value as Sort)} aria-label="Sort">
+  const sortSelect = (className: string) => (
+    <select className={className} value={s.sort} onChange={(e) => set("sort", e.target.value as Sort)} aria-label="Sort">
       {SORTS.map((o) => (
         <option key={o.key} value={o.key}>
           {o.label}
@@ -197,16 +216,11 @@ export function HomeBrowser({ claims, initial }: { claims: ClaimListItem[]; init
   return (
     <main className={styles.main} data-view={s.view}>
       <div className={styles.masthead}>
-        <div>
-          <h1 className={styles.heading}>Claims</h1>
-          <p className={styles.sub}>
-            {claims.length} claims across {claims.filter((c) => c.isRoot).length} debates. Nothing here is sorted by agreement.
-          </p>
-        </div>
+        <h1 className={styles.heading}>Claims</h1>
         <div className={styles.scope} role="group" aria-label="View">
           {(["cards", "table"] as View[]).map((v) => (
             <button key={v} type="button" className={styles.scopeTab} aria-pressed={s.view === v} onClick={() => set("view", v)}>
-              {v === "cards" ? "List" : "Table"}
+              {v === "cards" ? "Cards" : "Table"}
             </button>
           ))}
         </div>
@@ -284,15 +298,20 @@ export function HomeBrowser({ claims, initial }: { claims: ClaimListItem[]; init
         <section>
           <div className={styles.phoneBar}>
             {search}
-            <button type="button" className={styles.filterToggle} onClick={() => sheetRef.current?.showModal()}>
-              Filters{filterCount > 0 ? ` (${filterCount})` : ""}
+            <button type="button" className={styles.tool} onClick={() => sheetRef.current?.showModal()}>
+              Filter{filterCount > 0 ? ` (${filterCount})` : ""}
             </button>
-            {sort}
+            {/* The phone's own picker, opened from a button that matches its neighbour. */}
+            <span className={styles.tool}>
+              <span aria-hidden="true">Sort</span>
+              {sortSelect(styles.sortCover)}
+            </span>
           </div>
           <div className={styles.resultsBar}>
             <span className={styles.resultsCount} role="status">
-              {count}
+              {count} <span className={styles.sortedBy}>sorted by {SORTS.find((o) => o.key === s.sort)?.after}</span>
             </span>
+            <label className={styles.sortLabel}>sorted by {sortSelect(styles.sortInline)}</label>
             {active.map((a) => (
               <button key={a.label} type="button" className={styles.active} onClick={a.clear} aria-label={`Remove filter ${a.label}`}>
                 {a.label} <span aria-hidden="true">×</span>
@@ -303,12 +322,13 @@ export function HomeBrowser({ claims, initial }: { claims: ClaimListItem[]; init
                 Clear all
               </button>
             )}
-            <label className={styles.sortLabel}>Sort {sort}</label>
           </div>
           {filtered.length === 0 && <p className={styles.empty}>Nothing matches those filters. Remove one to see more.</p>}
           <ol className={styles.list}>
             {filtered.slice(0, s.shown).map((c) => (
-              <ClaimRow key={c.id} c={c} />
+              <li key={c.id}>
+                <ClaimCard c={c} />
+              </li>
             ))}
           </ol>
           {filtered.length > s.shown && (
@@ -378,7 +398,7 @@ function FilterGroup({ label, hint, children }: { label: string; hint?: string; 
 function Chip({ on, onClick, tip, count, children }: { on: boolean; onClick: () => void; tip?: string; count?: number; children: React.ReactNode }) {
   const btn = (
     <button type="button" className={`${styles.chip} ${on ? styles.chipOn : ""}`} onClick={onClick} aria-pressed={on}>
-      {children}
+      <span>{children}</span>
       {count !== undefined && <span className={styles.chipCount}>{count}</span>}
     </button>
   );
@@ -388,49 +408,6 @@ function Chip({ on, onClick, tip, count, children }: { on: boolean; onClick: () 
     </span>
   ) : (
     btn
-  );
-}
-
-/** One claim, as a row that is a link from edge to edge. */
-function ClaimRow({ c }: { c: ClaimListItem }) {
-  return (
-    <li className={styles.row}>
-      <div className={styles.rowMain}>
-        <h2 className={styles.rowTitle}>
-          <Link href={`/claim/${c.slug}`}>{c.title}</Link>
-        </h2>
-        {c.oneLiner && <p className={styles.oneLiner}>{c.oneLiner}</p>}
-        {showTurnsOn(c) && c.turnsOn && (
-          <p className={styles.turnsOn}>
-            <strong>Turns on</strong> {c.turnsOn.title}
-          </p>
-        )}
-        <p className={styles.kind}>
-          {c.isRoot && <strong className={styles.debate}>Debate</strong>}
-          {c.contestedAt && <strong className={styles.contested}>Contested</strong>}
-          <span>{TYPE_LABEL[c.type]}</span>
-          <span>{c.tags.map(sentence).join(", ")}</span>
-          <span className={styles.evidence}>{sentence(EVIDENCE_LABEL[c.evidenceStrength])}</span>
-        </p>
-      </div>
-      <p className={styles.stats}>
-        <span>
-          <b className={styles.for}>{c.supportsCount} for</b>, <b className={styles.against}>{c.contradictsCount} against</b>
-        </span>
-        {c.raterCount > 0 ? (
-          <span>
-            {c.agreePct}% agree<span className={styles.wide}>, {c.wellConstructedPct}% well made</span>
-          </span>
-        ) : (
-          <span>Not yet rated</span>
-        )}
-        {c.raterCount > 0 && (
-          <span className={styles.wide} title={QUADRANT_COPY[quadrantOf(c)]}>
-            {sentence(quadrantOf(c))}, {c.raterCount} {c.raterCount === 1 ? "rater" : "raters"}
-          </span>
-        )}
-      </p>
-    </li>
   );
 }
 

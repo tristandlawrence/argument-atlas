@@ -10,7 +10,7 @@ type Argument = { relation: ConnectionRelation; strength: ConnectionStrength };
  * contradicts right, taller for stronger, strongest nearest the line. It shows
  * what each side rests on. It is not a score, so nothing is summed.
  */
-export function ArgumentMarks({ args }: { args: Argument[] }) {
+export function ArgumentMarks({ args, compact = false }: { args: Argument[]; compact?: boolean }) {
   const side = (relation: ConnectionRelation) =>
     args.filter((a) => a.relation === relation).sort((a, b) => ORDER.indexOf(a.strength) - ORDER.indexOf(b.strength));
   const supports = side("SUPPORTS");
@@ -22,7 +22,7 @@ export function ArgumentMarks({ args }: { args: Argument[] }) {
       .join(", ");
 
   return (
-    <div className={styles.wrap}>
+    <div className={`${styles.wrap} ${compact ? styles.compact : ""}`}>
       <div
         className={styles.marks}
         role="img"

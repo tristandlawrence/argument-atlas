@@ -1,0 +1,169 @@
+.carousel {
+  --gap: 24px;
+  --slide: min(1120px, 100vw - 128px);
+}
+
+.bar {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: flex;
+  align-items: stretch;
+  width: var(--slide);
+  margin: 0 auto;
+  background: var(--ground);
+  border-bottom: 2px solid var(--text);
+}
+
+.tabs {
+  position: relative;
+  display: flex;
+  flex: 1;
+  gap: 28px;
+  min-width: 0;
+  padding: 0 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  flex: none;
+  min-height: 48px;
+  padding: 0;
+  font-size: 16px;
+  color: var(--text-2);
+  background: none;
+  border: none;
+  border-bottom: 4px solid transparent;
+}
+
+.tab span {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-2);
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab[aria-selected='true'] {
+  font-weight: 700;
+  color: var(--text);
+  border-bottom-color: var(--text);
+}
+
+.arrow {
+  flex: none;
+  width: 48px;
+  font-size: 20px;
+  color: var(--text);
+  background: none;
+  border: none;
+}
+
+.arrow:hover {
+  color: var(--primary);
+}
+
+.stage {
+  display: grid;
+  justify-content: center;
+  padding: 20px 0 8px;
+  cursor: pointer;
+  overflow: clip;
+  touch-action: pan-y;
+}
+
+/* Every list sits in one cell and is moved to its place. Only the open one takes up height. */
+.slide {
+  grid-area: 1 / 1;
+  width: var(--slide);
+  height: 0;
+  opacity: 0.45;
+  transform: translateX(calc(var(--place) * (100% + var(--gap)) + var(--drag)));
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.35s,
+    visibility 0.35s;
+}
+
+.slide[data-open] {
+  height: auto;
+  cursor: auto;
+  opacity: 1;
+}
+
+.slide[data-far] {
+  visibility: hidden;
+}
+
+.slide[data-dragging] {
+  transition: none;
+}
+
+.blurb {
+  min-height: 24px;
+  margin-bottom: 16px;
+  color: var(--text-2);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+@media (max-width: 1000px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .carousel {
+    --gap: 10px;
+    --slide: calc(100vw - 52px);
+  }
+
+  .bar {
+    width: 100%;
+  }
+
+  .arrow {
+    display: none;
+  }
+
+  .tabs {
+    gap: 24px;
+    padding: 0 26px;
+  }
+
+  .stage {
+    padding-top: 14px;
+  }
+
+  .blurb {
+    margin-bottom: 12px;
+    font-size: 14px;
+  }
+
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    transition: none;
+  }
+}

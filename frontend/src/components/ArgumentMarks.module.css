@@ -88,6 +88,39 @@
   height: 7px;
 }
 
+/* Counts beside the marks rather than under them */
+.compact {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.compact .marks {
+  grid-column: 2;
+  grid-row: 1;
+  height: 24px;
+}
+
+.compact .marks .mark {
+  height: 24px;
+}
+
+.compact .marks .mark[data-strength='RELEVANT'] {
+  height: 14px;
+}
+
+.compact .marks .mark[data-strength='TANGENTIAL'] {
+  height: 7px;
+}
+
+.compact .countFor {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.compact .countAgainst {
+  grid-column: 3;
+}
+
 @media (max-width: 720px) {
   .wrap {
     grid-template-columns: auto minmax(0, 1fr) auto;

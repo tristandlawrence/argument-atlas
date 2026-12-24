@@ -78,6 +78,7 @@ function buildUpwardRow(
     raterCount: parent.votes.length,
     claimItself: claimSummary(parent),
     relationSentence: `This claim ${relWord} “${parent.title}”`,
+    strengthRaterCount: conn.strengthVotes.length,
     strengthDistribution: strengthDistribution(conn.strengthVotes),
     strengthDefinitions: strengthDefinitions(conn.relation),
   };
@@ -104,6 +105,7 @@ function buildDownwardRow(conn: {
     otherClaim: { id: child.id, slug: child.slug, title: child.title },
     claimItself: claimSummary(child),
     relationSentence: `${relWord} “${thisClaim.title}”`,
+    strengthRaterCount: conn.strengthVotes.length,
     strengthDistribution: strengthDistribution(conn.strengthVotes),
     strengthDefinitions: strengthDefinitions(conn.relation),
   };

@@ -9,11 +9,11 @@ import { GraphicsSetting } from "./GraphicsSetting";
 import { ResultsGate } from "./ResultsGate";
 import { Term } from "./Term";
 import type { CardClaim } from "@/lib/claimCards";
-import { EVIDENCE_LABEL, QUADRANT_COPY, ratingTag, TAG_COPY, TYPE_LABEL } from "@/lib/copy";
+import { EVIDENCE_LABEL, QUADRANT_COPY, quadrantLabel, ratingTag, TAG_COPY, TYPE_LABEL } from "@/lib/copy";
 import { BY, filtersOf, fromParams, NO_FILTERS, PAGE, toParams, type BrowserState, type Sort, type View } from "@/lib/browserState";
 import { DEPTH_AREA, useDepthSwipe } from "@/lib/depth";
 import { SLICES } from "@/lib/slices";
-import { quadrantOf, showTurnsOn, type ClaimListItem, type Quadrant } from "@/lib/types";
+import { MIN_RATERS, quadrantOf, showTurnsOn, type ClaimListItem, type Quadrant } from "@/lib/types";
 import styles from "./HomeBrowser.module.css";
 
 /**
@@ -114,7 +114,7 @@ export function HomeBrowser({ claims, initial, from }: { claims: CardClaim[]; in
     ...(s.tag ? [{ label: sentence(s.tag), clear: () => set("tag", null) }] : []),
     ...s.types.map((t) => ({ label: TYPE_LABEL[t] ?? sentence(t), clear: () => toggleIn("types", t) })),
     ...s.evidence.map((e) => ({ label: sentence(EVIDENCE_LABEL[e] ?? e), clear: () => toggleIn("evidence", e) })),
-    ...s.quadrants.map((q) => ({ label: sentence(q), clear: () => toggleIn("quadrants", q) })),
+    ...s.quadrants.map((q) => ({ label: quadrantLabel(q as Quadrant), clear: () => toggleIn("quadrants", q) })),
     ...s.status.map((st) => ({ label: STATUS.find((x) => x.key === st)?.label ?? sentence(st), clear: () => toggleIn("status", st) })),
   ];
   const count = `${filtered.length} ${filtered.length === 1 ? "claim" : "claims"}`;
@@ -164,7 +164,7 @@ export function HomeBrowser({ claims, initial, from }: { claims: CardClaim[]; in
             tip={QUADRANT_COPY[qd]}
             count={tally(quadrantOf, qd)}
           >
-            {sentence(qd)}
+            {quadrantLabel(qd)}
           </Chip>
         ))}
       </FilterGroup>
@@ -251,7 +251,7 @@ export function HomeBrowser({ claims, initial, from }: { claims: CardClaim[]; in
               label="Rates"
               value={s.quadrants[0] ?? ""}
               onChange={(v) => set("quadrants", v ? [v] : [])}
-              options={[["", "Any rating"], ...QUADRANTS.map((q) => [q, sentence(q)] as [string, string])]}
+              options={[["", "Any rating"], ...QUADRANTS.map((q) => [q, quadrantLabel(q)] as [string, string])]}
             />
             <Dropdown
               label="Status"
@@ -440,6 +440,7 @@ function ClaimTable({ rows }: { rows: ClaimListItem[] }) {
           )}
           {rows.map((c) => {
             const tag = ratingTag(c);
+            const few = c.raterCount < MIN_RATERS;
             const status = [
               c.isRoot ? "Debate" : null,
               c.isTurningPoint ? "Question" : null,
@@ -473,17 +474,17 @@ function ClaimTable({ rows }: { rows: ClaimListItem[] }) {
                 <td className={styles.num}>{c.usedInCount}</td>
                 <td className={styles.num}>{c.raterCount}</td>
                 <td className={styles.num}>
-                  <ResultsGate claimId={c.id} instead="Hidden">
-                    {c.agreePct === null ? "—" : `${c.agreePct}%`}
+                  <ResultsGate claimId={c.id} raters={c.raterCount} instead={few ? "—" : "Hidden"}>
+                    {c.agreePct}%
                   </ResultsGate>
                 </td>
                 <td className={styles.num}>
-                  <ResultsGate claimId={c.id} instead="Hidden">
-                    {c.wellConstructedPct === null ? "—" : `${c.wellConstructedPct}%`}
+                  <ResultsGate claimId={c.id} raters={c.raterCount} instead={few ? "—" : "Hidden"}>
+                    {c.wellConstructedPct}%
                   </ResultsGate>
                 </td>
                 <td>
-                  <ResultsGate claimId={c.id} instead="Hidden">
+                  <ResultsGate claimId={c.id} raters={c.raterCount} instead={few ? tag.label : "Hidden"}>
                     <span title={tag.meaning} className={styles.quadrant}>
                       {tag.label}
                     </span>

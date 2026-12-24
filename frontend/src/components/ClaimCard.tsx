@@ -6,8 +6,8 @@ import { ResultsGate } from "./ResultsGate";
 import { Term } from "./Term";
 import { TwoAxisPlot } from "./TwoAxisPlot";
 import { isCaseInteresting, isRatingInteresting, type CardClaim } from "@/lib/claimCards";
-import { EVIDENCE_LABEL, ratingTag, STRENGTH_LABEL, TYPE_LABEL } from "@/lib/copy";
-import { showTurnsOn } from "@/lib/types";
+import { EVIDENCE_LABEL, ratedBy, ratingTag, STRENGTH_LABEL, TYPE_LABEL } from "@/lib/copy";
+import { MIN_RATERS, showTurnsOn } from "@/lib/types";
 import styles from "./ClaimCard.module.css";
 
 const sentence = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
@@ -21,7 +21,7 @@ export function ClaimCard({ c }: { c: CardClaim }) {
   const tag = ratingTag(c);
   // Few claims have enough raters for a percentage to mean much, so say how many people that is.
   const agree = c.positions.filter((p) => p.agree >= 4).reduce((n, p) => n + p.count, 0);
-  const people = `${c.raterCount} ${c.raterCount === 1 ? "person has" : "people have"} rated this`;
+  const people = `${ratedBy(c.raterCount)}${c.raterCount < MIN_RATERS ? `, results show at ${MIN_RATERS}` : ""}`;
   const quietCase = !isCaseInteresting(c) || undefined;
   const quietRating = !isRatingInteresting(c) || undefined;
 
@@ -51,7 +51,7 @@ export function ClaimCard({ c }: { c: CardClaim }) {
           </div>
         )}
         {c.raterCount > 0 && (
-          <ResultsGate claimId={c.id} instead={null}>
+          <ResultsGate claimId={c.id} raters={c.raterCount} instead={null}>
             <div data-quiet={quietRating} className={`${styles.graphic} ${styles.dots}`}>
               <div className={styles.figure}>
                 <TwoAxisPlot positions={c.positions} variant="mini" />
@@ -64,7 +64,7 @@ export function ClaimCard({ c }: { c: CardClaim }) {
         {c.raterCount === 0 ? (
           "Not yet rated"
         ) : (
-          <ResultsGate claimId={c.id} instead={people}>
+          <ResultsGate claimId={c.id} raters={c.raterCount} instead={people}>
             <Term tooltip={tag.meaning} placement="above" className={styles.tag}>
               {tag.label}
             </Term>
@@ -105,7 +105,7 @@ export function ClaimCard({ c }: { c: CardClaim }) {
       {c.raterCount === 0 ? (
         <p className={styles.words}>Not yet rated</p>
       ) : (
-        <ResultsGate claimId={c.id} instead={<p className={styles.words}>{people}</p>}>
+        <ResultsGate claimId={c.id} raters={c.raterCount} instead={<p className={styles.words}>{people}</p>}>
           <div data-quiet={quietRating} className={styles.graphic}>
             <div className={styles.figure}>
               <RaterMarks positions={c.positions} />

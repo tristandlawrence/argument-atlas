@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import styles from "./SiteHeader.module.css";
 
 const ITEMS = [
-  { href: "/", label: "Debates", icon: "M3 5h14M3 10h14M3 15h9", match: (p: string) => p === "/" || p.startsWith("/claim/") },
-  { href: "/claims", label: "Claims", icon: "M3 3h14v5H3zM3 12h14v5H3z", match: (p: string) => /^\/(claims|type|tag)(\/|$)/.test(p) },
+  { href: "/", label: "Active debates", icon: "M3 5h14M3 10h14M3 15h9", match: (p: string) => p === "/" || p.startsWith("/claim/") },
+  { href: "/claims", label: "All claims", icon: "M3 3h14v5H3zM3 12h14v5H3z", match: (p: string) => /^\/(claims|type|tag)(\/|$)/.test(p) },
   {
     href: "/graph",
     label: "Graph",

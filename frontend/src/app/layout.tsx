@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   description: "Map the claims behind a debate, and how they connect.",
 };
 
-const THEME_INIT_SCRIPT = `
+const INIT_SCRIPT = `
 (function () {
   try {
     var stored = localStorage.getItem('theme');
@@ -36,6 +36,8 @@ const THEME_INIT_SCRIPT = `
       ? stored
       : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     document.documentElement.setAttribute('data-theme', theme);
+    var graphics = localStorage.getItem('graphics');
+    if (graphics) document.documentElement.setAttribute('data-graphics', graphics);
   } catch (e) {}
 })();
 `;
@@ -52,7 +54,7 @@ export default function RootLayout({
       className={`${sourceSerif4.variable} ${publicSans.variable} ${ibmPlexMono.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: INIT_SCRIPT }} />
       </head>
       <body>
         <SiteHeader />

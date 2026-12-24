@@ -4,9 +4,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ClaimCard } from "./ClaimCard";
 import { TypeBadge, TagBadge, EvidenceBadge } from "./ClassificationBadge";
+import { GraphicsSetting } from "./GraphicsSetting";
+import { ResultsGate } from "./ResultsGate";
 import { Term } from "./Term";
 import type { CardClaim } from "@/lib/claimCards";
 import { EVIDENCE_LABEL, QUADRANT_COPY, TAG_COPY, TYPE_LABEL } from "@/lib/copy";
+import { BY, filtersOf, fromParams, NO_FILTERS, PAGE, toParams, type BrowserState, type Sort, type View } from "@/lib/browserState";
+import { SLICES } from "@/lib/slices";
 import { quadrantOf, showTurnsOn, type ClaimListItem, type Quadrant } from "@/lib/types";
 import styles from "./HomeBrowser.module.css";
 
@@ -16,23 +20,6 @@ import styles from "./HomeBrowser.module.css";
  * rail, or a compact table with the same filters as dropdowns. Filter state is
  * mirrored into the URL so any view can be linked or pre-canned.
  */
-
-export type View = "cards" | "table";
-export type Sort = "raters" | "arguments" | "newest" | "alpha";
-export type BrowserState = {
-  view: View;
-  q: string;
-  tag: string | null;
-  types: string[];
-  evidence: string[];
-  quadrants: string[];
-  status: string[];
-  sort: Sort;
-  /** How many rows the list shows; "Show more" adds a page. */
-  shown: number;
-};
-
-export const PAGE = 20;
 
 const TYPES = ["FACT", "OPINION", "VALUE", "PROPOSAL"];
 const EVIDENCE = ["STRONG", "MODERATE", "WEAK", "NONE"];
@@ -77,30 +64,7 @@ function matches(c: ClaimListItem, s: BrowserState) {
   return true;
 }
 
-const BY: Record<Sort, (a: ClaimListItem, b: ClaimListItem) => number> = {
-  raters: (a, b) => b.raterCount - a.raterCount || b.supportsCount + b.contradictsCount - (a.supportsCount + a.contradictsCount),
-  arguments: (a, b) => b.supportsCount + b.contradictsCount - (a.supportsCount + a.contradictsCount) || b.raterCount - a.raterCount,
-  newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
-  alpha: (a, b) => a.title.localeCompare(b.title),
-};
-
-const NO_FILTERS: BrowserState = { view: "cards", q: "", tag: null, types: [], evidence: [], quadrants: [], status: [], sort: "raters", shown: PAGE };
-
-export function toParams(s: BrowserState) {
-  const p = new URLSearchParams();
-  if (s.view !== "cards") p.set("view", s.view);
-  if (s.q) p.set("q", s.q);
-  if (s.tag) p.set("tag", s.tag.toLowerCase());
-  if (s.types.length) p.set("type", s.types.join(",").toLowerCase());
-  if (s.evidence.length) p.set("evidence", s.evidence.join(",").toLowerCase());
-  if (s.quadrants.length) p.set("quadrant", s.quadrants.join(",").toLowerCase());
-  if (s.status.length) p.set("status", s.status.join(",").toLowerCase());
-  if (s.sort !== "raters") p.set("sort", s.sort);
-  if (s.shown > PAGE) p.set("show", String(s.shown));
-  return p;
-}
-
-export function HomeBrowser({ claims, initial }: { claims: CardClaim[]; initial: BrowserState }) {
+export function HomeBrowser({ claims, initial, from }: { claims: CardClaim[]; initial: BrowserState; from?: number }) {
   const [s, setS] = useState<BrowserState>(initial);
   const sheetRef = useRef<HTMLDialogElement>(null);
   const set = <K extends keyof BrowserState>(k: K, v: BrowserState[K]) => setS((prev) => ({ ...prev, shown: PAGE, [k]: v }));
@@ -126,6 +90,18 @@ export function HomeBrowser({ claims, initial }: { claims: CardClaim[]; initial:
 
   const filtered = useMemo(() => claims.filter((c) => matches(c, s)).sort(BY[s.sort]), [claims, s]);
 
+  // Arriving from a list on the homepage: start after the claims that were already on show there.
+  const listRef = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    if (from) listRef.current?.children[from]?.scrollIntoView();
+  }, [from]);
+
+  const lists = SLICES.map((l) => ({ ...l, state: fromParams(new URLSearchParams(l.params)), count: claims.filter(l.test).length })).filter(
+    (l) => l.count > 0,
+  );
+  const list = lists.find((l) => filtersOf(l.state) === filtersOf(s));
+  const openList = (to: BrowserState) => setS((prev) => ({ ...to, view: prev.view, sort: prev.sort }));
+
   const activeCount = (s.tag ? 1 : 0) + s.types.length + s.evidence.length + s.quadrants.length + s.status.length + (s.q ? 1 : 0);
   const filterCount = activeCount - (s.q ? 1 : 0);
   const clearAll = () => setS((prev) => ({ ...prev, shown: PAGE, q: "", tag: null, types: [], evidence: [], quadrants: [], status: [] }));
@@ -142,6 +118,16 @@ export function HomeBrowser({ claims, initial }: { claims: CardClaim[]; initial:
 
   const groups = (
     <>
+      <FilterGroup label="Lists">
+        <Chip on={filtersOf(s) === ""} onClick={() => openList(NO_FILTERS)} count={claims.length}>
+          All claims
+        </Chip>
+        {lists.map((l) => (
+          <Chip key={l.key} on={l === list} onClick={() => openList(l.state)} tip={l.blurb} count={l.count}>
+            {l.title}
+          </Chip>
+        ))}
+      </FilterGroup>
       <FilterGroup label="Topic">
         <Chip on={s.tag === null} onClick={() => set("tag", null)} count={claims.length}>
           All
@@ -216,7 +202,10 @@ export function HomeBrowser({ claims, initial }: { claims: CardClaim[]; initial:
   return (
     <main className={styles.main} data-view={s.view}>
       <div className={styles.masthead}>
-        <h1 className={styles.heading}>Claims</h1>
+        <div>
+          <h1 className={styles.heading}>{list?.title ?? "All claims"}</h1>
+          <p className={styles.sub}>{list?.blurb ?? "Each one says a single thing, so you can check it, weigh it or argue with it."}</p>
+        </div>
         <div className={styles.scope} role="group" aria-label="View">
           {(["cards", "table"] as View[]).map((v) => (
             <button key={v} type="button" className={styles.scopeTab} aria-pressed={s.view === v} onClick={() => set("view", v)}>
@@ -322,9 +311,12 @@ export function HomeBrowser({ claims, initial }: { claims: CardClaim[]; initial:
                 Clear all
               </button>
             )}
+            <span className={styles.setting}>
+              <GraphicsSetting />
+            </span>
           </div>
           {filtered.length === 0 && <p className={styles.empty}>Nothing matches those filters. Remove one to see more.</p>}
-          <ol className={styles.list}>
+          <ol className={styles.list} ref={listRef}>
             {filtered.slice(0, s.shown).map((c) => (
               <li key={c.id}>
                 <ClaimCard c={c} />
@@ -347,7 +339,10 @@ export function HomeBrowser({ claims, initial }: { claims: CardClaim[]; initial:
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}
       >
-        <div className={styles.sheetBody}>{groups}</div>
+        <div className={styles.sheetBody}>
+          {groups}
+          <GraphicsSetting />
+        </div>
         <div className={styles.sheetFoot}>
           <button type="button" className={styles.sheetClear} onClick={clearAll} disabled={activeCount === 0}>
             Clear all
@@ -473,12 +468,22 @@ function ClaimTable({ rows }: { rows: ClaimListItem[] }) {
                 </td>
                 <td className={styles.num}>{c.usedInCount}</td>
                 <td className={styles.num}>{c.raterCount}</td>
-                <td className={styles.num}>{c.agreePct === null ? "—" : `${c.agreePct}%`}</td>
-                <td className={styles.num}>{c.wellConstructedPct === null ? "—" : `${c.wellConstructedPct}%`}</td>
+                <td className={styles.num}>
+                  <ResultsGate claimId={c.id} instead="Hidden">
+                    {c.agreePct === null ? "—" : `${c.agreePct}%`}
+                  </ResultsGate>
+                </td>
+                <td className={styles.num}>
+                  <ResultsGate claimId={c.id} instead="Hidden">
+                    {c.wellConstructedPct === null ? "—" : `${c.wellConstructedPct}%`}
+                  </ResultsGate>
+                </td>
                 <td>
-                  <span title={QUADRANT_COPY[quadrant]} className={styles.quadrant}>
-                    {quadrant.charAt(0) + quadrant.slice(1).toLowerCase()}
-                  </span>
+                  <ResultsGate claimId={c.id} instead="Hidden">
+                    <span title={QUADRANT_COPY[quadrant]} className={styles.quadrant}>
+                      {quadrant.charAt(0) + quadrant.slice(1).toLowerCase()}
+                    </span>
+                  </ResultsGate>
                 </td>
                 <td className={styles.tdStatus}>{status || "—"}</td>
               </tr>

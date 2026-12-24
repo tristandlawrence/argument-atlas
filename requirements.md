@@ -12,7 +12,7 @@ This is the single source of truth for the product. Sections are marked **(build
 
 **Revision note, 24 December 2026 (design review).** The debate page becomes a **weighing sheet**: arguments sit in rows by strength with the two sides facing each other, and they move above the background. The homepage leads with the debates. Phones get a bottom tab bar, both sides of the argument at once with a swipe to zoom in on either, and touch-sized controls. Text has a 12px floor and muted text is darkened to meet contrast, which adds two ink tokens to the palette.
 
-**Revision note, 24 December 2026 (design review, second part).** The claims list, graph, sign-in, account and edit screens are redrawn. The homepage becomes a carousel of lists, and claims become cards. The claims browser shows 20 at a time, with a plain list of filters on a desktop and a sheet on phones. The graph gives each debate its own region, can be zoomed, and opens a claim's details in place. Sign-in puts the email form first and shows only the providers that work, which reverses the earlier rule to show the others as "coming soon". The edit panel warns before losing changes and says whether a save worked.
+**Revision note, 24 December 2026 (design review, second part).** The claims list, graph, sign-in, account and edit screens are redrawn. The homepage becomes a carousel of lists, and claims become cards. The claims browser shows 20 at a time, with a plain list of filters on a desktop and a sheet on phones. The graph gives each debate its own region, can be zoomed, and opens a claim's details in place. Sign-in puts the email form first and shows only the providers that work, which reverses the earlier rule to show the others as "coming soon". Cards draw arguments as documents and raters as people, and hide ratings from signed-in people until they vote. The edit panel warns before losing changes and says whether a save worked.
 
 ---
 
@@ -370,15 +370,24 @@ Never use colour alone to carry the supports/contradicts distinction — the rel
 
 Two pages, two jobs.
 
-**`/` is the front door.** A short lede, then a **carousel of lists**. The debates are the first list and the recommended slices are the others, each a tab with its count. One list is open at a time, with the edges of the lists on either side always showing, and it goes round in a loop. Readers move with the tabs, arrows, a swipe, or by choosing an edge. It never turns by itself. Each list shows up to six cards and links to the rest in the claims browser. The open list is kept in the URL (`list`), so going back returns to it. Debates with a confident live question come first; the slices are ordered by rater count.
+**`/` is the front door.** A short lede, then a **carousel of lists**. The debates are the first list and the recommended slices are the others, each a tab with its count. One list is open at a time, with the edges of the lists on either side always showing, and it goes round in a loop. Readers move with the tabs, arrows, a swipe, or by choosing an edge. It never turns by itself. Each list shows up to six cards and, when there are more, ends with **See more like this**, which opens the same list in the claims browser at the first claim not already shown. The open list is kept in the URL (`list`), so going back returns to it. Every list is ordered by rater count, as in the claims browser, so one carries on where the other stops.
 
-**The claim card** is the same on the homepage and in the claims browser, and the whole card is a link. It shows the type (with the graph's marks, and how strong the evidence is for a Fact), the topic, the title, the claim it turns on if it has one, and ratings as a number of people ("7 of 17 agree") because few claims have enough raters for a percentage to mean much. A claim used in an argument says what it is for or against, and how strongly, because most claims have nothing beneath them. A claim with arguments also shows them as **marks**, one bar per argument, for on the left and against on the right, taller for stronger. The marks show how the case is built, not who is winning, and the counts are always printed beside them. Debates carry a heavy top rule.
+**The claim card** is the same on the homepage and in the claims browser, and the whole card is a link. It shows the type (with the graph's marks, and how strong the evidence is for a Fact), the topic, the title, and the claim it turns on if it has one. A claim used in an argument says what it is for or against, and how strongly, because most claims have nothing beneath them. Debates carry a heavy top rule.
+
+A card can carry two graphics, both the same way round, with for and agree on the left of a centre line:
+
+- **Arguments** are small documents, one each, green for and red against, taller for stronger, labelled "5 arguments for" and "5 arguments against". They show how the case is built, not who is winning.
+- **Raters** are people, one each up to 20 and ten in proportion beyond that, filled in if they think the claim is well made. They are counted, not given as a percentage, because few claims have enough raters for one to mean much. They are never red or green: those colours say which side an argument is on, and someone can agree with an argument against.
+
+Each graphic shows when it is interesting: arguments when there are two or more, raters when there are at least five and either 30 to 70% agree or agreement and "well made" are 25 points or more apart. Otherwise the card says the same thing in words. Readers can choose **Always** or **Never** instead, and the choice is remembered on that device.
 
 The slices are not editorial picks; each is derived from a principle already in this document:
 
 | Slice | Filter | Comes from |
 | --- | --- | --- |
+| Active debates | debate roots | a debate is where a reader starts |
 | The questions themselves | claims that are a marked question | The crux is a claim, not a paragraph |
+| Well made, still divided | Divided quadrant | "compelling" is saved for 75% agreement |
 | Well made, unpersuasive | Steelman quadrant | the quadrant called uniquely valuable |
 | Facts that need sources | Fact with weak or no evidence | evidence discipline |
 | Nobody has rated these | zero raters | rating comes after reading |
@@ -389,14 +398,14 @@ The slices are not editorial picks; each is derived from a principle already in 
 
 Slices with no members are hidden rather than shown empty.
 
-**`/claims` is the browser.** Every classification the product uses is a filter, nothing is ever ordered by agreement, and two presentations share the same state:
+**`/claims` is the browser, titled All claims.** The homepage's lists sit at the top of its filters. A list is only a set of filters, so choosing one sets them, and the page takes that list's name and description until they change. Every classification the product uses is a filter, nothing is ever ordered by agreement, and two presentations share the same state:
 
 - **Cards**, two across on a desktop. It shows 20 claims and a **Show more** button, and the number shown is kept in the URL so going back returns to the same place. Beside them is a rail of filters, one option to a line with its count: topic, type, evidence, how it rates (the quadrants plus Unrated), and status (debate root, argument, has a live question, is the question, contested, used elsewhere, not yet rated). Each filter that is on also sits above the cards, where it can be removed on its own.
 - On phones **Filter** and **Sort** sit beside the search box and give way to it while someone is typing. Filter opens a sheet, which closes with a button saying how many claims match. The row stays at the top while scrolling. Phones always get the cards, not the table.
 - The count and the order are said once, together: "87 claims sorted by most rated".
 - **Table** for a compact view: one row per claim with type, topics, evidence, for, against, used in, raters, agree, well made, quadrant and status columns, and the same filters as a row of dropdowns above it.
 - A title search (client-side, a stopgap until Phase 3 search) and sorts of most rated, most argued, newest and A to Z.
-- Filter state is mirrored into the URL (`view`, `q`, `tag`, `type`, `evidence`, `quadrant`, `status`, `sort`, `show`, comma-separated where multiple), which is how the homepage's slices and any shared link work.
+- Filter state is mirrored into the URL (`view`, `q`, `tag`, `type`, `evidence`, `quadrant`, `status`, `sort`, `show`, comma-separated where multiple; `from` sets where to start and is then dropped), which is how the homepage's slices and any shared link work.
 
 **"Turns on" has a threshold.** A debate card shows the claim it turns on only when the contentious mark is current (not review-due) and the question claim has at least five raters (`TURNS_ON_MIN_RATERS`). Below that the line is withheld rather than shown with false confidence; the debate still appears, after those that have one. The claim page applies the same rule to its **What it turns on** box. Phase 2 replaces this heuristic with the derived contentious signal.
 
@@ -521,6 +530,7 @@ Nothing in the shipped build specifies how supports and contradicts are ordered 
 
 "Rating comes after reading" is a core principle, and the hover card currently shows agreement percentages on every child claim before the reader has opened it. Seeing 70% agreement before reading anchors the vote. From Phase 2:
 
+- **Shipped for cards and the claims table:** signed-in people see only how many have rated a claim until they have rated it themselves. Which claims they have rated comes from their session (`GET /my-votes`), never from `x-voter-id`. Lists and filters built on ratings, such as "Well made, still divided", still give away roughly how a claim rates.
 - On a claim's own page, the score bars and plot beside the vote control are shown **after** the viewer has voted on that claim, or on request via a "Show results first" link that is remembered per viewer.
 - In hover cards and rows, the miniature plot and score bars are shown as now **but without the numeric percentages** until the viewer has voted on that claim. The rater count is always shown.
 - Unauthenticated viewers, who cannot vote, see everything. The anchoring concern applies to votes, not to reading.

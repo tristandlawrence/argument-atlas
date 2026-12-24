@@ -148,6 +148,8 @@ claimsRouter.get("/claims", async (req, res) => {
       const raterCount = c.votes.length;
       const agreePct = raterCount ? Math.round((c.votes.filter((v) => v.agree).length / raterCount) * 100) : null;
       const wellPct = raterCount ? Math.round((c.votes.filter((v) => v.wellConstructed).length / raterCount) * 100) : null;
+      // Who agrees and who thinks it well made are only interesting together, which two percentages can't show.
+      const people = (agree: boolean, well: boolean) => c.votes.filter((v) => v.agree === agree && v.wellConstructed === well).length;
       const contentious = c.arguedBy.find((a) => a.contentiousAsOf);
       return {
         id: c.id,
@@ -162,6 +164,7 @@ claimsRouter.get("/claims", async (req, res) => {
         raterCount,
         agreePct,
         wellConstructedPct: wellPct,
+        raters: { agreeWell: people(true, true), agreePoor: people(true, false), disagreeWell: people(false, true), disagreePoor: people(false, false) },
         supportsCount: c.arguedBy.filter((a) => a.relation === "SUPPORTS").length,
         contradictsCount: c.arguedBy.filter((a) => a.relation === "CONTRADICTS").length,
         usedInCount: c._count.usedIn,

@@ -120,6 +120,9 @@ export type ClaimDetail = {
   revisions: Revision[];
 };
 
+/** Everyone who rated a claim, by whether they agree and whether they think it well made. */
+export type Raters = { agreeWell: number; agreePoor: number; disagreeWell: number; disagreePoor: number };
+
 export type ClaimListItem = {
   id: string;
   slug: string;
@@ -133,6 +136,7 @@ export type ClaimListItem = {
   raterCount: number;
   agreePct: number | null;
   wellConstructedPct: number | null;
+  raters: Raters;
   supportsCount: number;
   contradictsCount: number;
   usedInCount: number;

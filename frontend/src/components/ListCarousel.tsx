@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import styles from "./ListCarousel.module.css";
 
-export type Slide = { key: string; title: string; blurb: string; count: number; shown: number; href: string; cards: ReactNode };
+export type Slide = { key: string; title: string; blurb: string; count: number; more: string | null; cards: ReactNode };
 
 const SWIPE = 50;
 /** One trackpad swipe sends events for about this long, and should turn one page. */
@@ -154,9 +154,9 @@ export function ListCarousel({ slides }: { slides: Slide[] }) {
               <div role="tabpanel" id={`list-${s.key}`} aria-labelledby={`tab-${s.key}`} inert={place !== 0}>
                 <p className={styles.blurb}>{s.blurb}</p>
                 <div className={styles.cards}>{s.cards}</div>
-                {s.count > s.shown && (
-                  <Link href={s.href} className={styles.all}>
-                    See all {s.count}
+                {s.more && (
+                  <Link href={s.more} scroll={false} className={styles.more}>
+                    See more like this
                   </Link>
                 )}
               </div>

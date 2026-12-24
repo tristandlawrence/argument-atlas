@@ -1,5 +1,6 @@
 import type { ChallengeKind, ClaimDetail, ClaimListItem, ConnectionStrength, GraphData, VoiceStance } from "./types";
 import { authClient } from "./authClient";
+import { noteVote } from "./myVotes";
 import { DATA_URL, IS_STATIC } from "./static";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
@@ -60,13 +61,15 @@ export async function fetchClaim(idOrSlug: string): Promise<ClaimDetail | null> 
 
 export async function voteClaim(claimId: string, agree: boolean, wellConstructed: boolean) {
   if (IS_STATIC) return READ_ONLY;
-  return json(
+  const vote = await json(
     await fetch(`${API_URL}/claims/${claimId}/vote`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-voter-id": await getVoterId() },
       body: JSON.stringify({ agree, wellConstructed }),
     })
   );
+  noteVote(claimId);
+  return vote;
 }
 
 export async function voteStrength(connectionId: string, value: ConnectionStrength) {

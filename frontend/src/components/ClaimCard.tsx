@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArgumentMarks } from "./ArgumentMarks";
-import type { CardClaim } from "@/lib/claimCards";
+import { RaterMarks } from "./RaterMarks";
+import { ResultsGate } from "./ResultsGate";
+import { isCaseInteresting, isRatingInteresting, type CardClaim } from "@/lib/claimCards";
 import { EVIDENCE_LABEL, QUADRANT_COPY, STRENGTH_LABEL, TYPE_LABEL } from "@/lib/copy";
 import { quadrantOf, showTurnsOn } from "@/lib/types";
 import styles from "./ClaimCard.module.css";
@@ -15,7 +17,8 @@ export function ClaimCard({ c }: { c: CardClaim }) {
   const quadrant = quadrantOf(c);
   const role = c.arguesIn[0];
   // Few claims have enough raters for a percentage to mean much, so say how many people that is.
-  const agree = Math.round(((c.agreePct ?? 0) * c.raterCount) / 100);
+  const agree = c.raters.agreeWell + c.raters.agreePoor;
+  const people = `${c.raterCount} ${c.raterCount === 1 ? "person has" : "people have"} rated this`;
 
   return (
     <article className={styles.card} data-debate={c.isRoot || undefined}>
@@ -44,11 +47,34 @@ export function ClaimCard({ c }: { c: CardClaim }) {
             {c.arguesIn.length > 1 && <span className={styles.more}> and {c.arguesIn.length - 1} more</span>}
           </p>
         )}
-        {c.args.length > 0 && <ArgumentMarks args={c.args} compact={!c.isRoot} />}
-        <p className={styles.stats}>
-          <span>{c.raterCount > 0 ? `${agree} of ${c.raterCount} agree` : "Not yet rated"}</span>
-          {c.raterCount > 0 && <span title={QUADRANT_COPY[quadrant]}>{sentence(quadrant)}</span>}
-        </p>
+        {c.args.length > 0 && (
+          <div data-quiet={!isCaseInteresting(c) || undefined} className={styles.graphic}>
+            <div className={styles.figure}>
+              <ArgumentMarks args={c.args} />
+            </div>
+            <p className={styles.words}>
+              {c.supportsCount} {c.supportsCount === 1 ? "argument" : "arguments"} for, {c.contradictsCount} against
+            </p>
+          </div>
+        )}
+        {c.raterCount === 0 ? (
+          <p className={styles.stats}>Not yet rated</p>
+        ) : (
+          <ResultsGate claimId={c.id} instead={<p className={styles.stats}>{people}</p>}>
+            <div data-quiet={!isRatingInteresting(c) || undefined} className={styles.graphic}>
+              <div className={styles.figure}>
+                <RaterMarks raters={c.raters} />
+              </div>
+              <p className={styles.stats}>
+                <span className={styles.words}>
+                  {agree} of {c.raterCount} agree
+                </span>
+                <span className={styles.figure}>{people}</span>
+                <span title={QUADRANT_COPY[quadrant]}>{sentence(quadrant)}</span>
+              </p>
+            </div>
+          </ResultsGate>
+        )}
       </div>
     </article>
   );

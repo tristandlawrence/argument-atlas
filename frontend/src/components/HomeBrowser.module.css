@@ -24,6 +24,11 @@
   letter-spacing: -0.015em;
 }
 
+.sub {
+  margin-top: 4px;
+  color: var(--text-2);
+}
+
 .scope {
   display: flex;
   border: 1px solid var(--text);
@@ -195,6 +200,10 @@
   border-bottom: 1px solid var(--text-3);
 }
 
+.setting {
+  margin-left: auto;
+}
+
 .active {
   min-height: 32px;
   padding: 0 10px;
@@ -217,6 +226,10 @@
 .empty {
   padding: 32px 0;
   color: var(--text-2);
+}
+
+.list > li {
+  scroll-margin-top: 16px;
 }
 
 .list {
@@ -371,7 +384,8 @@
   .scope,
   .filters,
   .tableView,
-  .sortLabel {
+  .sortLabel,
+  .setting {
     display: none;
   }
 
@@ -430,6 +444,10 @@
     display: inline;
     font-weight: 400;
     color: var(--text-2);
+  }
+
+  .list > li {
+    scroll-margin-top: 78px;
   }
 
   .list {

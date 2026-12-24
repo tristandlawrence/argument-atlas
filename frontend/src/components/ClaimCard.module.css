@@ -145,3 +145,30 @@
   padding-top: 10px;
   border-top: 1px solid var(--rule);
 }
+
+/* A graphic has a version in words. Which one shows depends on whether it is interesting, unless the reader has
+   asked for always or never (see GraphicsSetting). */
+.graphic {
+  display: grid;
+  gap: 12px;
+}
+
+.words {
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.graphic:not([data-quiet]) .words,
+.graphic[data-quiet] .figure {
+  display: none;
+}
+
+:global(html[data-graphics='always']) .graphic .figure,
+:global(html[data-graphics='never']) .graphic .words {
+  display: block;
+}
+
+:global(html[data-graphics='always']) .graphic .words,
+:global(html[data-graphics='never']) .graphic .figure {
+  display: none;
+}

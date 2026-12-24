@@ -5,13 +5,13 @@ import styles from "./Marks.module.css";
 const SAMPLE = 10;
 
 /**
- * Who rated a claim, on one line: agree in green on the left, disagree in red on the right, and anyone in between in
- * grey in the middle. People are paler if they don't rate it well made. The graph (TwoAxisPlot) says how strongly.
+ * Who rated a claim, on one line: disagree in red on the left, agree in green on the right, and anyone in between in
+ * grey in the middle. People are paler if they don't rate it well made. That is the same way round as the graph (TwoAxisPlot), which says how strongly.
  */
 export function RaterMarks({ positions }: { positions: Position[] }) {
   const people = (side: (agree: number) => boolean, well: boolean) =>
     positions.filter((p) => side(p.agree) && p.well >= 4 === well).reduce((n, p) => n + p.count, 0);
-  const counts = [agrees, neither, disagrees].flatMap((side) => [people(side, true), people(side, false)]);
+  const counts = [disagrees, neither, agrees].flatMap((side) => [people(side, true), people(side, false)]);
   const total = counts.reduce((a, b) => a + b, 0);
   const pct = (i: number) => Math.round(((counts[i] + counts[i + 1]) / total) * 100);
   const drawn = total > SAMPLE ? sample(counts, total) : counts;
@@ -24,17 +24,17 @@ export function RaterMarks({ positions }: { positions: Position[] }) {
 
   return (
     <div className={styles.raters}>
-      <span className={`${styles.label} ${styles.supportsInk}`} title="Agree">
+      <span className={`${styles.label} ${styles.contradictsInk}`} title="Disagree">
         {pct(0)}%
       </span>
-      <span className={`${styles.side} ${styles.left} ${styles.supports}`}>{row(0, "Agrees")}</span>
+      <span className={`${styles.side} ${styles.left} ${styles.contradicts}`}>{row(0, "Disagrees")}</span>
       {drawn[2] + drawn[3] > 0 ? (
         <span className={`${styles.side} ${styles.neither}`}>{row(2, "In between")}</span>
       ) : (
         <span className={styles.line} />
       )}
-      <span className={`${styles.side} ${styles.contradicts}`}>{row(4, "Disagrees")}</span>
-      <span className={`${styles.label} ${styles.contradictsInk}`} title="Disagree">
+      <span className={`${styles.side} ${styles.supports}`}>{row(4, "Agrees")}</span>
+      <span className={`${styles.label} ${styles.supportsInk}`} title="Agree">
         {pct(4)}%
       </span>
     </div>

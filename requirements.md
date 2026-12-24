@@ -377,7 +377,7 @@ Two pages, two jobs.
 A card can carry two graphics:
 
 - **Arguments** are small documents, one each, green for and red against, taller for stronger, with for on the left of a centre line and against on the right, labelled "5 arguments for" and "5 arguments against". They show how the case is built, not who is winning.
-- **Raters** are the graph: one dot per person, placed by their two answers, red behind disagree and green behind agree, with the share of each beneath. On the phone summary, where there is no room for it, they are a row of people: green for agree, red for disagree and grey for in between, paler if they don't rate the claim well made, with the percentages at either end. Up to ten raters are drawn one each; past that ten people stand for everyone, so the row never outgrows the card.
+- **Raters** are the graph: one dot per person, placed by their two answers, red behind disagree and green behind agree, with the share of each beneath. On the phone summary, where there is no room for it, they are a row of people, the same way round as the graph: red for disagree on the left, green for agree on the right and grey for in between, paler if they don't rate the claim well made, with the percentages at either end. Up to ten raters are drawn one each; past that ten people stand for everyone, so the row never outgrows the card.
 
 Each graphic shows when it is interesting: arguments when there are two or more, raters when there are at least five and either 30 to 70% agree or agreement and "well made" are 25 points or more apart. Otherwise the card says the same thing in words. Readers can choose **Always** or **Never** instead, and the choice is remembered on that device.
 

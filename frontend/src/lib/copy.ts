@@ -85,7 +85,8 @@ export const CONTENTIOUS_REVIEW_TOOLTIP =
   "This was marked as where the debate turns more than 90 days ago and is due for review. It may no longer be the live question.";
 
 export const QUADRANT_COPY: Record<string, string> = {
-  COMPELLING: "Most raters agree and judge it well made: the consensus pick.",
+  COMPELLING: "At least 75% of raters agree and most judge it well made: the consensus pick.",
+  DIVIDED: "Judged well made, and between half and three quarters of raters agree. Short of consensus.",
   STEELMAN: "Well made but did not move most raters. The quadrant most useful for understanding the other side.",
   PARTISAN: "Most raters agree but judge it poorly made. Popular, weakly argued.",
   WEAK: "Few agree and few think it well made. No label needed; the score is the signal.",

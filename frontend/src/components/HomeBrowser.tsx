@@ -30,7 +30,7 @@ export type BrowserState = {
 
 const TYPES = ["FACT", "OPINION", "VALUE", "PROPOSAL"];
 const EVIDENCE = ["STRONG", "MODERATE", "WEAK", "NONE"];
-const QUADRANTS: Quadrant[] = ["COMPELLING", "STEELMAN", "PARTISAN", "WEAK", "UNRATED"];
+const QUADRANTS: Quadrant[] = ["COMPELLING", "DIVIDED", "STEELMAN", "PARTISAN", "WEAK", "UNRATED"];
 const STATUS: { key: string; label: string; tip: string }[] = [
   { key: "ROOT", label: "DEBATE ROOT", tip: "A claim with arguments beneath it and nothing above: the top of a debate." },
   { key: "ARGUMENT", label: "ARGUMENT", tip: "A claim that argues for or against something else." },

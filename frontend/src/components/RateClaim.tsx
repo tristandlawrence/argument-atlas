@@ -4,7 +4,7 @@ import { useState } from "react";
 import { TwoAxisPlot } from "./TwoAxisPlot";
 import { voteClaim, voteVoice } from "@/lib/api";
 import { IS_STATIC } from "@/lib/static";
-import type { Voice, VoteStats } from "@/lib/types";
+import { quadrantOf, type Voice, type VoteStats } from "@/lib/types";
 import styles from "./RateClaim.module.css";
 
 const STANCE: Record<Voice["stance"], { label: string; color: string }> = {
@@ -94,7 +94,7 @@ export function RateClaim({
         </div>
 
         <div>
-          <TwoAxisPlot dots={votes.scatter} voices={voices} variant="full" />
+          <TwoAxisPlot dots={votes.scatter} voices={voices} variant="full" compelling={quadrantOf(votes) === "COMPELLING"} />
           <div className={styles.statsRow}>
             <span>
               <strong>{votes.agreePct === null ? "—" : `${votes.agreePct}%`}</strong> agree

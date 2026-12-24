@@ -7,11 +7,14 @@ export function TwoAxisPlot({
   dots,
   voices = [],
   variant = "full",
+  compelling = false,
 }: {
   dots: { left: number; top: number }[];
   /** Rated voices appear as rings at their aggregate position. Full variant only. */
   voices?: Voice[];
   variant?: "mini" | "full";
+  /** Names the top-right corner "Compelling", which a claim has to earn; each dot there is only one persuaded rater. */
+  compelling?: boolean;
 }) {
   const dotSize = variant === "mini" ? 5 : 7;
   const placed = variant === "full" ? voices.filter((v) => v.plot) : [];
@@ -33,7 +36,7 @@ export function TwoAxisPlot({
           {variant === "full" && (
             <>
               <span className={`${styles.corner} ${styles.cornerTL}`}>STEELMAN</span>
-              <span className={`${styles.corner} ${styles.cornerTR}`}>COMPELLING</span>
+              <span className={`${styles.corner} ${styles.cornerTR}`}>{compelling ? "COMPELLING" : "PERSUADED"}</span>
               <span className={`${styles.corner} ${styles.cornerBL}`}>WEAK</span>
               <span className={`${styles.corner} ${styles.cornerBR}`}>PARTISAN</span>
             </>

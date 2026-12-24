@@ -122,12 +122,7 @@
   box-sizing: content-box;
   width: 100%;
   height: calc((var(--s) + var(--in) * (var(--b) - var(--s)) - var(--out) * (var(--s) - 40)) * 1px);
-  min-height: 0;
-  padding: 0;
   overflow: hidden;
-  text-align: left;
-  font: inherit;
-  color: inherit;
   background: var(--surface);
   border: 0 solid var(--hue);
 }
@@ -139,6 +134,7 @@
   inset: 0;
   background: var(--hue);
   opacity: calc(var(--out) * 0.22);
+  pointer-events: none;
 }
 
 .small,
@@ -158,11 +154,16 @@
 
 .small {
   width: var(--half);
-  min-height: 40px;
+  min-height: 44px;
   padding: 10px;
+  font-family: inherit;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.35;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: none;
   hyphens: auto;
   -webkit-hyphens: auto;
   opacity: calc((0.5 - var(--in)) * 7 - var(--out) * 9);
@@ -171,35 +172,110 @@
 
 .big {
   width: var(--full);
-  padding: 14px 16px 16px;
   opacity: calc((var(--in) - 0.36) * 7);
   transform: scale(calc(0.6 + var(--in) * 0.4));
 }
 
+.detail {
+  padding: 14px 16px 16px;
+}
+
 .bigTitle {
-  display: block;
+  margin: 0;
   font-family: var(--font-serif);
   font-size: 20px;
   font-weight: 600;
   line-height: 1.25;
 }
 
-.summary {
-  display: block;
-  margin: 8px 0 10px;
-  font-size: 16px;
-  line-height: 1.45;
+.bigTitle a {
+  color: var(--text);
 }
 
 .meta {
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.meta > * {
+  margin-left: 0;
+}
+
+.body {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.scores {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.bars {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.plot {
+  flex: 0 0 72px;
+}
+
+.quiet {
   font-size: 14px;
   color: var(--text-2);
 }
 
-.marks {
+.block {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule-soft);
+}
+
+.label {
+  margin: 0 0 6px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.weight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.weightLabel {
+  flex: 0 0 76px;
+}
+
+.track {
+  flex: 1;
+}
+
+.fill {
   display: block;
-  margin-left: -8px;
+  background: var(--hue);
+}
+
+.rate {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
+  background: none;
+  border: 1px solid var(--primary);
 }
 
 .live {

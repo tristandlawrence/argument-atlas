@@ -420,7 +420,7 @@ The former "Debates" scope was really "proposals that are contentious", so it be
 - Rated **on the connection, not the claim** — the same claim can be decisive in one debate and tangential in another. The rating is per parent–child pair.
 - Rendered in list rows as a horizontal bar whose **thickness** encodes the value: decisive 7px, relevant 4px (65% opacity), tangential 2px (40% opacity). Bar colour follows the relation.
 - **Weighing sheet** *(shipped)*: on the claim page, arguments sit in rows by strength (decisive, relevant, tangential), supports and contradicts facing each other, with the thickness drawn as each card's top edge. A side with nothing at a strength says so, because the gap is information. A strength neither side uses is left out.
-- **On phones both sides show by default**, side by side, with every title in full and no side preferred. Swiping right zooms in on what supports the claim and left on what contradicts it: that side's cards grow into summaries (title, one-line description, type and scores) while the other side folds to its coloured card edges at the screen's edge, still in view and in order. One swipe moves one step, so the way across is always through both sides. Tapping a card or a heading does the same as a swipe, the card under the finger keeps its place on screen, and the movement is skipped when the reader asks for reduced motion.
+- **On phones both sides show by default**, side by side, with every title in full and no side preferred. Swiping right zooms in on what supports the claim and left on what contradicts it: that side's cards grow to hold everything the desktop hover card shows (body, type, evidence, scores, miniature plot, what argues for and against it, and how raters weigh it, with the voting controls behind **Rate how much it does**) while the other side folds to its coloured card edges at the screen's edge, still in view and in order. One swipe moves one step, so the way across is always through both sides. Tapping a card or a heading does the same as a swipe, the card under the finger keeps its place on screen as cards change height, and the movement is skipped when the reader asks for reduced motion.
 - The same 7/4/2px thicknesses are reused for the distribution bars inside the hover card, so the row mark and the chart are one visual language.
 - **No standalone legend.** The explanation lives in the hover card attached to the bar it describes.
 
@@ -469,7 +469,7 @@ Two labelled bands, answering two different questions:
 
 The two bands must remain visually distinct. Their job is to keep apart "is this claim any good?" and "how much does it do for the claim it's attached to?" — these are independent judgements and the UI must never blur them.
 
-**Mobile** *(build status: `useIsNarrow` fallback shipped)* — hover cards fall back to tap-to-expand inline instead of a floating card on touch/narrow viewports; the weighing sheet has its own swipe layout (see Connection strength), and a zoomed argument opens its card on tap. The inline card leaves out the miniature plot and the claim's own arguments, which are one tap away on its page.
+**Mobile** *(build status: `useIsNarrow` fallback shipped)* — hover cards fall back to tap-to-expand inline instead of a floating card on touch/narrow viewports; the weighing sheet has its own swipe layout (see Connection strength), where zooming in shows the card's contents without a further tap. Where rows still open an inline card (Where this claim is used), it leaves out the miniature plot and the claim's own arguments, which are one tap away on its page.
 
 **Accessibility:** everything on hover must also work on keyboard focus and tap.
 
@@ -535,7 +535,8 @@ A **voice** is a public piece that makes the argument: an op-ed, explainer, spee
 ### Scatterplot (results view) **(build status: shipped)**
 
 - X-axis: agreement · Y-axis: quality — **both axes must be labelled**
-- Quadrant overlay: **Compelling** (high/high, consensus pick), **Steelman** (low agreement/high quality — well-argued but didn't move people, uniquely valuable for policy analysis), **Partisan** (high agreement/low quality), **Weak** (low/low — broadly dismissed, no special label or moderation action; the score is the signal)
+- Quadrant overlay: **Compelling** (at least 75% agree and most judge it well made, the consensus pick), **Divided** (well made, with 50 to 74% agreeing: short of consensus), **Steelman** (low agreement/high quality — well-argued but didn't move people, uniquely valuable for policy analysis), **Partisan** (high agreement/low quality), **Weak** (low/low — broadly dismissed, no special label or moderation action; the score is the signal)
+- On a claim's own plot each dot is one rater, so the top-right corner reads **Persuaded** and only becomes **Compelling** when the claim meets the 75% rule
 - Rater count appears exactly once per page, in the stats row beneath the plot
 - A miniature, cached version of the same plot appears on hover cards and rows without a live fetch
 

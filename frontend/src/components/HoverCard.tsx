@@ -23,16 +23,6 @@ export function HoverCard({
 }) {
   const claim = row.claimItself;
 
-  async function cast(value: "DECISIVE" | "RELEVANT" | "TANGENTIAL") {
-    await voteStrength(row.connectionId, value);
-    onMutated();
-  }
-
-  async function challenge(kind: ChallengeKind) {
-    await challengeConnection(row.connectionId, kind);
-    onMutated();
-  }
-
   return (
     <div className={inline ? styles.cardInline : styles.card}>
       <div className={styles.bandOne}>
@@ -59,27 +49,7 @@ export function HoverCard({
         {!inline && claim.ownArguments.length > 0 && (
           <div className={styles.ownArgs}>
             <div className={styles.ownArgsLabel}>WHAT ARGUES FOR AND AGAINST IT</div>
-            {claim.ownArguments.map((arg, i) => (
-              <div className={styles.ownArgRow} key={i}>
-                <span style={{ width: 20, flexShrink: 0, display: "flex", alignItems: "center" }}>
-                  <span
-                    style={{
-                      width: "100%",
-                      height: arg.weight,
-                      opacity: arg.opacity,
-                      background: arg.relation === "SUPPORTS" ? "var(--supports)" : "var(--contradicts)",
-                    }}
-                  />
-                </span>
-                <span
-                  className={styles.ownArgLabel}
-                  style={{ color: arg.relation === "SUPPORTS" ? "var(--supports-ink)" : "var(--contradicts-ink)" }}
-                >
-                  {arg.label}
-                </span>
-                <span className={styles.ownArgText}>{arg.text}</span>
-              </div>
-            ))}
+            <OwnArguments args={claim.ownArguments} />
           </div>
         )}
         <Link href={`/claim/${claim.slug}`} className={styles.readMore}>
@@ -87,58 +57,104 @@ export function HoverCard({
         </Link>
       </div>
 
-      <div className={styles.bandTwo}>
-        <div className={styles.bandTwoHeader}>
+      <RelationBand row={row} onMutated={onMutated} />
+    </div>
+  );
+}
+
+/** What argues for and against the claim, one line each. */
+export function OwnArguments({ args }: { args: ConnectionRow["claimItself"]["ownArguments"] }) {
+  return (
+    <>
+      {args.map((arg, i) => (
+        <div className={styles.ownArgRow} key={i}>
+          <span style={{ width: 20, flexShrink: 0, display: "flex", alignItems: "center" }}>
+            <span
+              style={{
+                width: "100%",
+                height: arg.weight,
+                opacity: arg.opacity,
+                background: arg.relation === "SUPPORTS" ? "var(--supports)" : "var(--contradicts)",
+              }}
+            />
+          </span>
           <span
-            className={styles.relationSentence}
-            style={{ color: row.relation === "SUPPORTS" ? "var(--supports-ink)" : "var(--contradicts-ink)" }}
+            className={styles.ownArgLabel}
+            style={{ color: arg.relation === "SUPPORTS" ? "var(--supports-ink)" : "var(--contradicts-ink)" }}
           >
-            {row.relationSentence}
+            {arg.label}
           </span>
-          <span className={styles.howStrongly}>
-            {row.contentious && (
-              <span className={styles.cruxTag} title={row.contentious.reviewDue ? "Marked as where the debate turns; due for review" : "Where the debate currently turns"}>
-                {row.contentious.reviewDue ? "CONTENTIOUS? · REVIEW" : `CONTENTIOUS · ${row.contentious.label}`}
-              </span>
-            )}
-            RATE HOW IT RELATES
-          </span>
+          <span className={styles.ownArgText}>{arg.text}</span>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          {row.strengthDistribution.map((d) => (
-            <div className={styles.distRow} key={d.value}>
-              <Term
-                tooltip={row.strengthDefinitions[d.value.toLowerCase() as "decisive" | "relevant" | "tangential"]}
-                placement="above"
-                className={styles.distLabel}
-              >
-                {d.label}
-              </Term>
-              <div className={styles.distTrack}>
-                <div
-                  style={{
-                    width: `${d.pct ?? 0}%`,
-                    height: d.weight,
-                    background: row.relation === "SUPPORTS" ? "var(--supports)" : "var(--contradicts)",
-                  }}
-                />
-              </div>
-              <span className={styles.distCount}>{d.count}</span>
-              <button type="button" className={styles.voteButton} disabled={IS_STATIC} onClick={() => cast(d.value)}>
-                Vote
-              </button>
+      ))}
+    </>
+  );
+}
+
+/** How much the claim does for its parent: the strength votes, and the controls to cast one. */
+export function RelationBand({ row, onMutated }: { row: ConnectionRow; onMutated: () => void }) {
+  async function cast(value: "DECISIVE" | "RELEVANT" | "TANGENTIAL") {
+    await voteStrength(row.connectionId, value);
+    onMutated();
+  }
+
+  async function challenge(kind: ChallengeKind) {
+    await challengeConnection(row.connectionId, kind);
+    onMutated();
+  }
+
+  return (
+    <div className={styles.bandTwo}>
+      <div className={styles.bandTwoHeader}>
+        <span
+          className={styles.relationSentence}
+          style={{ color: row.relation === "SUPPORTS" ? "var(--supports-ink)" : "var(--contradicts-ink)" }}
+        >
+          {row.relationSentence}
+        </span>
+        <span className={styles.howStrongly}>
+          {row.contentious && (
+            <span className={styles.cruxTag} title={row.contentious.reviewDue ? "Marked as where the debate turns; due for review" : "Where the debate currently turns"}>
+              {row.contentious.reviewDue ? "CONTENTIOUS? · REVIEW" : `CONTENTIOUS · ${row.contentious.label}`}
+            </span>
+          )}
+          RATE HOW IT RELATES
+        </span>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        {row.strengthDistribution.map((d) => (
+          <div className={styles.distRow} key={d.value}>
+            <Term
+              tooltip={row.strengthDefinitions[d.value.toLowerCase() as "decisive" | "relevant" | "tangential"]}
+              placement="above"
+              className={styles.distLabel}
+            >
+              {d.label}
+            </Term>
+            <div className={styles.distTrack}>
+              <div
+                style={{
+                  width: `${d.pct ?? 0}%`,
+                  height: d.weight,
+                  background: row.relation === "SUPPORTS" ? "var(--supports)" : "var(--contradicts)",
+                }}
+              />
             </div>
-          ))}
-        </div>
-        <div className={styles.challengeRow}>
-          <span className={styles.challengeLabel}>Or say it is misplaced:</span>
-          <button type="button" className={styles.challengeButton} disabled={IS_STATIC} onClick={() => challenge("NOT_RELEVANT")}>
-            Doesn&rsquo;t belong here{row.challenges.notRelevant > 0 ? ` · ${row.challenges.notRelevant}` : ""}
-          </button>
-          <button type="button" className={styles.challengeButton} disabled={IS_STATIC} onClick={() => challenge("WRONG_DIRECTION")}>
-            Points the other way{row.challenges.wrongDirection > 0 ? ` · ${row.challenges.wrongDirection}` : ""}
-          </button>
-        </div>
+            <span className={styles.distCount}>{d.count}</span>
+            <button type="button" className={styles.voteButton} disabled={IS_STATIC} onClick={() => cast(d.value)}>
+              Vote
+            </button>
+          </div>
+        ))}
+      </div>
+      <div className={styles.challengeRow}>
+        <span className={styles.challengeLabel}>Or say it is misplaced:</span>
+        <button type="button" className={styles.challengeButton} disabled={IS_STATIC} onClick={() => challenge("NOT_RELEVANT")}>
+          Doesn&rsquo;t belong here{row.challenges.notRelevant > 0 ? ` · ${row.challenges.notRelevant}` : ""}
+        </button>
+        <button type="button" className={styles.challengeButton} disabled={IS_STATIC} onClick={() => challenge("WRONG_DIRECTION")}>
+          Points the other way{row.challenges.wrongDirection > 0 ? ` · ${row.challenges.wrongDirection}` : ""}
+        </button>
       </div>
     </div>
   );

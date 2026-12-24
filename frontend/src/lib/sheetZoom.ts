@@ -4,6 +4,9 @@ export type ZoomStop = -1 | 0 | 1;
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const toStop = (n: number) => clamp(Math.round(n), -1, 1) as ZoomStop;
 
+/** A card and the point on it, from 0 at the top to 1 at the bottom, that keeps its height on screen. */
+type Anchor = { el: HTMLElement; at: number };
+
 /** Widths shared with WeighingSheet.module.css: the gap between sides and the folded side's edge. */
 const GAP = 8;
 const EDGE = 36;
@@ -15,12 +18,11 @@ const EDGE = 36;
  */
 export class SheetZoom {
   stop: ZoomStop = 0;
-  /** True from the end of a drag until the click it causes has been ignored. */
-  dragged = false;
+  private dragged = false;
   private p = 0;
   private frame = 0;
   private nudgeTimer = 0;
-  private drag: { id: number; x: number; y: number; from: number; active: boolean; anchor: Element | null; lastX: number; lastT: number; velocity: number } | null = null;
+  private drag: { id: number; x: number; y: number; from: number; active: boolean; anchor: Anchor | null; lastX: number; lastT: number; velocity: number } | null = null;
   private calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   private listeners = new AbortController();
   private seen: IntersectionObserver;
@@ -34,6 +36,17 @@ export class SheetZoom {
     el.addEventListener("pointermove", this.move, { signal });
     el.addEventListener("pointerup", this.up, { signal });
     el.addEventListener("pointercancel", this.up, { signal });
+    // The click that ends a drag is not a tap on whatever was under the finger.
+    el.addEventListener(
+      "click",
+      (e) => {
+        if (!this.dragged) return;
+        this.dragged = false;
+        e.preventDefault();
+        e.stopPropagation();
+      },
+      { signal, capture: true },
+    );
     // Sway once when the sheet first comes into view, to show that it moves.
     this.seen = new IntersectionObserver(
       ([entry]) => {
@@ -53,8 +66,14 @@ export class SheetZoom {
     cancelAnimationFrame(this.frame);
   }
 
-  /** Move to a stop on a spring, keeping `anchor` at the same height on screen. */
-  go(stop: ZoomStop, anchor: Element | null = null, velocity = 0) {
+  /** A tap: open `side`, or go back to both when a side is already open. */
+  toggle(side: ZoomStop, y: number) {
+    const stop = this.stop === 0 ? side : 0;
+    this.go(stop, this.anchorAt(y, this.stop || stop), 0);
+  }
+
+  /** Move to a stop on a spring. */
+  private go(stop: ZoomStop, anchor: Anchor | null, velocity: number) {
     this.interrupt();
     if (stop !== this.stop) {
       this.stop = stop;
@@ -91,12 +110,35 @@ export class SheetZoom {
     cancelAnimationFrame(this.frame);
   }
 
-  /** Cards above change height as the sheet zooms; scroll by the difference so the anchor stays put. */
-  private keep(anchor: Element | null, change: () => void) {
-    if (!anchor?.isConnected) return change();
-    const before = anchor.getBoundingClientRect().top;
+  /**
+   * The card to hold still, on `side` if given: the one at height `y`, or the
+   * nearest. Opening holds its top edge, so the title stays in view. Closing
+   * holds the point at `y`, so a tall card shrinks to where the reader is.
+   */
+  private anchorAt(y: number, side: ZoomStop): Anchor | null {
+    let best: Anchor | null = null;
+    let nearest = Infinity;
+    for (const el of this.el.querySelectorAll<HTMLElement>("[data-stop]")) {
+      if (side !== 0 && Number(el.dataset.stop) !== side) continue;
+      const { top, bottom, height } = el.getBoundingClientRect();
+      const distance = Math.max(top - y, y - bottom, 0);
+      if (distance >= nearest) continue;
+      nearest = distance;
+      best = { el, at: this.stop === 0 ? 0 : clamp((y - top) / height, 0, 1) };
+    }
+    return best;
+  }
+
+  /** Cards change height as the sheet zooms; scroll by the difference so the anchor stays put. */
+  private keep(anchor: Anchor | null, change: () => void) {
+    if (!anchor?.el.isConnected) return change();
+    const y = () => {
+      const { top, height } = anchor.el.getBoundingClientRect();
+      return top + anchor.at * height;
+    };
+    const before = y();
     change();
-    window.scrollBy({ top: anchor.getBoundingClientRect().top - before, behavior: "instant" });
+    window.scrollBy({ top: y() - before, behavior: "instant" });
   }
 
   private nudge = () => {
@@ -113,7 +155,9 @@ export class SheetZoom {
   private down = (e: PointerEvent) => {
     this.dragged = false;
     if (e.button !== 0 || this.drag) return;
-    const anchor = (e.target as Element).closest("[data-anchor]");
+    // From both sides, hold the card that was touched; otherwise one on the open side.
+    const touched = Number((e.target as Element).closest<HTMLElement>("[data-stop]")?.dataset.stop ?? 0) as ZoomStop;
+    const anchor = this.anchorAt(e.clientY, this.stop || touched);
     this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, from: this.p, active: false, anchor, lastX: e.clientX, lastT: e.timeStamp, velocity: 0 };
   };
 

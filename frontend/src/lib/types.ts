@@ -9,6 +9,9 @@ export type Score = 1 | 2 | 3 | 4 | 5;
 /** How many people gave a claim this pair of answers. */
 export type Position = { agree: number; well: number; count: number };
 
+/** The server sends results only once this many people have rated something. Before that it sends just how many have. */
+export const MIN_RATERS = 5;
+
 export type VoteStats = {
   raterCount: number;
   agreePct: number | null;
@@ -43,14 +46,16 @@ export type ClaimSummary = {
 export type StrengthDistributionEntry = {
   value: ConnectionStrength;
   label: string;
-  count: number;
+  /** Null while fewer than MIN_RATERS people have voted. */
+  count: number | null;
   pct: number | null;
   weight: number;
 };
 
 export type ChallengeKind = "NOT_RELEVANT" | "WRONG_DIRECTION";
 
-export type ChallengeCounts = { notRelevant: number; wrongDirection: number; total: number };
+/** Which kind is null while fewer than MIN_RATERS people have challenged. */
+export type ChallengeCounts = { notRelevant: number | null; wrongDirection: number | null; total: number };
 
 export type VoiceStance = "SUPPORTS" | "CONTRADICTS" | "MIXED";
 
@@ -83,6 +88,7 @@ export type ConnectionRow = {
   raterCount?: number;
   claimItself: ClaimSummary;
   relationSentence: string;
+  strengthRaterCount: number;
   strengthDistribution: StrengthDistributionEntry[];
   strengthDefinitions: { decisive: string; relevant: string; tangential: string };
 };
@@ -171,7 +177,7 @@ function lean(c: Rated, answer: "agree" | "well") {
   return c.positions.reduce((n, p) => n + Math.sign(p[answer] - 3) * p.count, 0) / total;
 }
 
-/** The quarter of the graph that a claim's raters lean towards. */
+/** The quarter of the graph that a claim's raters lean towards, or UNRATED until it has enough of them to show. */
 export function quadrantOf(c: Rated): Quadrant {
   if (c.positions.length === 0) return "UNRATED";
   const agree = lean(c, "agree") >= 0;

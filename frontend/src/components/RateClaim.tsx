@@ -6,7 +6,7 @@ import { SourceReader, type SourcePreview } from "./SourceReader";
 import { TwoAxisPlot } from "./TwoAxisPlot";
 import { voteClaim, voteVoice } from "@/lib/api";
 import { IS_STATIC } from "@/lib/static";
-import type { Score, Voice, VoteStats } from "@/lib/types";
+import { MIN_RATERS, type Score, type Voice, type VoteStats } from "@/lib/types";
 import styles from "./RateClaim.module.css";
 
 const STANCE: Record<Voice["stance"], { label: string; color: string }> = {
@@ -60,7 +60,7 @@ export function RateClaim({
             answer worth having.
           </p>
           {off}
-          <ResultsGate claimId={claimId} instead={<ResultsNote raters={votes.raterCount} />}>
+          <ResultsGate claimId={claimId} raters={votes.raterCount} instead={<ResultsNote raters={votes.raterCount} />}>
             <div className={styles.statsRow}>
               <span>
                 <strong>{votes.agreePct === null ? "—" : `${votes.agreePct}%`}</strong> agree
@@ -160,7 +160,7 @@ function Voices({ voices, onMutated, source, onCloseSource }: {
       <div className={styles.voicesHeader}>
         <h3 className={styles.voicesHeading}>Who argues this in public</h3>
         <span className={styles.voicesNote}>
-          Voices are not evidence. Rate one and it appears on the chart as a ring.
+          Voices are not evidence. Once {MIN_RATERS} people rate one, it appears on the chart as a ring.
         </span>
       </div>
       {voices.length === 0 ? (
@@ -230,9 +230,11 @@ function VoiceRow({ voice, onMutated, source, onCloseSource }: {
         <div className={styles.voiceMeta}>
           {voice.outlet}
           {voice.author ? ` · ${voice.author}` : ""} · {voice.kind}
-          {voice.raterCount > 0
-            ? ` · ${voice.agreePct}% persuaded · ${voice.wellConstructedPct}% well made · ${voice.raterCount} ${voice.raterCount === 1 ? "rater" : "raters"}`
-            : " · not yet rated"}
+          {voice.raterCount === 0
+            ? " · not yet rated"
+            : voice.raterCount < MIN_RATERS
+              ? ` · ${voice.raterCount} ${voice.raterCount === 1 ? "rater" : "raters"}, results show at ${MIN_RATERS}`
+              : ` · ${voice.agreePct}% persuaded · ${voice.wellConstructedPct}% well made · ${voice.raterCount} raters`}
         </div>
       </div>
       {controls}

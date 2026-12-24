@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
 import { authClient, useSession } from "@/lib/authClient";
-import { DemographicFields, MoreDemographicFields, NO_DEMOGRAPHICS, type Demographics } from "@/components/DemographicFields";
+import { DemographicFields, DemographicUses, MoreDemographicFields, NO_DEMOGRAPHICS, type Demographics } from "@/components/DemographicFields";
 import { Field } from "@/components/Field";
 import { PasswordField } from "@/components/PasswordField";
 import { OAUTH_PROVIDER_LABELS } from "@/lib/demographicOptions";
@@ -92,6 +92,11 @@ function DemographicsSection() {
   });
   const [status, setStatus] = useState<"idle" | "saved" | "failed">("idle");
 
+  function change(next: Demographics) {
+    setDetails(next);
+    setStatus("idle");
+  }
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
     const { error } = await authClient.updateUser(details as never);
@@ -100,20 +105,9 @@ function DemographicsSection() {
 
   return (
     <form className={formStyles.form} onSubmit={save}>
-      <DemographicFields
-        value={details}
-        onChange={(next) => {
-          setDetails(next);
-          setStatus("idle");
-        }}
-      />
-      <MoreDemographicFields
-        value={details}
-        onChange={(next) => {
-          setDetails(next);
-          setStatus("idle");
-        }}
-      />
+      <DemographicFields value={details} onChange={change} />
+      <MoreDemographicFields value={details} onChange={change} />
+      <DemographicUses each value={details} onChange={change} />
       <button type="submit" className={styles.smallButtonPrimary}>
         Save
       </button>

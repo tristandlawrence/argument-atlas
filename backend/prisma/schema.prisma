@@ -405,6 +405,8 @@ model User {
   indigenousStatus     String?
   unionMember          String?
   sensitiveConsent     String?
+  // What they let us use all of this for, as JSON. Empty means nothing; see src/lib/dataUses.ts
+  dataUses             String?
   sessions           Session[]
   accounts           Account[]
   twofactors         TwoFactor[]

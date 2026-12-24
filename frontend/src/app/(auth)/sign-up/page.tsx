@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/authClient";
 import { OAuthButtonRow } from "@/components/OAuthButtonRow";
-import { DemographicFields, NO_DEMOGRAPHICS } from "@/components/DemographicFields";
+import { DemographicFields, DemographicUses, NO_DEMOGRAPHICS } from "@/components/DemographicFields";
 import { Field } from "@/components/Field";
 import { PasswordField } from "@/components/PasswordField";
 import { IS_STATIC } from "@/lib/static";
@@ -81,6 +81,7 @@ export default function SignUpPage() {
           </p>
           <div className={styles.form}>
             <DemographicFields value={details} onChange={setDetails} />
+            <DemographicUses value={details} onChange={setDetails} />
           </div>
         </details>
 

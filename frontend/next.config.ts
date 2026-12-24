@@ -8,6 +8,10 @@ import type { NextConfig } from "next";
 const isStatic = process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
 
+// Set by scripts/local.mjs, so that a phone can use the site through one address.
+const apiOrigin = process.env.API_ORIGIN;
+const allowedDevOrigins = process.env.ALLOWED_DEV_ORIGINS?.split(",").filter(Boolean) ?? [];
+
 const nextConfig: NextConfig = {
   ...(isStatic
     ? {
@@ -17,6 +21,14 @@ const nextConfig: NextConfig = {
       }
     : {}),
   ...(basePath ? { basePath } : {}),
+  ...(allowedDevOrigins.length ? { allowedDevOrigins } : {}),
+  ...(apiOrigin && !isStatic
+    ? {
+        rewrites: async () => [{ source: "/api/:path*", destination: `${apiOrigin}/api/:path*` }],
+        // Next's own badge sits on top of the first tab on a phone.
+        devIndicators: false as const,
+      }
+    : {}),
 };
 
 export default nextConfig;

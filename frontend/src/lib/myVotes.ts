@@ -1,6 +1,5 @@
+import { API_URL } from "./apiUrl";
 import type { Score } from "./types";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
 
 // One list for the whole page, fetched the first time a card asks for it.
 export type MyVote = { agree: Score; wellConstructed: Score };

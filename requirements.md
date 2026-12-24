@@ -786,7 +786,7 @@ Current schema (`backend/prisma/schema.prisma`), renamed from the original Conte
 | --- | --- | --- |
 | Frontend framework | Next.js (CRA initially prototyped) | Next.js 16, App Router, Turbopack |
 | Backend | Next.js API routes | Standalone Express 5 API |
-| Database | SQLite → Postgres for production | Postgres (local `prisma dev`) from the start |
+| Database | SQLite → Postgres for production | Postgres from the start (`npm run local` starts one) |
 | ORM | Prisma | Prisma (`prisma-client` TS generator) |
 | Auth | NextAuth.js, credentials only | Better Auth — email/password, OAuth, TOTP, passkeys |
 | Realtime | Pusher | Not implemented (not currently required) |
@@ -855,6 +855,7 @@ The site runs on a developer's machine with the new seed, for the project owner 
 - Homepage browser with topic, type, evidence, quadrant and status filters (done); split into a front door with recommended slices and a `/claims` browser with cards and table views (done); proposal texture and per-topic palette (done).
 - Read-only snapshot published to GitHub Pages for reviewers (done).
 - About page (public statement of principles, who this is for) and About this prototype page (where we are, what we are asking, help wanted) published on the snapshot; GitHub Discussions opened for feedback (done).
+- One command runs the full version locally, with a saved database, accounts, rating and editing, and can open it to a phone on the same Wi-Fi (done; see README).
 - Engagement plan written from what the feedback round tells us (after this round).
 - No privacy policy, no request validation, no rate limiting, no invite gate. None of these matters while the only data is seed data on one laptop. They are all Phase 1 and they all block anyone else signing up.
 - Feedback gathered on: whether the claim graph reads clearly; whether the crux-as-claim pattern helps or confuses; whether the two voting signals and connection strength are understood without explanation; what the hover card gets wrong; what is missing from the claim page.

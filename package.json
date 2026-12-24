@@ -1,0 +1,13 @@
+{
+  "name": "argument-atlas",
+  "private": true,
+  "description": "Runs the whole app on one computer. The app itself lives in backend/ and frontend/.",
+  "scripts": {
+    "local": "node scripts/local.mjs",
+    "local:phone": "node scripts/local.mjs --phone",
+    "local:reset": "node scripts/local.mjs --reset"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

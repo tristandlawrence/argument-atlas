@@ -7,6 +7,10 @@ import { prisma } from "./prisma.ts";
 import { sendEmail } from "./email.ts";
 
 const frontendUrl = process.env.FRONTEND_URL ?? "http://localhost:3000";
+// Other addresses the same site is opened at, such as a phone's on the same Wi-Fi.
+const extraOrigins = process.env.EXTRA_ORIGINS?.split(",").filter(Boolean) ?? [];
+// Only for running on one computer, where there is no email to confirm with.
+const skipEmailVerification = process.env.SKIP_EMAIL_VERIFICATION === "true" && process.env.NODE_ENV !== "production";
 
 function envPair(idVar: string, secretVar: string) {
   const clientId = process.env[idVar];
@@ -48,11 +52,11 @@ export const enabledOAuthProviders = {
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:4000",
   secret: process.env.BETTER_AUTH_SECRET,
-  trustedOrigins: [frontendUrl],
+  trustedOrigins: [frontendUrl, ...extraOrigins],
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: true,
+    requireEmailVerification: !skipEmailVerification,
     sendResetPassword: async ({ user, url }) => {
       await sendEmail(user.email, "Reset your Argument Atlas password", `<p><a href="${url}">Reset your password</a></p>`);
     },
@@ -61,7 +65,7 @@ export const auth = betterAuth({
     sendVerificationEmail: async ({ user, url }) => {
       await sendEmail(user.email, "Verify your Argument Atlas email", `<p><a href="${url}">Verify your email</a></p>`);
     },
-    sendOnSignUp: true,
+    sendOnSignUp: !skipEmailVerification,
   },
   socialProviders: {
     ...(google ? { google } : {}),

@@ -3,9 +3,8 @@
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/authClient";
 import { OAUTH_PROVIDER_LABELS } from "@/lib/demographicOptions";
+import { API_URL } from "@/lib/apiUrl";
 import styles from "./OAuthButtonRow.module.css";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
 
 type ProviderInfo = { id: string; enabled: boolean };
 

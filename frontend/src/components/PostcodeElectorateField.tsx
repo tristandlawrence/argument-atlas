@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { Field } from "./Field";
+import { API_URL } from "@/lib/apiUrl";
 import styles from "./PostcodeElectorateField.module.css";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
 
 type LookupResult = { postcode: string; state: string; electorates: string[]; coverage: "curated" | "state-only" };
 

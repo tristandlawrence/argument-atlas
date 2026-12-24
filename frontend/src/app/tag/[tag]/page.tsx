@@ -5,11 +5,13 @@ import { IS_STATIC } from "@/lib/static";
 import { TAG_COPY } from "@/lib/copy";
 import styles from "../../page.module.css";
 
-export async function generateStaticParams() {
-  if (!IS_STATIC) return [];
-  const facets = await loadFacets();
-  return Object.keys(facets.byTag).map((t) => ({ tag: t.toLowerCase() }));
-}
+// Snapshot build only, for the reason given in claim/[id]/page.tsx.
+export const generateStaticParams = IS_STATIC
+  ? async () => {
+      const facets = await loadFacets();
+      return Object.keys(facets.byTag).map((t) => ({ tag: t.toLowerCase() }));
+    }
+  : undefined;
 
 export default async function TagPage({ params }: { params: Promise<{ tag: string }> }) {
   const { tag } = await params;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
 import { authClient, useSession } from "@/lib/authClient";
@@ -61,6 +62,11 @@ export default function AccountPage() {
       <LinkedAccountsSection />
       <Section title="About you" note="All optional. Readers only see totals by group, never your own votes.">
         <DemographicsSection />
+      </Section>
+      <Section title="Your values" note="An estimate from how you rate claims. Only you can see it.">
+        <Link href="/values" className={formStyles.textLink}>
+          See your estimate
+        </Link>
       </Section>
     </main>
   );

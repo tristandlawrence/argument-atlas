@@ -45,7 +45,8 @@ export function useDepthSwipe(ref: RefObject<HTMLElement | null>) {
       within: `[${DEPTH_AREA}]`,
       span: (width) => width * 0.5,
       // Someone who has chosen before knows.
-      sway: !document.documentElement.dataset.depth,
+      // The edge of the detail already shows, so nothing has to move to say there is more.
+      sway: false,
     });
     const follow = subscribe(() => {
       if ((zoom.stop === 0) !== (read() === "summary")) zoom.toggle(-1, 140);

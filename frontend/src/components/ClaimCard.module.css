@@ -1,20 +1,86 @@
 .card {
   position: relative;
+  display: flex;
+  flex-direction: column;
   height: 100%;
+  padding: 14px 16px 8px;
   background: var(--surface);
   border: 1px solid var(--rule);
 }
 
-.big {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 16px 18px 14px;
+.glance {
+  display: grid;
+  flex: 1;
+  align-content: end;
+  gap: 8px;
+  margin-top: 12px;
 }
 
-.small,
+.figures {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* On its own, the graph stays on its side of the card */
+.dots {
+  margin-left: auto;
+}
+
+.dots .figure {
+  width: 64px;
+}
+
+.moreFace,
 .about {
   display: none;
+}
+
+.moreFace {
+  gap: 14px;
+  align-content: start;
+  margin-top: 10px;
+}
+
+/* A closed card beside an open one keeps its own height, rather than stretching around a gap */
+:has(> * > .card[data-open]) > * {
+  align-self: start;
+}
+
+.card[data-open] .glance {
+  display: none;
+}
+
+.card[data-open] .moreFace {
+  display: grid;
+  flex: 1;
+}
+
+/* Sits above the link that covers the card */
+.expand {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 6px;
+  min-height: 32px;
+  margin-top: -32px;
+  padding: 0 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary);
+  background: none;
+  border: none;
+}
+
+.card[data-open] .expand {
+  margin-top: 4px;
+}
+
+.card[data-open] .expand svg {
+  transform: rotate(180deg);
 }
 
 /* A debate is the top of something, so it carries the masthead's rule */
@@ -30,13 +96,30 @@
   border-top-color: var(--text);
 }
 
-.kind,
-.stats {
+.kind {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   font-size: 14px;
   color: var(--text-2);
+}
+
+/* Leaves room at the end of the line for the button */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  min-height: 32px;
+  padding-right: 64px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.tag {
+  z-index: 1;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .type {
@@ -101,21 +184,12 @@
 }
 
 .turnsOn {
-  margin-top: 8px;
   font-size: 14px;
   color: var(--text-2);
 }
 
 .turnsOn strong {
   color: var(--accent-ink);
-}
-
-/* Keeps the figures level across a row of cards */
-.foot {
-  display: grid;
-  gap: 12px;
-  margin-top: auto;
-  padding-top: 14px;
 }
 
 .role {
@@ -146,13 +220,8 @@
   border-left-width: var(--weight-tangential);
 }
 
-.more {
+.others {
   white-space: nowrap;
-}
-
-.stats {
-  padding-top: 10px;
-  border-top: 1px solid var(--rule);
 }
 
 /* A graphic has a version in words. Which one shows depends on whether it is interesting, unless the reader has
@@ -160,6 +229,25 @@
 .graphic {
   display: grid;
   gap: 12px;
+}
+
+/* The graph is small, so its tag is spelt out beside it */
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+.verdict strong {
+  display: block;
+  color: var(--text);
+}
+
+.square {
+  flex: 0 0 96px;
 }
 
 .words {
@@ -183,64 +271,80 @@
 }
 
 /*
- * On a phone a card is a summary that a sideways swipe opens into the full card. --p runs from 0 to -1 (see
- * SheetZoom), and is the only thing script changes while a finger moves.
+ * On a phone a card is a heading that runs off the right of the screen, with the edge of the rest showing. A sideways
+ * swipe brings the rest in under the heading. --p runs from 0 to -1 (see SheetZoom), and is the only thing script
+ * changes while a finger moves. Lists of cards are size containers, so 100cqw is the width of the list.
  */
 @media (max-width: 720px) {
-  .card {
+  .card,
+  .card[data-open] {
     --in: max(0, var(--p, 0) * -1);
+    --out: calc(1 - var(--in));
+    --bleed: 16px;
+    --peek: 28px;
 
+    display: block;
+    width: calc(100cqw + var(--out) * var(--bleed));
     height: auto;
+    padding: 0;
     overflow: hidden;
   }
 
   .card[data-measured] {
     box-sizing: content-box;
-    height: calc((var(--small) + var(--in) * (var(--big) - var(--small))) * 1px);
+    width: calc(100cqw + var(--out) * var(--bleed) - 2px);
+    height: calc((var(--head) + var(--in) * var(--more)) * 1px);
   }
 
-  .small {
-    display: grid;
-    gap: 10px;
-    width: 100%;
-    padding: 12px 14px;
-    opacity: calc(1 - var(--in) * 2);
-    transform: translateX(calc(var(--in) * -32px));
+  .heading {
+    width: calc(100cqw - var(--peek));
+    padding: 12px 14px 14px;
   }
 
-  .small .title,
-  .card[data-debate] .small .title {
-    margin: 0;
-    font-size: 16px;
+  .title,
+  .card[data-debate] .title {
+    margin-top: 6px;
+    font-size: 18px;
   }
 
-  .big {
+  /* The topic ends where the heading does, then moves out to the card's edge as it opens */
+  .kind > :last-child {
+    transform: translateX(calc(var(--in) * var(--peek)));
+  }
+
+  .glance,
+  .expand,
+  .card[data-open] .expand {
+    display: none;
+  }
+
+  .moreFace,
+  .card[data-open] .moreFace {
     position: absolute;
     top: 0;
     left: 0;
-    width: 100%;
-    height: auto;
-    opacity: calc((var(--in) - 0.2) * 2);
-    transform: translateX(calc((1 - var(--in)) * 48px));
+    display: grid;
+    width: 100cqw;
+    margin: 0;
+    padding: 12px 14px 16px;
+    background: color-mix(in srgb, var(--surface-alt) calc(var(--out) * 100%), var(--surface));
+    border-left: 1px solid color-mix(in srgb, var(--rule) calc(var(--out) * 100%), transparent);
+    transform: translate(calc(var(--out) * (100cqw - var(--peek))), calc(var(--in) * var(--head, 0) * 1px));
   }
 
   .about {
     display: block;
-    margin-top: 8px;
     font-size: 16px;
     line-height: 1.45;
   }
 
-  /* Until the heights are measured, whichever version was last chosen sets the card's height */
+  /* Until the heights are measured, a card last left open is laid out in the ordinary way */
   :global(html[data-depth='detail']) .card:not([data-measured]) {
     --in: 1;
   }
 
-  :global(html[data-depth='detail']) .card:not([data-measured]) .big {
+  :global(html[data-depth='detail']) .card:not([data-measured]) .moreFace {
     position: static;
-  }
-
-  :global(html[data-depth='detail']) .card:not([data-measured]) .small {
-    position: absolute;
+    transform: none;
   }
 }

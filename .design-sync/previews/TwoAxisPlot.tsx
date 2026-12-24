@@ -23,11 +23,3 @@ export function Mini() {
     </div>
   );
 }
-
-export function Card() {
-  return (
-    <div style={{ width: 320 }}>
-      <TwoAxisPlot positions={positions} variant="card" />
-    </div>
-  );
-}

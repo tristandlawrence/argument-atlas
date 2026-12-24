@@ -9,7 +9,7 @@ import { GraphicsSetting } from "./GraphicsSetting";
 import { ResultsGate } from "./ResultsGate";
 import { Term } from "./Term";
 import type { CardClaim } from "@/lib/claimCards";
-import { EVIDENCE_LABEL, QUADRANT_COPY, TAG_COPY, TYPE_LABEL } from "@/lib/copy";
+import { EVIDENCE_LABEL, QUADRANT_COPY, ratingTag, TAG_COPY, TYPE_LABEL } from "@/lib/copy";
 import { BY, filtersOf, fromParams, NO_FILTERS, PAGE, toParams, type BrowserState, type Sort, type View } from "@/lib/browserState";
 import { DEPTH_AREA, useDepthSwipe } from "@/lib/depth";
 import { SLICES } from "@/lib/slices";
@@ -25,7 +25,7 @@ import styles from "./HomeBrowser.module.css";
 
 const TYPES = ["FACT", "OPINION", "VALUE", "PROPOSAL"];
 const EVIDENCE = ["STRONG", "MODERATE", "WEAK", "NONE"];
-const QUADRANTS: Quadrant[] = ["COMPELLING", "DIVIDED", "STEELMAN", "PARTISAN", "WEAK", "UNRATED"];
+const QUADRANTS: Quadrant[] = ["COMPELLING", "STEELMAN", "PARTISAN", "WEAK", "UNRATED"];
 const STATUS: { key: string; label: string; tip: string }[] = [
   { key: "ROOT", label: "Debate root", tip: "A claim with arguments beneath it and nothing above: the top of a debate." },
   { key: "ARGUMENT", label: "Argument", tip: "A claim that argues for or against something else." },
@@ -439,7 +439,7 @@ function ClaimTable({ rows }: { rows: ClaimListItem[] }) {
             </tr>
           )}
           {rows.map((c) => {
-            const quadrant = quadrantOf(c);
+            const tag = ratingTag(c);
             const status = [
               c.isRoot ? "Debate" : null,
               c.isTurningPoint ? "Question" : null,
@@ -484,8 +484,8 @@ function ClaimTable({ rows }: { rows: ClaimListItem[] }) {
                 </td>
                 <td>
                   <ResultsGate claimId={c.id} instead="Hidden">
-                    <span title={QUADRANT_COPY[quadrant]} className={styles.quadrant}>
-                      {quadrant.charAt(0) + quadrant.slice(1).toLowerCase()}
+                    <span title={tag.meaning} className={styles.quadrant}>
+                      {tag.label}
                     </span>
                   </ResultsGate>
                 </td>

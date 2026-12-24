@@ -3,7 +3,8 @@ import type { ClaimListItem, ConnectionRelation, ConnectionStrength, GraphData }
 type Link = { relation: ConnectionRelation; strength: ConnectionStrength };
 
 /** A claim with what a card draws: the arguments beneath it, and what it argues for or against itself. */
-export type CardClaim = ClaimListItem & { args: Link[]; arguesIn: (Link & { title: string })[] };
+export type CardArgument = Link & { claim: ClaimListItem };
+export type CardClaim = ClaimListItem & { args: CardArgument[]; arguesIn: (Link & { title: string })[] };
 
 const MIN_RATERS = 5;
 
@@ -21,9 +22,13 @@ const ORDER: ConnectionStrength[] = ["DECISIVE", "RELEVANT", "TANGENTIAL"];
 
 export function toCards(claims: ClaimListItem[], graph: GraphData): CardClaim[] {
   const titles = new Map(graph.nodes.map((n) => [n.id, n.title]));
+  const byId = new Map(claims.map((c) => [c.id, c]));
   return claims.map((c) => ({
     ...c,
-    args: graph.edges.filter((e) => e.to === c.id).map(({ relation, strength }) => ({ relation, strength })),
+    args: graph.edges.flatMap(({ from, to, relation, strength }) => {
+      const claim = to === c.id && byId.get(from);
+      return claim ? [{ relation, strength, claim }] : [];
+    }),
     arguesIn: graph.edges
       .filter((e) => e.from === c.id)
       .sort((a, b) => ORDER.indexOf(a.strength) - ORDER.indexOf(b.strength))

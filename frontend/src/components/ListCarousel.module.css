@@ -140,8 +140,9 @@
 
 @media (max-width: 720px) {
   .carousel {
-    --gap: 10px;
-    --slide: calc(100vw - 52px);
+    /* Cards run off the right of the screen, so the lists either side stay out of sight until they are moving */
+    --gap: 32px;
+    --slide: calc(100vw - 32px);
   }
 
   .bar {
@@ -154,7 +155,7 @@
 
   .tabs {
     gap: 24px;
-    padding: 0 26px;
+    padding: 0 16px;
   }
 
   .stage {
@@ -170,6 +171,7 @@
   }
 
   .cards {
+    container-type: inline-size;
     /* The list holds its own place while heights change; see SheetZoom.keep */
     overflow-anchor: none;
     grid-template-columns: minmax(0, 1fr);

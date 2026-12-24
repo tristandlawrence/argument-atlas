@@ -161,17 +161,30 @@ export function showTurnsOn(c: ClaimListItem) {
   return !!c.turnsOn && !c.turnsOn.reviewDue && c.turnsOn.raterCount >= TURNS_ON_MIN_RATERS;
 }
 
-export type Quadrant = "COMPELLING" | "DIVIDED" | "STEELMAN" | "PARTISAN" | "WEAK" | "UNRATED";
+export type Quadrant = "COMPELLING" | "STEELMAN" | "PARTISAN" | "WEAK" | "UNRATED";
 
-/** "Compelling" is kept for claims most people accept, not ones that merely edge past half. */
-export const COMPELLING_MIN_AGREE_PCT = 75;
+type Rated = { positions: Position[] };
 
-export function quadrantOf(c: { raterCount: number; agreePct: number | null; wellConstructedPct: number | null }): Quadrant {
-  if (!c.raterCount || c.agreePct === null || c.wellConstructedPct === null) return "UNRATED";
-  const a = c.agreePct >= 50;
-  const w = c.wellConstructedPct >= 50;
-  if (a && w) return c.agreePct >= COMPELLING_MIN_AGREE_PCT ? "COMPELLING" : "DIVIDED";
-  return !a && w ? "STEELMAN" : a && !w ? "PARTISAN" : "WEAK";
+/** How far people lean to yes on one question, from -1 (all no) to 1 (all yes). A 3 leans neither way. */
+function lean(c: Rated, answer: "agree" | "well") {
+  const total = c.positions.reduce((n, p) => n + p.count, 0);
+  return c.positions.reduce((n, p) => n + Math.sign(p[answer] - 3) * p.count, 0) / total;
+}
+
+/** The quarter of the graph that a claim's raters lean towards. */
+export function quadrantOf(c: Rated): Quadrant {
+  if (c.positions.length === 0) return "UNRATED";
+  const agree = lean(c, "agree") >= 0;
+  if (lean(c, "well") >= 0) return agree ? "COMPELLING" : "STEELMAN";
+  return agree ? "PARTISAN" : "WEAK";
+}
+
+/** Within this lean on either question, a claim is only "somewhat" what its quarter says: 60 to 40 is close. */
+const CLOSE = 0.2;
+
+export function isClose(c: Rated) {
+  // Floating point would otherwise put exactly 60 to 40 on the wrong side.
+  return c.positions.length > 0 && Math.min(Math.abs(lean(c, "agree")), Math.abs(lean(c, "well"))) <= CLOSE + 1e-9;
 }
 
 export type GraphNode = {

@@ -37,3 +37,8 @@
   bottom: calc(100% + 7px);
   left: 0;
 }
+
+.tooltipEnd {
+  left: auto;
+  right: 0;
+}

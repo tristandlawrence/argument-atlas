@@ -29,11 +29,11 @@ export const SLICES: Slice[] = [
     test: (c) => c.isTurningPoint,
   },
   {
-    key: "divided",
-    title: "Well made, still divided",
-    blurb: "Claims most raters judge well argued, where between half and three quarters agree.",
-    params: { quadrant: "DIVIDED" },
-    test: (c) => quadrantOf(c) === "DIVIDED",
+    key: "compelling",
+    title: "Well made, persuasive",
+    blurb: "Claims that more raters agree with than not, and think well made.",
+    params: { quadrant: "COMPELLING" },
+    test: (c) => quadrantOf(c) === "COMPELLING",
   },
   {
     key: "steelmen",

@@ -1,42 +1,25 @@
-.wrap {
-  display: flex;
-  gap: 8px;
-}
-
-.axisLabel {
-  width: 14px;
-  flex-shrink: 0;
-  position: relative;
-}
-
-.axisLabelText {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) rotate(-90deg);
-  white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  color: var(--text-2);
-}
-
-.plotColumn {
-  flex: 1;
-  min-width: 0;
-}
-
 .plot {
   position: relative;
   width: 100%;
-  overflow: hidden;
-  background: var(--surface);
+}
+
+/* Room for the names of the quarters */
+.plot[data-variant='full'] {
+  --names: 22px;
+
+  padding: var(--names) 0;
+}
+
+.rings {
+  position: absolute;
+  inset: var(--names, 0) 0;
+  pointer-events: none;
 }
 
 .drawing {
   display: block;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 1;
 }
 
 .disagree {
@@ -54,74 +37,41 @@
 
 .corner {
   position: absolute;
+  z-index: 3;
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.06em;
   color: var(--text-2);
 }
 
 .cornerTL {
-  left: 7px;
-  top: 7px;
+  left: 0;
+  top: 0;
 }
 
 .cornerTR {
-  right: 7px;
-  top: 7px;
+  right: 0;
+  top: 0;
 }
 
 .cornerBL {
-  left: 7px;
-  bottom: 7px;
+  left: 0;
+  bottom: 0;
 }
 
 .cornerBR {
-  right: 7px;
-  bottom: 7px;
+  right: 0;
+  bottom: 0;
 }
 
 .dot {
   fill: var(--text);
 }
 
-.edge {
-  font-size: 12px;
-  font-weight: 400;
-  text-align: center;
-  color: var(--text-2);
-}
-
-.shares {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-top: 5px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.disagreeInk {
-  color: var(--contradicts-ink);
-}
-
-.agreeInk {
-  color: var(--supports-ink);
-}
-
-.footerAxis {
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: var(--text-2);
-  margin-top: 6px;
-}
-
 /* Voices: public pieces rated on the same two axes, drawn as rings so they
    read as a different population from the vote dots. */
 .voiceRing {
+  pointer-events: auto;
   position: absolute;
   width: 11px;
   height: 11px;
@@ -194,8 +144,4 @@
   font-size: 12px;
   letter-spacing: 0.03em;
   opacity: 0.8;
-}
-
-.footerNote {
-  color: var(--text-3);
 }

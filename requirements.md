@@ -317,7 +317,7 @@ Structure is broadsheet — ink typography, hairline rules, no decorative colour
 | `--contradicts-ink` | contradicting text on light | `#9A3D24` |
 | `--track` | empty bar track | `#EFEAE0` |
 
-Quadrant washes: steelman `#F3EFE7`, compelling `#E8EFE6`, weak `#FBFAF7`, partisan `#F7E7E1`.
+Graph halves: `--plot-disagree` (red) and `--plot-agree` (green), with dots in the ink colour.
 
 Topic washes: seventeen slots `--tag-wash-0…16` / `--tag-ink-0…16`, one fixed per known topic, pastel washes over darker inks, with dark-theme counterparts; values live in `globals.css` beside the topic each slot is assigned to. Proposal texture: `--proposal-hatch`, a 135° hatch of the ink colour at low strength over the surface.
 
@@ -370,18 +370,18 @@ Never use colour alone to carry the supports/contradicts distinction — the rel
 
 Two pages, two jobs.
 
-**`/` is the front door.** A short lede, then a **carousel of lists**. The debates are the first list and the recommended slices are the others, each a tab with its count. One list is open at a time, with the edges of the lists on either side always showing, and it goes round in a loop. Readers move with the tabs, arrows, a swipe (on phones, above the cards), or by choosing an edge. It never turns by itself. Each list shows up to six cards and, when there are more, ends with **See more like this**, which opens the same list in the claims browser at the first claim not already shown. The open list is kept in the URL (`list`), so going back returns to it. Every list is ordered by rater count, as in the claims browser, so one carries on where the other stops.
+**`/` is the front door.** A short lede, then a **carousel of lists**. The debates are the first list and the recommended slices are the others, each a tab with its count. One list is open at a time, with the edges of the lists on either side showing on wider screens (on a phone the edge that shows belongs to the cards), and it goes round in a loop. Readers move with the tabs, arrows, a swipe (on phones, above the cards), or by choosing an edge. It never turns by itself. Each list shows up to six cards and, when there are more, ends with **See more like this**, which opens the same list in the claims browser at the first claim not already shown. The open list is kept in the URL (`list`), so going back returns to it. Every list is ordered by rater count, as in the claims browser, so one carries on where the other stops.
 
-**The claim card** is the same on the homepage and in the claims browser, and the whole card is a link. It shows the type (with the graph's marks, and how strong the evidence is for a Fact), the topic, the title, and the claim it turns on if it has one. A claim used in an argument says what it is for or against, and how strongly, because most claims have nothing beneath them. Debates carry a heavy top rule.
+**The claim card** is the same on the homepage and in the claims browser, and the whole card is a link. Its heading is the type (with the graph's marks, and how strong the evidence is for a Fact), the topic and the title. Debates carry a heavy top rule. On a desktop the card starts small: two unlabelled graphics side by side, the rating tag and the rater count. **More** opens it, one card at a time, to the claim it turns on if it has one, what it is for or against and how strongly (most claims have nothing beneath them), and the graphics larger, labelled and explained.
 
 A card can carry two graphics:
 
-- **Arguments** are small documents, one each, green for and red against, taller for stronger, with for on the left of a centre line and against on the right, labelled "5 arguments for" and "5 arguments against". They show how the case is built, not who is winning.
-- **Raters** are the graph: one dot per person, placed by their two answers, red behind disagree and green behind agree, with the share of each beneath. On the phone summary, where there is no room for it, they are a row of people, the same way round as the graph: red for disagree on the left, green for agree on the right and grey for in between, paler if they don't rate the claim well made, with the percentages at either end. Up to ten raters are drawn one each; past that ten people stand for everyone, so the row never outgrows the card.
+- **Arguments** are small documents, one each, green for and red against, taller for stronger, with for on the left of a centre line and against on the right, labelled "5 arguments for" and "5 arguments against". They show how the case is built, not who is winning. Pointing at a document shows the claim it stands for: its part in the argument, title, one-line description and rating tag. Clicking it opens that claim. On touch screens the documents are too small to tap, so they are only a picture there.
+- **Raters** are a small square graph: one dot per person, placed by their two answers, red behind disagree and green behind agree. The opened card adds a row of people, the same way round as the graph: red for disagree on the left, green for agree on the right and grey for in between, paler if they don't rate the claim well made, with the percentages at either end. Up to ten raters are drawn one each; past that ten people stand for everyone, so the row never outgrows the card.
 
-Each graphic shows when it is interesting: arguments when there are two or more, raters when there are at least five and either 30 to 70% agree or agreement and "well made" are 25 points or more apart. Otherwise the card says the same thing in words. Readers can choose **Always** or **Never** instead, and the choice is remembered on that device.
+Each graphic shows when it is interesting: arguments when there are two or more, raters when there are at least five and either 30 to 70% agree or agreement and "well made" are 25 points or more apart. Otherwise the opened card says the same thing in words, and the small one leaves it out. Readers can choose **Always** or **Never** instead, and the choice is remembered on that device.
 
-**On a phone the card has two depths.** It starts as a **summary**: the title and the raters on one line. Swiping the cards left opens every card into its **detail** (the desktop card plus the claim's one-line description), and swiping right closes them, so people read at the speed they want. The card under the finger keeps its place. A **Detail / Summary** button does the same without a swipe, and the choice is remembered across both pages. On the homepage a swipe on the cards changes the depth, not the list; lists change with the tabs, the edges, or a swipe above the cards.
+**On a phone the card has two depths.** It starts as a **summary**, the heading alone, and runs off the right of the screen with the edge of its detail showing. Swiping the cards left brings every card's **detail** in under its heading (the one-line description, then everything the opened desktop card has), and swiping right puts it back, so people read at the speed they want. The card under the finger keeps its place. A **Detail / Summary** button does the same without a swipe, and the choice is remembered across both pages. On the homepage a swipe on the cards changes the depth, not the list; lists change with the tabs or a swipe above the cards.
 
 The slices are not editorial picks; each is derived from a principle already in this document:
 
@@ -389,7 +389,7 @@ The slices are not editorial picks; each is derived from a principle already in 
 | --- | --- | --- |
 | Active debates | debate roots | a debate is where a reader starts |
 | The questions themselves | claims that are a marked question | The crux is a claim, not a paragraph |
-| Well made, still divided | Divided quadrant | "compelling" is saved for 75% agreement |
+| Well made, persuasive | Compelling quadrant | the two signals, both leaning yes |
 | Well made, unpersuasive | Steelman quadrant | the quadrant called uniquely valuable |
 | Facts that need sources | Fact with weak or no evidence | evidence discipline |
 | Nobody has rated these | zero raters | rating comes after reading |
@@ -539,7 +539,7 @@ Nothing in the shipped build specifies how supports and contradicts are ordered 
 - Signed-out people see everything. The anchoring concern applies to votes, not to reading.
 - Which claims someone has rated comes from their session (`GET /my-votes`), never from `x-voter-id`.
 - It covers ratings of claims. Strength votes and ratings of voices always show.
-- Lists and filters built on ratings, such as "Well made, still divided", still give away roughly how a claim rates.
+- Lists and filters built on ratings, such as "Well made, persuasive", still give away roughly how a claim rates.
 
 ### The rating box restates the claim **(shipped)**
 
@@ -560,9 +560,12 @@ A **voice** is a public piece that makes the argument: an op-ed, explainer, spee
 - X-axis: agreement · Y-axis: quality — **both axes must be labelled**
 - Each dot is one rater, at the pair of answers they gave. People who gave the same pair gather around the same point. Nobody is moved at random, and nobody is left out
 - The left half is red and the right half green, for disagree and agree; the dots are ink
-- Quadrant overlay: **Compelling** (at least 75% agree and most judge it well made, the consensus pick), **Divided** (well made, with 50 to 74% agreeing: short of consensus), **Steelman** (low agreement/high quality — well-argued but didn't move people, uniquely valuable for policy analysis), **Partisan** (high agreement/low quality), **Weak** (low/low — broadly dismissed, no special label or moderation action; the score is the signal)
-- On a claim's own plot the top-right corner reads **Persuaded** and only becomes **Compelling** when the claim meets the 75% rule
-- Rater count appears exactly once per page, in the stats row beneath the plot
+- The graph is always square, and small: people read the shape, not the coordinates
+- On a claim's page the answers run along the axes, "Do you agree?" beneath and "Is it well made?" up the side, each button level with its step of the graph. The chosen column and row are shaded, so choosing an answer shows where it puts you. Until results may be shown the graph is empty
+- A claim's **tag** is the quadrant its raters lean towards: **Compelling** (more agree than disagree, more think it well made than not), **Steelman** (well made but more disagree, uniquely valuable for policy analysis), **Partisan** (agreed with but poorly made), **Weak** (neither). A 3 leans neither way, and an even split counts as yes
+- A tag gains **Somewhat** when either lean is close, meaning 20 points or less between the two sides (60 to 40). Every tag explains itself on hover or focus. This replaces the earlier rule that saved "Compelling" for 75% agreement, and the label "Divided"
+- The four names sit above and below a claim's own graph, clear of the dots
+- Rater count appears exactly once per page, in the stats row beside the plot
 - A miniature, cached version of the same plot appears on hover cards and rows without a live fetch
 
 ---

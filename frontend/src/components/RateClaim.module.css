@@ -6,14 +6,123 @@
 
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 36px;
   align-items: start;
 }
 
+/* The axes: labels, then buttons, then the field they point into. Five equal steps line up with the graph's five. */
+.graph {
+  display: grid;
+  grid-template: 'upLabel up field' auto '. . across' 48px '. . acrossLabel' auto / auto 48px 240px;
+  gap: 6px;
+}
+
+.across,
+.up {
+  display: flex;
+  gap: 4px;
+}
+
+.across {
+  grid-area: across;
+}
+
+/* Clear of the names above and below the graph */
+.up,
+.upLabel {
+  margin: 22px 0;
+}
+
+.up {
+  grid-area: up;
+  flex-direction: column-reverse;
+}
+
+.across .choice,
+.up .choice {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.acrossLabel,
+.upLabel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-2);
+}
+
+.acrossLabel {
+  grid-area: acrossLabel;
+}
+
+/* Reads up the axis, as the scale does */
+.upLabel {
+  grid-area: upLabel;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  direction: ltr;
+}
+
+.acrossLabel span + span,
+.upLabel span + span {
+  text-align: right;
+}
+
+.acrossLabel strong,
+.upLabel strong {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+  color: var(--text);
+}
+
+.upLabel strong {
+  grid-row: 2;
+}
+
+.field {
+  grid-area: field;
+  position: relative;
+}
+
+/* Where your answers put you: a band from each button, darkest where they cross */
+.column,
+.row {
+  position: absolute;
+  background: var(--text);
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+.column {
+  top: 22px;
+  bottom: 22px;
+  width: 20%;
+}
+
+.row {
+  left: 0;
+  right: 0;
+  height: calc((100% - 44px) / 5);
+}
+
 @media (max-width: 720px) {
+  .panel {
+    padding: 20px 16px;
+  }
+
   .grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .graph {
+    grid-template: 'upLabel up field' auto '. . across' 48px '. . acrossLabel' auto / auto 48px minmax(0, 1fr);
+    max-width: 380px;
   }
 }
 
@@ -87,10 +196,7 @@
 
 .statsRow {
   display: flex;
-  justify-content: space-between;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--rule);
+  gap: 24px;
   font-size: 12px;
   color: var(--text-2);
 }
@@ -258,22 +364,5 @@
   .miniChoice {
     min-width: 56px;
     min-height: 44px;
-  }
-}
-
-/* Holds the chart's place, so rating the claim does not move the controls */
-.hidden {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  padding: 24px;
-  border: 1px dashed var(--rule);
-  text-align: center;
-  color: var(--text-2);
-}
-
-@media (max-width: 720px) {
-  .hidden {
-    aspect-ratio: auto;
   }
 }

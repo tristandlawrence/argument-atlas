@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ResultsGate, ResultsNote } from "./ResultsGate";
 import { SourceReader, type SourcePreview } from "./SourceReader";
 import { TwoAxisPlot } from "./TwoAxisPlot";
 import { voteClaim, voteVoice } from "@/lib/api";
@@ -105,18 +106,20 @@ export function RateClaim({
         </div>
 
         <div>
-          <TwoAxisPlot dots={votes.scatter} voices={voices} variant="full" compelling={quadrantOf(votes) === "COMPELLING"} />
-          <div className={styles.statsRow}>
-            <span>
-              <strong>{votes.agreePct === null ? "—" : `${votes.agreePct}%`}</strong> agree
-            </span>
-            <span>
-              <strong>{votes.wellConstructedPct === null ? "—" : `${votes.wellConstructedPct}%`}</strong> well made
-            </span>
-            <span>
-              <strong>{votes.raterCount}</strong> raters
-            </span>
-          </div>
+          <ResultsGate claimId={claimId} instead={<ResultsNote raters={votes.raterCount} className={styles.hidden} />}>
+            <TwoAxisPlot dots={votes.scatter} voices={voices} variant="full" compelling={quadrantOf(votes) === "COMPELLING"} />
+            <div className={styles.statsRow}>
+              <span>
+                <strong>{votes.agreePct === null ? "—" : `${votes.agreePct}%`}</strong> agree
+              </span>
+              <span>
+                <strong>{votes.wellConstructedPct === null ? "—" : `${votes.wellConstructedPct}%`}</strong> well made
+              </span>
+              <span>
+                <strong>{votes.raterCount}</strong> raters
+              </span>
+            </div>
+          </ResultsGate>
         </div>
       </div>
 

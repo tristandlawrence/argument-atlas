@@ -250,3 +250,20 @@
     min-height: 44px;
   }
 }
+
+/* Holds the chart's place, so rating the claim does not move the controls */
+.hidden {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 24px;
+  border: 1px dashed var(--rule);
+  text-align: center;
+  color: var(--text-2);
+}
+
+@media (max-width: 720px) {
+  .hidden {
+    aspect-ratio: auto;
+  }
+}

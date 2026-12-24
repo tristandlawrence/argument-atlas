@@ -32,3 +32,13 @@ export function ResultsGate({ claimId, instead, children }: { claimId: string; i
   if (IS_STATIC) return children;
   return !caughtUp || isPending || (userId && !mine?.has(claimId)) ? instead : children;
 }
+
+/** What stands in for a claim's results until the reader has rated it: how many have, and what they show. */
+export function ResultsNote({ raters, className }: { raters: number; className?: string }) {
+  if (raters === 0) return <p className={className}>Nobody has rated this yet.</p>;
+  return (
+    <p className={className}>
+      {raters} {raters === 1 ? "person has" : "people have"} rated this. Rate it to see what they think.
+    </p>
+  );
+}

@@ -233,6 +233,10 @@
   color: var(--text-2);
 }
 
+.body + .quiet {
+  margin-top: 12px;
+}
+
 .block {
   margin-top: 14px;
   padding-top: 12px;

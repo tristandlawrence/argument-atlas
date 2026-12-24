@@ -526,14 +526,16 @@ When a user votes on a debate root (a claim with no upward connections, or any c
 
 Nothing in the shipped build specifies how supports and contradicts are ordered within their columns. The rule: **stated strength first (decisive, relevant, tangential), then rater count descending, then creation date ascending.** Agreement percentage is never used for ordering, because sorting by popularity entrenches popular claims and buries steelmen. The rule is stated in a tooltip on the column heading.
 
-### Score visibility before voting **(Phase 2)**
+### Score visibility before voting **(shipped)**
 
-"Rating comes after reading" is a core principle, and the hover card currently shows agreement percentages on every child claim before the reader has opened it. Seeing 70% agreement before reading anchors the vote. From Phase 2:
+"Rating comes after reading" is a core principle, and seeing 70% agreement before reading anchors the vote. So signed-in people see only how many have rated a claim until they have rated it themselves:
 
-- **Shipped for cards and the claims table:** signed-in people see only how many have rated a claim until they have rated it themselves. Which claims they have rated comes from their session (`GET /my-votes`), never from `x-voter-id`. Lists and filters built on ratings, such as "Well made, still divided", still give away roughly how a claim rates.
-- On a claim's own page, the score bars and plot beside the vote control are shown **after** the viewer has voted on that claim, or on request via a "Show results first" link that is remembered per viewer.
-- In hover cards and rows, the miniature plot and score bars are shown as now **but without the numeric percentages** until the viewer has voted on that claim. The rater count is always shown.
-- Unauthenticated viewers, who cannot vote, see everything. The anchoring concern applies to votes, not to reading.
+- This holds wherever a claim's results show: cards, the claims table, hover cards, the zoomed side on phones, and the chart beside the rating controls on the claim's own page.
+- Results appear as soon as both answers are in. There is no way to see them first.
+- Signed-out people see everything. The anchoring concern applies to votes, not to reading.
+- Which claims someone has rated comes from their session (`GET /my-votes`), never from `x-voter-id`.
+- It covers ratings of claims. Strength votes and ratings of voices always show.
+- Lists and filters built on ratings, such as "Well made, still divided", still give away roughly how a claim rates.
 
 ### The rating box restates the claim **(shipped)**
 

@@ -6,6 +6,7 @@ import { RowMarks } from "./ConnectionRowList";
 import { EvidenceBadge, TypeBadge } from "./ClassificationBadge";
 import { OwnArguments, RelationBand } from "./HoverCard";
 import { Markdown } from "./Markdown";
+import { ResultsGate, ResultsNote } from "./ResultsGate";
 import { ScoreBar } from "./ScoreBar";
 import { TwoAxisPlot } from "./TwoAxisPlot";
 import { AGREE_TOOLTIP, STRENGTH_LABEL, STRENGTH_ROW_COPY, WELL_CONSTRUCTED_TOOLTIP } from "@/lib/copy";
@@ -136,18 +137,20 @@ function Detail({ row, onMutated }: { row: ConnectionRow; onMutated: () => void 
         </div>
         <Markdown source={claim.body} className={styles.body} />
         {claim.raterCount > 0 ? (
-          <div className={styles.scores}>
-            <div className={styles.bars}>
-              <ScoreBar label="People agree" tooltip={AGREE_TOOLTIP} pct={claim.agreePct} />
-              <ScoreBar label="Well made" tooltip={WELL_CONSTRUCTED_TOOLTIP} pct={claim.wellConstructedPct} />
-              <span className={styles.quiet}>
-                {claim.raterCount} {claim.raterCount === 1 ? "rater" : "raters"}
-              </span>
+          <ResultsGate claimId={claim.id} instead={<ResultsNote raters={claim.raterCount} className={styles.quiet} />}>
+            <div className={styles.scores}>
+              <div className={styles.bars}>
+                <ScoreBar label="People agree" tooltip={AGREE_TOOLTIP} pct={claim.agreePct} />
+                <ScoreBar label="Well made" tooltip={WELL_CONSTRUCTED_TOOLTIP} pct={claim.wellConstructedPct} />
+                <span className={styles.quiet}>
+                  {claim.raterCount} {claim.raterCount === 1 ? "rater" : "raters"}
+                </span>
+              </div>
+              <div className={styles.plot} aria-hidden="true">
+                <TwoAxisPlot dots={claim.scatter} variant="mini" />
+              </div>
             </div>
-            <div className={styles.plot} aria-hidden="true">
-              <TwoAxisPlot dots={claim.scatter} variant="mini" />
-            </div>
-          </div>
+          </ResultsGate>
         ) : (
           <p className={styles.quiet}>Nobody has rated this argument yet.</p>
         )}

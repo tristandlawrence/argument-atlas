@@ -11,6 +11,12 @@ function pct(count: number, total: number) {
   return total > 0 ? Math.round((count / total) * 100) : null;
 }
 
+/**
+ * Until this many people have answered, only the number of them leaves the server, because the results of a few people
+ * can show what one of them said. The same number is in frontend/src/lib/types.ts, for the wording.
+ */
+export const MIN_RATERS = 5;
+
 type ClaimVoteLike = { agree: number; wellConstructed: number };
 type VoiceVoteLike = { agree: boolean; wellConstructed: boolean };
 
@@ -24,6 +30,7 @@ export function isScore(value: unknown): value is number {
 
 export function voteStats(votes: ClaimVoteLike[]) {
   const raterCount = votes.length;
+  if (raterCount < MIN_RATERS) return { raterCount, agreePct: null, wellConstructedPct: null, positions: [] };
   // How many people gave each pair of answers, which is everything the graph shows and nothing about who they are.
   const counts = new Map<string, { agree: number; well: number; count: number }>();
   for (const v of votes) {
@@ -44,13 +51,14 @@ type StrengthVoteLike = { value: string };
 
 export function strengthDistribution(strengthVotes: StrengthVoteLike[]) {
   const total = strengthVotes.length;
+  const hidden = total > 0 && total < MIN_RATERS;
   const counts: Record<string, number> = { DECISIVE: 0, RELEVANT: 0, TANGENTIAL: 0 };
   for (const v of strengthVotes) counts[v.value] = (counts[v.value] ?? 0) + 1;
   return STRENGTH_ORDER.map((value) => ({
     value,
     label: value.charAt(0) + value.slice(1).toLowerCase(),
-    count: counts[value],
-    pct: pct(counts[value], total),
+    count: hidden ? null : counts[value],
+    pct: hidden ? null : pct(counts[value], total),
     weight: STRENGTH_WEIGHT[value],
   }));
 }
@@ -135,7 +143,7 @@ export function capitalize(word: string) {
 // --- voices -------------------------------------------------------------------
 // A voice is rated on the same two signals as a claim, but with yes or no, so
 // it sits on the claim's own plot at the share of people who said yes to each,
-// and only once someone has rated it.
+// and only once enough people have rated it.
 
 type VoiceLike = {
   id: string;
@@ -154,10 +162,11 @@ function clampPct(n: number) {
 
 export function voiceSummary(v: VoiceLike) {
   const raterCount = v.votes.length;
+  const shown = raterCount >= MIN_RATERS;
   const stats = {
     raterCount,
-    agreePct: pct(v.votes.filter((r) => r.agree).length, raterCount),
-    wellConstructedPct: pct(v.votes.filter((r) => r.wellConstructed).length, raterCount),
+    agreePct: shown ? pct(v.votes.filter((r) => r.agree).length, raterCount) : null,
+    wellConstructedPct: shown ? pct(v.votes.filter((r) => r.wellConstructed).length, raterCount) : null,
   };
   return {
     id: v.id,
@@ -172,7 +181,7 @@ export function voiceSummary(v: VoiceLike) {
     wellConstructedPct: stats.wellConstructedPct,
     // Clamped a few percent inside the edges so a 0% or 100% ring is not clipped.
     plot:
-      stats.raterCount > 0 && stats.agreePct !== null && stats.wellConstructedPct !== null
+      stats.agreePct !== null && stats.wellConstructedPct !== null
         ? { left: clampPct(stats.agreePct), top: clampPct(100 - stats.wellConstructedPct) }
         : null,
   };
@@ -181,9 +190,11 @@ export function voiceSummary(v: VoiceLike) {
 // --- connection challenges ----------------------------------------------------
 
 export function challengeCounts(challenges: { kind: string }[]) {
+  const total = challenges.length;
+  if (total > 0 && total < MIN_RATERS) return { notRelevant: null, wrongDirection: null, total };
   const notRelevant = challenges.filter((c) => c.kind === "NOT_RELEVANT").length;
   const wrongDirection = challenges.filter((c) => c.kind === "WRONG_DIRECTION").length;
-  return { notRelevant, wrongDirection, total: notRelevant + wrongDirection };
+  return { notRelevant, wrongDirection, total };
 }
 
 // --- currently contentious ----------------------------------------------------

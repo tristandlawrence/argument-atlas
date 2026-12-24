@@ -137,7 +137,7 @@ function Detail({ row, onMutated }: { row: ConnectionRow; onMutated: () => void 
         </div>
         <Markdown source={claim.body} className={styles.body} />
         {claim.raterCount > 0 ? (
-          <ResultsGate claimId={claim.id} instead={<ResultsNote raters={claim.raterCount} className={styles.quiet} />}>
+          <ResultsGate claimId={claim.id} raters={claim.raterCount} instead={<ResultsNote raters={claim.raterCount} className={styles.quiet} />}>
             <div className={styles.scores}>
               <div className={styles.bars}>
                 <ScoreBar label="People agree" tooltip={AGREE_TOOLTIP} pct={claim.agreePct} />

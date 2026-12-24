@@ -482,7 +482,7 @@ Two labelled bands, answering two different questions:
 
 **Band 2 header** reads **"Rate how it relates"** and carries the **CONTENTIOUS · <month year>** mark (or **CONTENTIOUS? · REVIEW** once it is 90 days old) when the connection is where the parent debate currently turns.
 
-**Challenges (band 2, below the scale)** — two buttons, **"Doesn't belong here"** and **"Points the other way"**, each showing its count. They are not strength values. The strength scale answers "how much work does this do?"; a challenge says the connection is misplaced or reversed. Keeping them apart keeps the decisive/relevant/tangential bars a true distribution. One challenge per voter per connection, replaceable. Rows with challenges show a small **N CHALLENGED** mark.
+**Challenges (band 2, below the scale)** — two buttons, **"Doesn't belong here"** and **"Points the other way"**, each showing its count once five people have challenged. They are not strength values. The strength scale answers "how much work does this do?"; a challenge says the connection is misplaced or reversed. Keeping them apart keeps the decisive/relevant/tangential bars a true distribution. One challenge per voter per connection, replaceable. Rows with challenges show a small **N CHALLENGED** mark.
 
 **Rows click through.** Hovering a row previews the claim in the card; clicking the row opens the claim's page. On touch, the first tap expands the inline card, which carries the link. Nobody should have to open the card to reach the claim. Phase 2 adds thresholds: when challenges exceed a share of strength votes the row is flagged and the edit panel prompts a re-parent or flip; challenges then count toward contested status.
 
@@ -539,10 +539,22 @@ Nothing in the shipped build specifies how supports and contradicts are ordered 
 
 - This holds wherever a claim's results show: cards, the claims table, hover cards, the zoomed side on phones, and the chart beside the rating controls on the claim's own page.
 - Results appear as soon as both answers are in. There is no way to see them first.
-- Signed-out people see everything. The anchoring concern applies to votes, not to reading.
+- Signed-out people see everything that five or more people have rated (see below). The anchoring concern applies to votes, not to reading.
 - Which claims someone has rated comes from their session (`GET /my-votes`), never from `x-voter-id`.
-- It covers ratings of claims. Strength votes and ratings of voices always show.
+- It covers ratings of claims. Strength votes and ratings of voices show without voting first.
 - Lists and filters built on ratings, such as "Well made, persuasive", still give away roughly how a claim rates.
+
+### Results wait for five people **(shipped)**
+
+The results of a few people can show what one of them said, so results stay on the server until **five** people have answered. Before that, the API sends only how many have:
+
+- A claim has no percentages, no dots on its graph and no quadrant. Lists, filters and tags call it "Too few ratings", which is also what a claim nobody has rated gets.
+- A voice has no percentages and no ring.
+- A connection's strength votes have no counts per strength, and its challenges give only their total.
+- It applies to everyone, signed in or not, including someone who has rated the claim, and to the read-only copy's data.
+- The number is `MIN_RATERS`, in `backend/src/lib/serialize.ts`, where it is enforced, and in `frontend/src/lib/types.ts`, for the wording.
+- From five up, the graph's data is how many people gave each pair of answers: no ids, no order, and nothing that links one person's answers on different claims.
+- **Not covered yet:** results update with every rating, so someone who keeps checking can see what the latest rating was, though not whose. And because `x-voter-id` is not checked against an account, one person could add ratings to reach five. Both need fixing before real sign-ups.
 
 ### The rating box restates the claim **(shipped)**
 
@@ -554,7 +566,7 @@ A **voice** is a public piece that makes the argument: an op-ed, explainer, spee
 
 - Each voice has a title, outlet, optional author, URL, kind and **stance** (for, against, mixed).
 - Voices are rated on the same two signals as claims ("Persuaded?" and "Well made?"), one vote per voter per voice.
-- A voice with at least one rating is drawn on the claim's two-axis plot as a **ring**, coloured by stance, at its aggregate position. Hover or focus shows title, outlet, stance and rater count; the ring links to the piece. Vote dots and voice rings are visibly different populations.
+- A voice with at least five ratings is drawn on the claim's two-axis plot as a **ring**, coloured by stance, at its aggregate position. Hover or focus shows title, outlet, stance and rater count; the ring links to the piece. Vote dots and voice rings are visibly different populations.
 - Voices are added and removed from the edit panel's Evidence tab, in a block labelled so that the distinction from evidence is explicit.
 - Phase 3 adds a public submission form, duplicate-URL detection and a moderator queue for voices.
 
@@ -688,6 +700,7 @@ Real accounts via **Better Auth** (Prisma-adapted, self-hosted) replace the orig
 **Privacy rule — aggregate-only cross-tabs**, fulfilling the original "never presented at the individual level" principle:
 - Individual votes are never joined to a person's demographic profile in any API response
 - Demographic breakdowns are served only as per-value aggregates (`GET /claims/:id/demographics/:dimension`), and any group smaller than a minimum size (20 raters) is dropped from the response entirely rather than shown with a small, potentially re-identifying count — the same small-cell suppression pollsters use
+- A claim's overall result is public, so the people left out of a breakdown could be worked out by subtraction. If they number fewer than 20, the smallest group shown is left out as well
 - This is enforced at the query layer (`claimVoteDemographicBreakdown`), not just as a UI convention
 - The same suppression applies to the vote-history and persuasion aggregates introduced above
 

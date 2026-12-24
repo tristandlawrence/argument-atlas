@@ -23,21 +23,21 @@ export const SLICES: Slice[] = [
   },
   {
     key: "turning-points",
-    title: "The questions themselves",
+    title: "Central claims",
     blurb: "The claims each debate turns on. Argue here and you argue the whole debate.",
     params: { status: "TURNING" },
     test: (c) => c.isTurningPoint,
   },
   {
     key: "compelling",
-    title: "Well made, persuasive",
+    title: "Well made & persuasive",
     blurb: "Claims that more raters agree with than not, and think well made.",
     params: { quadrant: "COMPELLING" },
     test: (c) => quadrantOf(c) === "COMPELLING",
   },
   {
     key: "steelmen",
-    title: "Well made, unpersuasive",
+    title: "Well made & underpersuasive",
     blurb: "Claims most raters judge well argued but do not agree with. The other side at its best.",
     params: { quadrant: "STEELMAN" },
     test: (c) => quadrantOf(c) === "STEELMAN",
@@ -51,7 +51,7 @@ export const SLICES: Slice[] = [
   },
   {
     key: "not-yet-rated",
-    title: "Nobody has rated these",
+    title: "Needs a rating",
     blurb: "Claims with no votes at all. The fastest way to make a difference to the data.",
     params: { status: "UNRATED" },
     test: (c) => c.raterCount === 0,

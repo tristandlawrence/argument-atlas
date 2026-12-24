@@ -6,8 +6,8 @@ import styles from "./SiteHeader.module.css";
 
 const ITEMS: { href: string; label: string; /** For the phone bar, where five have to fit. */ short?: string; icon: string; match: (path: string) => boolean }[] = [
   { href: "/claims", label: "All claims", short: "Claims", icon: "M3 3h14v5H3zM3 12h14v5H3z", match: (p: string) => /^\/(claims?|type|tag)(\/|$)/.test(p) },
-  { href: "/groups", label: "Groups and parties", short: "Groups", icon: "M5 17.5V3M5 3.5h11l-2.5 3.75L16 11H5", match: (p: string) => /^\/groups?(\/|$)/.test(p) },
   { href: "/news", label: "News", icon: "M3 4h14v12H3zM6 7.5h8M6 10h3.5v3H6zM12 10h2M12 13h2", match: (p: string) => p.startsWith("/news") },
+  { href: "/groups", label: "Positions", icon: "M5 17.5V3M5 3.5h11l-2.5 3.75L16 11H5", match: (p: string) => /^\/groups?(\/|$)/.test(p) },
   {
     href: "/graph",
     label: "Graph",

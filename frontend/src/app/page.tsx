@@ -10,6 +10,7 @@ import { SLICES } from "@/lib/slices";
 import styles from "./home.module.css";
 
 const SHOWN = 6;
+const HOMEPAGE_SLICES = SLICES.filter(({ key }) => key !== "needs-evidence" && key !== "competing-proposals");
 
 /**
  * The front door: the debates first, then the other lists beside them, each a
@@ -20,7 +21,7 @@ export default async function Home() {
   const cards = toCards(claims, graph);
 
   // In the claims browser's own order, so that "See more like this" carries on where a list here stops.
-  const slides = SLICES.map(({ key, title, blurb, params, test }): Slide => {
+  const slides = HOMEPAGE_SLICES.map(({ key, title, blurb, params, test }): Slide => {
     const list = cards.filter(test).sort(BY.raters);
     return {
       key,

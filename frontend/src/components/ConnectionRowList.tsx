@@ -151,7 +151,11 @@ export function RowMarks({ row }: { row: ConnectionRow }) {
       {row.challenges.total > 0 && (
         <span
           className={styles.challengeTag}
-          title={`${row.challenges.notRelevant} say it doesn't belong here, ${row.challenges.wrongDirection} say it points the other way`}
+          title={
+            row.challenges.notRelevant === null
+              ? "People who say it doesn't belong here or points the other way"
+              : `${row.challenges.notRelevant} say it doesn't belong here, ${row.challenges.wrongDirection} say it points the other way`
+          }
         >
           {row.challenges.total} CHALLENGED
         </span>

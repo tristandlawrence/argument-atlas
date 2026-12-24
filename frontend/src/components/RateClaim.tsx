@@ -63,7 +63,7 @@ export function RateClaim({
             answer worth having.
           </p>
           {off}
-          <ResultsGate claimId={claimId} instead={<ResultsNote raters={votes.raterCount} />}>
+          <ResultsGate claimId={claimId} raters={votes.raterCount} instead={<ResultsNote raters={votes.raterCount} />}>
             <div className={styles.statsRow}>
               <span>
                 <strong>{votes.agreePct === null ? "—" : `${votes.agreePct}%`}</strong> agree

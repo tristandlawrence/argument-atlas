@@ -6,14 +6,11 @@ type Link = { relation: ConnectionRelation; strength: ConnectionStrength };
 export type CardArgument = Link & { claim: ClaimListItem };
 export type CardClaim = ClaimListItem & { args: CardArgument[]; arguesIn: (Link & { title: string })[] };
 
-const MIN_RATERS = 5;
-
 /** One argument is no more than its label says; two or more have a shape worth drawing. */
 export const isCaseInteresting = (c: CardClaim) => c.args.length >= 2;
 
 /** Ratings are worth drawing when enough people are split, or when agreeing and thinking it well made part ways. */
 export const isRatingInteresting = (c: CardClaim) =>
-  c.raterCount >= MIN_RATERS &&
   c.agreePct !== null &&
   c.wellConstructedPct !== null &&
   (Math.abs(c.agreePct - 50) <= 20 || Math.abs(c.agreePct - c.wellConstructedPct) >= 25);

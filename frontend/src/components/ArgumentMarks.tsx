@@ -96,7 +96,7 @@ function Preview({ arg, at, id }: Shown & { id: string }) {
       <p className={styles.previewTitle}>{claim.title}</p>
       <p>{claim.oneLiner}</p>
       {claim.raterCount > 0 && (
-        <ResultsGate claimId={claim.id} instead={null}>
+        <ResultsGate claimId={claim.id} raters={claim.raterCount} instead={null}>
           <p>
             <strong>{tag.label}</strong>, {claim.raterCount} rated
           </p>

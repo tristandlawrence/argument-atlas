@@ -1,5 +1,5 @@
 import type { ConnectionStrength, ProposalStatus, Stage, VoiceStance } from "./types";
-import { isClose, quadrantOf, type Position, type Quadrant } from "./types";
+import { isClose, MIN_RATERS, quadrantOf, type Position, type Quadrant } from "./types";
 
 export const STRENGTH_LABEL: Record<ConnectionStrength, string> = {
   DECISIVE: "Decisive",
@@ -113,15 +113,19 @@ export const QUADRANT_COPY: Record<Quadrant, string> = {
   STEELMAN: "More people think it well made than not, but more disagree than agree. A good argument for a view most raters don't hold.",
   PARTISAN: "More people agree than disagree, but more think it poorly made than well made. Popular, weakly argued.",
   WEAK: "More people disagree than agree, and more think it poorly made than well made.",
-  UNRATED: "Nobody has rated this claim yet.",
+  UNRATED: `Fewer than ${MIN_RATERS} people have rated this claim, so its results aren't shown yet.`,
 };
+
+export const ratedBy = (raters: number) => `${raters} ${raters === 1 ? "person has" : "people have"} rated this`;
+
+/** "Compelling", and for a claim with no results to show, why. */
+export const quadrantLabel = (q: Quadrant) => (q === "UNRATED" ? "Too few ratings" : q.charAt(0) + q.slice(1).toLowerCase());
 
 /** A claim's tag, and what it means: "Somewhat compelling" when either question is close. */
 export function ratingTag(c: { positions: Position[] }) {
   const quadrant = quadrantOf(c);
-  const word = quadrant.toLowerCase();
-  if (!isClose(c)) return { label: word.charAt(0).toUpperCase() + word.slice(1), meaning: QUADRANT_COPY[quadrant] };
-  return { label: `Somewhat ${word}`, meaning: `${QUADRANT_COPY[quadrant]} It's close, so "somewhat".` };
+  if (!isClose(c)) return { label: quadrantLabel(quadrant), meaning: QUADRANT_COPY[quadrant] };
+  return { label: `Somewhat ${quadrant.toLowerCase()}`, meaning: `${QUADRANT_COPY[quadrant]} It's close, so "somewhat".` };
 }
 
 /** Where a group stands on a claim. */

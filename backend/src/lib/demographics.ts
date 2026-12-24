@@ -14,7 +14,10 @@ export function isDemographicDimension(value: string): value is DemographicDimen
 // joined to a person's demographic profile in an API response. Groups
 // smaller than MIN_GROUP_SIZE are dropped entirely rather than shown with
 // a small, potentially re-identifying count — the same suppression
-// approach public pollsters use for small cross-tab cells.
+// approach public pollsters use for small cross-tab cells. The claim's
+// overall result is public, so whoever is left out can be worked out by
+// subtracting the groups shown; if that is fewer than MIN_GROUP_SIZE people,
+// the smallest group shown is left out too.
 export async function claimVoteDemographicBreakdown(claimId: string, dimension: DemographicDimension) {
   const votes = await prisma.claimVote.findMany({
     where: { claimId },
@@ -39,12 +42,14 @@ export async function claimVoteDemographicBreakdown(claimId: string, dimension: 
     groups.set(value, group);
   }
 
-  return [...groups.entries()]
-    .filter(([, g]) => g.total >= MIN_GROUP_SIZE)
-    .map(([value, g]) => ({
-      value,
-      raterCount: g.total,
-      agreePct: Math.round((g.agree / g.total) * 100),
-      wellConstructedPct: Math.round((g.wellConstructed / g.total) * 100),
-    }));
+  const shown = [...groups.entries()].filter(([, g]) => g.total >= MIN_GROUP_SIZE).sort(([, a], [, b]) => b.total - a.total);
+  const leftOut = votes.length - shown.reduce((n, [, g]) => n + g.total, 0);
+  if (leftOut > 0 && leftOut < MIN_GROUP_SIZE) shown.pop();
+
+  return shown.map(([value, g]) => ({
+    value,
+    raterCount: g.total,
+    agreePct: Math.round((g.agree / g.total) * 100),
+    wellConstructedPct: Math.round((g.wellConstructed / g.total) * 100),
+  }));
 }

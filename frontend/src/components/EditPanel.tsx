@@ -449,7 +449,7 @@ function ConnectionEditor({ row, onMutated, ...named }: Named & { row: ClaimDeta
   const [reason, setReason] = useState("");
   const { saving, outcome, run } = useSave();
   const side = row.relation === "SUPPORTS" ? "supports" : "contradicts";
-  const votes = row.strengthDistribution.reduce((sum, d) => sum + d.count, 0);
+  const votes = row.strengthRaterCount;
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -468,16 +468,16 @@ function ConnectionEditor({ row, onMutated, ...named }: Named & { row: ClaimDeta
       <fieldset className={styles.strengths}>
         <legend>How much it matters</legend>
         {(["DECISIVE", "RELEVANT", "TANGENTIAL"] as ConnectionStrength[]).map((s) => {
-          const count = row.strengthDistribution.find((d) => d.value === s)?.count ?? 0;
+          const count = row.strengthDistribution.find((d) => d.value === s)?.count ?? null;
           return (
             <label key={s} className={styles.strength}>
               <input type="radio" name={`strength-${row.connectionId}`} checked={strength === s} onChange={() => setStrength(s)} />
               <span>
                 <strong>{s.charAt(0) + s.slice(1).toLowerCase()}</strong>
-                {votes > 0 && (
+                {votes > 0 && count !== null && (
                   <span className={styles.hint}>
                     {" "}
-                    {count} of {votes} {votes === 1 ? "rater" : "raters"}
+                    {count} of {votes} raters
                   </span>
                 )}
                 <span className={styles.definition}>{STRENGTH_DEFINITIONS[s][side]}</span>

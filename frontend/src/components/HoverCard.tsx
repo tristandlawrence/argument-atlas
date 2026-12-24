@@ -10,7 +10,7 @@ import { challengeConnection, voteStrength } from "@/lib/api";
 import { Markdown } from "./Markdown";
 import { AGREE_TOOLTIP, WELL_CONSTRUCTED_TOOLTIP } from "@/lib/copy";
 import { IS_STATIC } from "@/lib/static";
-import type { ChallengeKind, ConnectionRow } from "@/lib/types";
+import { MIN_RATERS, type ChallengeKind, type ConnectionRow } from "@/lib/types";
 import styles from "./HoverCard.module.css";
 
 export function HoverCard({
@@ -33,7 +33,7 @@ export function HoverCard({
           <TypeBadge type={claim.type} />
           <EvidenceBadge evidenceStrength={claim.evidenceStrength} />
         </div>
-        <ResultsGate claimId={claim.id} instead={<ResultsNote raters={claim.raterCount} className={styles.hidden} />}>
+        <ResultsGate claimId={claim.id} raters={claim.raterCount} instead={<ResultsNote raters={claim.raterCount} className={styles.hidden} />}>
           <div className={styles.scoreArea}>
             <div className={styles.scoreCol}>
               <ScoreBar label="People agree" tooltip={AGREE_TOOLTIP} pct={claim.agreePct} />
@@ -143,21 +143,26 @@ export function RelationBand({ row, onMutated }: { row: ConnectionRow; onMutated
                 }}
               />
             </div>
-            <span className={styles.distCount}>{d.count}</span>
+            <span className={styles.distCount}>{d.count ?? "–"}</span>
             <button type="button" className={styles.voteButton} disabled={IS_STATIC} onClick={() => cast(d.value)}>
               Vote
             </button>
           </div>
         ))}
       </div>
+      {row.strengthRaterCount > 0 && row.strengthRaterCount < MIN_RATERS && (
+        <p className={styles.off}>
+          {row.strengthRaterCount} {row.strengthRaterCount === 1 ? "person has" : "people have"} voted. Counts show once {MIN_RATERS} have.
+        </p>
+      )}
       {IS_STATIC && <p className={styles.off}>Voting is off on this read-only copy.</p>}
       <div className={styles.challengeRow}>
         <span className={styles.challengeLabel}>Or say it is misplaced:</span>
         <button type="button" className={styles.challengeButton} disabled={IS_STATIC} onClick={() => challenge("NOT_RELEVANT")}>
-          Doesn&rsquo;t belong here{row.challenges.notRelevant > 0 ? ` · ${row.challenges.notRelevant}` : ""}
+          Doesn&rsquo;t belong here{row.challenges.notRelevant ? ` · ${row.challenges.notRelevant}` : ""}
         </button>
         <button type="button" className={styles.challengeButton} disabled={IS_STATIC} onClick={() => challenge("WRONG_DIRECTION")}>
-          Points the other way{row.challenges.wrongDirection > 0 ? ` · ${row.challenges.wrongDirection}` : ""}
+          Points the other way{row.challenges.wrongDirection ? ` · ${row.challenges.wrongDirection}` : ""}
         </button>
       </div>
     </div>

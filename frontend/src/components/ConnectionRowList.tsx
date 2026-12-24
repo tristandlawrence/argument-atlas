@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { StrengthBar } from "./StrengthBar";
-import { CONTENTIOUS_REVIEW_TOOLTIP, CONTENTIOUS_TOOLTIP } from "@/lib/copy";
+import { CONTENTIOUS_REVIEW_TOOLTIP, CONTENTIOUS_TOOLTIP, STRENGTH_LABEL, TYPE_LABEL } from "@/lib/copy";
 import { HoverCard } from "./HoverCard";
 import { useIsNarrow } from "@/lib/useIsNarrow";
 import type { ConnectionRow } from "@/lib/types";
@@ -13,11 +13,14 @@ export function ConnectionRowList({
   rows,
   direction,
   align = "left",
+  variant = "row",
   onMutated,
 }: {
   rows: ConnectionRow[];
   direction: "upward" | "downward";
   align?: "left" | "right";
+  /** "sheet": cards under a strength heading, with the strength as the thickness of the top edge. */
+  variant?: "row" | "sheet";
   onMutated: () => void;
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
@@ -34,12 +37,12 @@ export function ConnectionRowList({
     const spaceBelow = window.innerHeight - rect.bottom - 12;
     const below = spaceBelow >= spaceAbove;
     setPlacement(below ? "below" : "above");
-    setMaxHeight(Math.max(240, Math.min(520, below ? spaceBelow : spaceAbove)));
+    setMaxHeight(Math.max(240, Math.min(720, below ? spaceBelow : spaceAbove)));
     setOpenId(id);
   }
 
   return (
-    <div className={styles.list} onMouseLeave={() => setOpenId(null)}>
+    <div className={styles.list} onMouseLeave={isNarrow ? undefined : () => setOpenId(null)}>
       {rows.map((row) => {
         const isOpen = openId === row.connectionId;
         return (
@@ -48,12 +51,20 @@ export function ConnectionRowList({
             className={styles.rowWrap}
             onMouseEnter={isNarrow ? undefined : (e) => openRow(e.currentTarget, row.connectionId)}
             onBlur={(e) => {
+              // Taps blur as the page scrolls or a tooltip closes; inline cards close on a second tap instead.
+              if (isNarrow) return;
               if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpenId(null);
             }}
           >
             <button
               type="button"
-              className={styles.row}
+              className={variant === "sheet" ? styles.sheetRow : styles.row}
+              style={
+                variant === "sheet"
+                  ? { borderTopWidth: row.weight, borderTopColor: row.relation === "SUPPORTS" ? "var(--supports)" : "var(--contradicts)" }
+                  : undefined
+              }
+              aria-expanded={isNarrow ? isOpen : undefined}
               onFocus={isNarrow ? undefined : (e) => openRow(e.currentTarget, row.connectionId)}
               onClick={(e) => {
                 // Hover previews; click goes to the claim. On touch the first tap
@@ -67,12 +78,20 @@ export function ConnectionRowList({
               }}
               title={isNarrow ? undefined : "Open this claim"}
             >
-              {direction === "upward" ? (
+              {variant === "sheet" ? (
+                <>
+                  <span className={styles.sheetTitle}>{row.otherClaim.title}</span>
+                  <span className={styles.sheetMeta}>
+                    {TYPE_LABEL[row.claimItself.type]}
+                    <RowMarks row={row} />
+                  </span>
+                </>
+              ) : direction === "upward" ? (
                 <>
                   <span
                     className={styles.relationTag}
                     style={{
-                      color: row.relation === "SUPPORTS" ? "var(--supports-ink)" : "var(--contradicts)",
+                      color: row.relation === "SUPPORTS" ? "var(--supports-ink)" : "var(--contradicts-ink)",
                       background: row.relation === "SUPPORTS" ? "var(--supports-wash)" : "var(--contradicts-wash)",
                     }}
                   >
@@ -83,7 +102,7 @@ export function ConnectionRowList({
                       {row.otherClaim.title}
                       <RowMarks row={row} />
                     </div>
-                    <div className={styles.contextLine}>{row.contextLabel}</div>
+                    <div className={styles.contextLine}>{[STRENGTH_LABEL[row.statedStrength].toUpperCase(), row.contextLabel].filter(Boolean).join(" · ")}</div>
                   </div>
                   <StrengthBar relation={row.relation} weight={row.weight} opacity={row.opacity} />
                 </>
@@ -117,7 +136,7 @@ export function ConnectionRowList({
   );
 }
 
-function RowMarks({ row }: { row: ConnectionRow }) {
+export function RowMarks({ row }: { row: ConnectionRow }) {
   if (!row.contentious && row.challenges.total === 0) return null;
   return (
     <>

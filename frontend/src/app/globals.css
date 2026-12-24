@@ -9,15 +9,17 @@
   --rule-soft: #e7e1d6;
   --text: #171512;
   --text-2: #6e6558;
-  --text-3: #a39b8d;
+  --text-3: #746a5d;
   --primary: #14636b;
   --primary-ink: #0e484e;
   --accent: #b5701a;
+  --accent-ink: #8a5210;
   --accent-wash: #f6ecdc;
   --supports: #4f7a52;
   --supports-ink: #3d5f40;
   --supports-wash: #e8efe6;
   --contradicts: #b24a2e;
+  --contradicts-ink: #9a3d24;
   --contradicts-wash: #f7e7e1;
   --track: #efeae0;
   --overlay-ink: #171512;
@@ -42,6 +44,9 @@
   --opacity-relevant: 0.65;
   --opacity-tangential: 0.4;
 
+  /* Height the fixed phone navigation takes from the page; 0 on wide screens */
+  --tab-bar: 0px;
+
   color-scheme: light;
 }
 
@@ -54,15 +59,17 @@
   --rule-soft: #2a251e;
   --text: #efe8db;
   --text-2: #a0968a;
-  --text-3: #6b6357;
+  --text-3: #978c7e;
   --primary: #58b6ba;
   --primary-ink: #7cc9cc;
   --accent: #d9a441;
+  --accent-ink: #d9a441;
   --accent-wash: #2a2317;
   --supports: #7fa86a;
   --supports-ink: #9dc088;
   --supports-wash: #1f2a1c;
   --contradicts: #d9714f;
+  --contradicts-ink: #e58c70;
   --contradicts-wash: #2c1c15;
   --track: #241f18;
   --overlay-ink: #efe8db;
@@ -96,7 +103,7 @@ body {
   color: var(--text);
   background: var(--ground);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -111,6 +118,30 @@ h3 {
 
 p {
   margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --tab-bar: calc(60px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body {
+    padding-bottom: var(--tab-bar);
+  }
+}
+
+/* Fingers need 44px. Element selectors keep this overridable by any class. */
+@media (max-width: 720px), (pointer: coarse) {
+  button,
+  select,
+  input:not([type='checkbox'], [type='radio']) {
+    min-height: 44px;
+  }
 }
 
 a {

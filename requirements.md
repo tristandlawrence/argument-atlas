@@ -10,6 +10,8 @@ This is the single source of truth for the product. Sections are marked **(build
 
 **Revision note, 15 November 2026 (second prototype review).** The permanent crux flag becomes a dated **currently contentious** mark, re-checked every 90 days. An argument coverage rubric is added so related arguments are generated across lenses rather than clustering on one mechanism; the environment-law debate is restructured by it. Type and topic badges are differentiated, explain themselves on hover, and open classification pages on click. Rows click through to their claim. The gas export-tax claim is split into proposal and effect.
 
+**Revision note, 24 December 2026 (design review).** The debate page becomes a **weighing sheet**: arguments sit in rows by strength with the two sides facing each other, and they move above the background. The homepage leads with the debates. Phones get a bottom tab bar, both sides of the argument at once with a swipe to zoom in on either, and touch-sized controls. Text has a 12px floor and muted text is darkened to meet contrast, which adds two ink tokens to the palette.
+
 ---
 
 ## Project Overview
@@ -144,11 +146,13 @@ Why it fits: it is a contribution mechanism, not a different product. It answers
 
 Debates and arguments collapse into **one type: a claim**. An argument is just a claim with a connection to a parent claim. There is no separate argument page and no separate results page — a claim page shows the claim, what it connects to in both directions, and its analytics, in one fixed order:
 
-1. **Claim header** — classification badges, claim, one-line description
-2. **Context & history** — background prose, a dated "how we got here" timeline, a note on where the disagreement actually sits, and claim metadata (age, revisions, connection count, evidence count)
+1. **Claim header** — classification badges, claim, one-line description, body, and beside them **What it turns on** when the live question passes the "Turns on" threshold
+2. **What supports it / What contradicts it** — the downward direction, as a weighing sheet (see Connection strength, below)
 3. **Where this claim is used** — the upward direction: parent claims this one supports or contradicts, including uses in other debates, visibly marked as such. A claim cited as decisive in four places has four things depending on it — this view is what makes that exposure legible.
-4. **What supports it / What contradicts it** — the downward direction, two columns
+4. **Context & history** — background prose, a dated timeline (folded until opened), a note on where the disagreement actually sits, and claim metadata (age, revisions, connection count, evidence count)
 5. **Rate this claim** — the voting signals, presented last, beside the results plot
+
+Arguments come before background because they are what a reader came for. Rating still comes after both.
 
 This supersedes the original Phase 2 plan of separate `debate/[id]`, `argument/[id]`, and `results/[id]` pages.
 
@@ -301,12 +305,14 @@ Structure is broadsheet — ink typography, hairline rules, no decorative colour
 | `--rule-soft` | internal dividers | `#E7E1D6` |
 | `--text` | primary text | `#171512` |
 | `--text-2` | secondary text | `#6E6558` |
-| `--text-3` | metadata, muted | `#A39B8D` |
+| `--text-3` | metadata, muted | `#746A5D` |
 | `--primary` | nav, links, CTA | `#14636B` |
-| `--accent` | tags, dates | `#B5701A` |
+| `--accent` | rules, borders, marks | `#B5701A` |
+| `--accent-ink` | accent text | `#8A5210` |
 | `--supports` | supporting relation | `#4F7A52` |
 | `--supports-ink` | supporting text on light | `#3D5F40` |
 | `--contradicts` | contradicting relation | `#B24A2E` |
+| `--contradicts-ink` | contradicting text on light | `#9A3D24` |
 | `--track` | empty bar track | `#EFEAE0` |
 
 Quadrant washes: steelman `#F3EFE7`, compelling `#E8EFE6`, weak `#FBFAF7`, partisan `#F7E7E1`.
@@ -322,11 +328,13 @@ Topic washes: seventeen slots `--tag-wash-0…16` / `--tag-ink-0…16`, one fixe
 | `--rule` | `#322B22` |
 | `--text` | `#EFE8DB` |
 | `--text-2` | `#A0968A` |
-| `--text-3` | `#6B6357` |
+| `--text-3` | `#978C7E` |
 | `--primary` | `#58B6BA` |
 | `--accent` | `#D9A441` |
+| `--accent-ink` | `#D9A441` |
 | `--supports` | `#7FA86A` |
 | `--contradicts` | `#D9714F` |
+| `--contradicts-ink` | `#E58C70` |
 
 D1 is the same hue family rotated onto a warm near-black, so the themes map token-for-token.
 
@@ -338,12 +346,20 @@ D1 is the same hue family rotated onto a warm near-black, so the themes map toke
 - UI and body: **Public Sans**
 - Labels, metadata, timestamps, axis labels, scores: **IBM Plex Mono**
 
+Sizes: 12, 14, 16, 18, 20, 24, 32 and 40px (the homepage headline is larger on desktop). Nothing is set below 12px except node labels in the graph drawing, which scale with it. Text uses the `-ink` tokens, never the bare hue, and meets 4.5:1 against its background in both themes.
+
 Never use colour alone to carry the supports/contradicts distinction — the relation is always also stated in words.
+
+### Navigation
+
+- **Desktop:** Debates, Claims, Graph and About in the header, with title search, the theme toggle and sign-in on the right.
+- **Phones (720px and under):** the same four destinations in a fixed bottom tab bar. The header keeps the name and the theme toggle.
+- On phones and touch screens, buttons, inputs and selects are at least 44px tall, and the rating buttons 48px.
 
 ### UI Preferences
 
 - **Dark / light mode** — as above.
-- **Compact title bar** *(shipped)* — once the claim header scrolls off, a one-line bar fixes to the top with the truncated title on the left and a pencil **Edit** control on the right. In the full header the same control sits top-right on the badge row, beside a **Graph** link, so the header carries no extra row and the control is in the same place whether or not the bar is showing. Both edit controls use an inline SVG pencil; no icon library.
+- **Compact title bar** *(shipped)* — once the claim header scrolls off, a one-line bar fixes to the top with the truncated title on the left and a pencil **Edit** control on the right. In the full header the same control sits top-right on the classification row, beside a **Graph** link; on phones both drop below the claim text. Both edit controls use an inline SVG pencil; no icon library.
 - **Compact view** *(build status: not yet implemented — Phase 4)* — a layout density preference that reduces card padding, inter-card gaps, and line height by one step, for users who want to see more content without scrolling. Intended as a `data-view="compact"` attribute on the root element — no separate component variants needed.
 
 ---
@@ -352,11 +368,12 @@ Never use colour alone to carry the supports/contradicts distinction — the rel
 
 Two pages, two jobs.
 
-**`/` is the front door.** A short lede, then **Start here**: recommended slices, each a pre-canned filter view with its count and its most-rated example, then the **contentious proposals** (debates with a confident live question, shown as cards with the claim they turn on) and the other debates as a plain list. The slices are not editorial picks; each is derived from a principle already in this document and says which one:
+**`/` is the front door.** A short lede, then every **debate** as a list: its title, the claim it turns on, and its arguments as **marks**, one bar per argument, for on the left and against on the right, taller for stronger. Debates with a confident live question come first. The marks show how the case is built, not who is winning, and the counts are always printed beside them.
+
+Below the debates, **Other ways in** links to the recommended slices, each a pre-canned filter view with its count, and to all claims. The slices are not editorial picks; each is derived from a principle already in this document:
 
 | Slice | Filter | Comes from |
 | --- | --- | --- |
-| Contentious proposals | debate roots with a confident live question | Debate lifecycle |
 | The questions themselves | claims that are a marked question | The crux is a claim, not a paragraph |
 | Well made, unpersuasive | Steelman quadrant | the quadrant called uniquely valuable |
 | Facts that need sources | Fact with weak or no evidence | evidence discipline |
@@ -371,13 +388,14 @@ Slices with no members are hidden rather than shown empty.
 **`/claims` is the browser.** Every classification the product uses is a filter, nothing is ever ordered by agreement, and two presentations share the same state:
 
 - **Cards** with a sticky filter rail of chips: topic (with counts), type, evidence, how it rates (the quadrants plus Unrated), and status (debate root, argument, has a live question, is the question, contested, used elsewhere, not yet rated). Chips explain themselves on hover where the value is not self-evident.
+- On phones the rail folds behind a **Filters** button that shows how many are on.
 - **Table** for a compact view: one row per claim with type, topics, evidence, for, against, used in, raters, agree, well made, quadrant and status columns, and the same filters as a row of dropdowns above it.
 - A title search (client-side, a stopgap until Phase 3 search) and sorts of most rated, most argued, newest and A to Z.
 - Filter state is mirrored into the URL (`view`, `q`, `tag`, `type`, `evidence`, `quadrant`, `status`, `sort`, comma-separated where multiple), which is how the homepage's slices and any shared link work.
 
-**"Turns on" has a threshold.** A debate card shows the claim it turns on only when the contentious mark is current (not review-due) and the question claim has at least five raters (`TURNS_ON_MIN_RATERS`). Below that the line is withheld rather than shown with false confidence; the debate still appears, in the plain list rather than as a card. Phase 2 replaces this heuristic with the derived contentious signal.
+**"Turns on" has a threshold.** A debate card shows the claim it turns on only when the contentious mark is current (not review-due) and the question claim has at least five raters (`TURNS_ON_MIN_RATERS`). Below that the line is withheld rather than shown with false confidence; the debate still appears, after those that have one. The claim page applies the same rule to its **What it turns on** box. Phase 2 replaces this heuristic with the derived contentious signal.
 
-The former "Debates" scope was really "proposals that are contentious", so it became a slice and a status filter rather than a mode.
+The former "Debates" scope was really "proposals that are contentious", so it became a status filter rather than a mode.
 
 ---
 
@@ -401,6 +419,8 @@ The former "Debates" scope was really "proposals that are contentious", so it be
 
 - Rated **on the connection, not the claim** — the same claim can be decisive in one debate and tangential in another. The rating is per parent–child pair.
 - Rendered in list rows as a horizontal bar whose **thickness** encodes the value: decisive 7px, relevant 4px (65% opacity), tangential 2px (40% opacity). Bar colour follows the relation.
+- **Weighing sheet** *(shipped)*: on the claim page, arguments sit in rows by strength (decisive, relevant, tangential), supports and contradicts facing each other, with the thickness drawn as each card's top edge. A side with nothing at a strength says so, because the gap is information. A strength neither side uses is left out.
+- **On phones both sides show by default**, side by side, with every title in full and no side preferred. Swiping right zooms in on what supports the claim and left on what contradicts it: that side's cards grow to hold everything the desktop hover card shows (body, type, evidence, scores, miniature plot, what argues for and against it, how raters weigh it, and the same vote and challenge buttons) while the other side folds to its coloured card edges at the screen's edge, still in view and in order. One swipe moves one step, so the way across is always through both sides. Tapping a card or a heading does the same as a swipe, the card under the finger keeps its place on screen as cards change height, and the movement is skipped when the reader asks for reduced motion.
 - The same 7/4/2px thicknesses are reused for the distribution bars inside the hover card, so the row mark and the chart are one visual language.
 - **No standalone legend.** The explanation lives in the hover card attached to the bar it describes.
 
@@ -445,11 +465,11 @@ Two labelled bands, answering two different questions:
 
 **Rows click through.** Hovering a row previews the claim in the card; clicking the row opens the claim's page. On touch, the first tap expands the inline card, which carries the link. Nobody should have to open the card to reach the claim. Phase 2 adds thresholds: when challenges exceed a share of strength votes the row is flagged and the edit panel prompts a re-parent or flip; challenges then count toward contested status.
 
-**Column hints** — one line under each column heading: "Hover or tap a row to rate how much it does for this claim. Open it to rate the claim itself." Rows themselves stay clean.
+**Sheet hint** — one line above the arguments: "Hover over an argument to rate how much it does for this claim. Open it to rate the argument itself." Phones say how to swipe instead. Rows themselves stay clean.
 
 The two bands must remain visually distinct. Their job is to keep apart "is this claim any good?" and "how much does it do for the claim it's attached to?" — these are independent judgements and the UI must never blur them.
 
-**Mobile** *(build status: `useIsNarrow` fallback shipped)* — hover cards fall back to tap-to-expand inline instead of a floating card on touch/narrow viewports; the two-column supports/contradicts grid stacks.
+**Mobile** *(build status: `useIsNarrow` fallback shipped)* — hover cards fall back to tap-to-expand inline instead of a floating card on touch/narrow viewports; the weighing sheet has its own swipe layout (see Connection strength), where zooming in shows the card's contents without a further tap. Where rows still open an inline card (Where this claim is used), it leaves out the miniature plot and the claim's own arguments, which are one tap away on its page.
 
 **Accessibility:** everything on hover must also work on keyboard focus and tap.
 
@@ -515,7 +535,8 @@ A **voice** is a public piece that makes the argument: an op-ed, explainer, spee
 ### Scatterplot (results view) **(build status: shipped)**
 
 - X-axis: agreement · Y-axis: quality — **both axes must be labelled**
-- Quadrant overlay: **Compelling** (high/high, consensus pick), **Steelman** (low agreement/high quality — well-argued but didn't move people, uniquely valuable for policy analysis), **Partisan** (high agreement/low quality), **Weak** (low/low — broadly dismissed, no special label or moderation action; the score is the signal)
+- Quadrant overlay: **Compelling** (at least 75% agree and most judge it well made, the consensus pick), **Divided** (well made, with 50 to 74% agreeing: short of consensus), **Steelman** (low agreement/high quality — well-argued but didn't move people, uniquely valuable for policy analysis), **Partisan** (high agreement/low quality), **Weak** (low/low — broadly dismissed, no special label or moderation action; the score is the signal)
+- On a claim's own plot each dot is one rater, so the top-right corner reads **Persuaded** and only becomes **Compelling** when the claim meets the 75% rule
 - Rater count appears exactly once per page, in the stats row beneath the plot
 - A miniature, cached version of the same plot appears on hover cards and rows without a live fetch
 

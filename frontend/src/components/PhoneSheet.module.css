@@ -1,0 +1,272 @@
+/*
+ * --p is the only thing script changes: 1 is supports in full, 0 is both sides,
+ * -1 is contradicts in full. Each side derives --in (how far it has zoomed) and
+ * --out (how far it has folded to an edge) from it.
+ */
+.wrap {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .wrap {
+    display: block;
+    container-type: inline-size;
+  }
+}
+
+.sheet {
+  --p: 0;
+  --gap: 8px;
+  --edge: 36px;
+  --half: calc((100cqw - var(--gap)) / 2);
+  --full: calc(100cqw - var(--gap) - var(--edge));
+
+  /* The sheet holds its own place while heights change; see SheetZoom.keep */
+  overflow-anchor: none;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pair {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gap);
+}
+
+.side {
+  flex: none;
+  min-width: 0;
+  width: calc(var(--half) + var(--in) * (var(--full) - var(--half)) - var(--out) * (var(--half) - var(--edge)));
+}
+
+.side[data-of='supports'] {
+  --in: max(0, var(--p));
+  --out: max(0, var(--p) * -1);
+  --hue: var(--supports);
+  --ink: var(--supports-ink);
+  --from: left;
+}
+
+.side[data-of='contradicts'] {
+  --in: max(0, var(--p) * -1);
+  --out: max(0, var(--p));
+  --hue: var(--contradicts);
+  --ink: var(--contradicts-ink);
+  --from: right;
+}
+
+/* Sits under the compact title bar once that has slid in. */
+.heads {
+  position: sticky;
+  top: var(--sticky-bar);
+  z-index: 20;
+  background: var(--ground);
+  border-bottom: 1px solid var(--rule);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 48px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  background: none;
+  border: none;
+}
+
+.headWord {
+  opacity: calc(1 - var(--out) * 2);
+}
+
+.hint {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.tierHeading {
+  margin: 20px 0 10px;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tierCopy {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-2);
+}
+
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+/* The face heights are measured; the fallbacks only cover the moment before that. */
+.card {
+  --s: var(--small, 120);
+  --b: var(--big, 240);
+
+  position: relative;
+  display: block;
+  box-sizing: content-box;
+  width: 100%;
+  height: calc((var(--s) + var(--in) * (var(--b) - var(--s)) - var(--out) * (var(--s) - 40)) * 1px);
+  overflow: hidden;
+  background: var(--surface);
+  border: 0 solid var(--hue);
+}
+
+/* A folded card is a tab in its side's colour */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--hue);
+  opacity: calc(var(--out) * 0.22);
+  pointer-events: none;
+}
+
+.small,
+.big {
+  position: absolute;
+  top: 0;
+  transform-origin: var(--from) top;
+}
+
+.side[data-of='supports'] :is(.small, .big) {
+  left: 0;
+}
+
+.side[data-of='contradicts'] :is(.small, .big) {
+  right: 0;
+}
+
+.small {
+  width: var(--half);
+  min-height: 44px;
+  padding: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: none;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  opacity: calc((0.5 - var(--in)) * 7 - var(--out) * 9);
+  transform: scale(calc(1 + var(--in) * 0.45));
+}
+
+.big {
+  width: var(--full);
+  opacity: calc((var(--in) - 0.36) * 7);
+  transform: scale(calc(0.6 + var(--in) * 0.4));
+}
+
+.detail {
+  padding: 14px 16px 16px;
+}
+
+.bigTitle {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.bigTitle a {
+  color: var(--text);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+.meta > * {
+  margin-left: 0;
+}
+
+.body {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.scores {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.bars {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.plot {
+  flex: 0 0 72px;
+}
+
+.quiet {
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.block {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule-soft);
+}
+
+.label {
+  margin: 0 0 6px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.live {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
+.gap {
+  position: relative;
+  height: 44px;
+  overflow: hidden;
+  border: 1px dashed var(--rule);
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.gap span {
+  position: absolute;
+  top: 11px;
+  left: 10px;
+  white-space: nowrap;
+  opacity: calc(1 - var(--out) * 2.2);
+}

@@ -4,7 +4,7 @@
   align-items: baseline;
   flex-wrap: wrap;
   padding: 8px 32px;
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--text-2);
   background: var(--surface-alt);
@@ -13,10 +13,10 @@
 
 .label {
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: var(--accent);
+  color: var(--accent-ink);
   white-space: nowrap;
 }
 

@@ -1,46 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import styles from "./ThemeToggle.module.css";
 
-type Theme = "light" | "dark";
-
-function applyTheme(theme: Theme) {
-  document.documentElement.setAttribute("data-theme", theme);
-  localStorage.setItem("theme", theme);
-}
-
+/** Flips the theme set on <html> before first paint (see layout.tsx). The attribute is the state, so nothing here can disagree with it. */
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme | null>(null);
-
-  useEffect(() => {
-    const current = document.documentElement.getAttribute("data-theme");
-    setTheme(current === "dark" ? "dark" : "light");
-  }, []);
-
-  function select(next: Theme) {
-    applyTheme(next);
-    setTheme(next);
+  function flip() {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("theme", next);
+    } catch {
+      // Storage can be blocked; the theme still changes for this page.
+    }
   }
 
   return (
-    <span className={styles.toggle} role="group" aria-label="Theme">
-      <button
-        type="button"
-        className={`${styles.option} ${theme === "light" ? styles.optionActive : ""}`}
-        onClick={() => select("light")}
-        aria-pressed={theme === "light"}
-      >
-        LIGHT
-      </button>
-      <button
-        type="button"
-        className={`${styles.option} ${theme === "dark" ? styles.optionActive : ""}`}
-        onClick={() => select("dark")}
-        aria-pressed={theme === "dark"}
-      >
-        DARK
-      </button>
-    </span>
+    <button type="button" className={styles.toggle} onClick={flip} aria-label="Switch between light and dark theme" title="Light or dark theme">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" strokeWidth="1.7" />
+        <path d="M10 3a7 7 0 0 1 0 14z" fill="currentColor" />
+      </svg>
+    </button>
   );
 }

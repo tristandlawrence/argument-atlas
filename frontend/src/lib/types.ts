@@ -154,13 +154,17 @@ export function showTurnsOn(c: ClaimListItem) {
   return !!c.turnsOn && !c.turnsOn.reviewDue && c.turnsOn.raterCount >= TURNS_ON_MIN_RATERS;
 }
 
-export type Quadrant = "COMPELLING" | "STEELMAN" | "PARTISAN" | "WEAK" | "UNRATED";
+export type Quadrant = "COMPELLING" | "DIVIDED" | "STEELMAN" | "PARTISAN" | "WEAK" | "UNRATED";
+
+/** "Compelling" is kept for claims most people accept, not ones that merely edge past half. */
+export const COMPELLING_MIN_AGREE_PCT = 75;
 
 export function quadrantOf(c: { raterCount: number; agreePct: number | null; wellConstructedPct: number | null }): Quadrant {
   if (!c.raterCount || c.agreePct === null || c.wellConstructedPct === null) return "UNRATED";
   const a = c.agreePct >= 50;
   const w = c.wellConstructedPct >= 50;
-  return a && w ? "COMPELLING" : !a && w ? "STEELMAN" : a && !w ? "PARTISAN" : "WEAK";
+  if (a && w) return c.agreePct >= COMPELLING_MIN_AGREE_PCT ? "COMPELLING" : "DIVIDED";
+  return !a && w ? "STEELMAN" : a && !w ? "PARTISAN" : "WEAK";
 }
 
 export type GraphNode = {

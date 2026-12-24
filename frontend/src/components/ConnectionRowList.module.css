@@ -29,18 +29,18 @@
 
 .relationTag {
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
   padding: 3px 7px;
   flex-shrink: 0;
-  width: 92px;
+  width: 110px;
   text-align: center;
 }
 
 .claimText {
   flex: 1;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.35;
 }
@@ -51,7 +51,7 @@
 
 .contextLine {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-2);
   letter-spacing: 0.04em;
   margin-top: 3px;
@@ -60,7 +60,7 @@
 .floating {
   position: absolute;
   width: min(520px, 92vw);
-  max-height: 520px;
+  max-height: 720px;
   overflow-y: auto;
   z-index: 40;
 }
@@ -89,7 +89,7 @@
 .contentiousReview,
 .challengeTag {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   padding: 1px 5px;
@@ -99,7 +99,7 @@
 }
 
 .contentiousTag {
-  color: var(--accent);
+  color: var(--accent-ink);
   border: 1px solid var(--accent);
 }
 
@@ -113,6 +113,51 @@
   border: 1px solid var(--rule);
 }
 
-.row {
-  cursor: pointer;
+/* Weighing sheet: the row heading names the strength, the top edge draws it. */
+.sheetRow {
+  display: block;
+  width: 100%;
+  padding: 14px 18px 16px;
+  background: var(--surface);
+  border: 0 solid transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.sheetRow:hover .sheetTitle {
+  color: var(--primary);
+}
+
+.sheetTitle {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.sheetMeta {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+@media (max-width: 720px) {
+  .list {
+    gap: 8px;
+  }
+
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .claimTextCol {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .sheetRow {
+    padding: 12px 14px 14px;
+  }
 }

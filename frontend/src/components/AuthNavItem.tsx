@@ -12,7 +12,7 @@ export function AuthNavItem() {
 
 function AuthNavStatic() {
   return (
-    <span className={styles.signIn} title="Sign-in is not available on the read-only snapshot" aria-disabled="true">
+    <span className={`${styles.signIn} ${styles.readOnly}`} title="Sign-in is not available on the read-only snapshot" aria-disabled="true">
       READ-ONLY
     </span>
   );

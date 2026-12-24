@@ -262,7 +262,7 @@ function TwoFactorSection() {
         <div>
           <p className={formStyles.subheading}>Scan this with your authenticator app, then enter a code to confirm.</p>
           {qrDataUrl && <img src={qrDataUrl} alt="Scan with your authenticator app" className={styles.qrImage} />}
-          <p className={formStyles.subheading} style={{ fontFamily: "var(--font-mono)", fontSize: 11 }}>
+          <p className={formStyles.subheading} style={{ fontFamily: "var(--font-mono)", fontSize: 12 }}>
             {totpUri}
           </p>
           <div className={styles.backupCodes}>{backupCodes.join("\n")}</div>

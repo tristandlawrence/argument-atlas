@@ -1,3 +1,18 @@
+import type { ConnectionStrength } from "./types";
+
+export const STRENGTH_LABEL: Record<ConnectionStrength, string> = {
+  DECISIVE: "Decisive",
+  RELEVANT: "Relevant",
+  TANGENTIAL: "Tangential",
+};
+
+/** One line per strength, for the rows of the weighing sheet, where it covers both sides at once. */
+export const STRENGTH_ROW_COPY: Record<ConnectionStrength, string> = {
+  DECISIVE: "The claim largely stands or falls on these",
+  RELEVANT: "These add real weight without settling it",
+  TANGENTIAL: "True perhaps, but they do little work here",
+};
+
 export const CLASSIFICATION_COPY: Record<string, string> = {
   FACT: "A claim about what is the case. It can be checked against evidence, and evidence can settle it.",
   OPINION: "A judgement about how to read the facts. Legitimate, but not the kind of claim evidence alone can settle.",
@@ -70,7 +85,8 @@ export const CONTENTIOUS_REVIEW_TOOLTIP =
   "This was marked as where the debate turns more than 90 days ago and is due for review. It may no longer be the live question.";
 
 export const QUADRANT_COPY: Record<string, string> = {
-  COMPELLING: "Most raters agree and judge it well made: the consensus pick.",
+  COMPELLING: "At least 75% of raters agree and most judge it well made: the consensus pick.",
+  DIVIDED: "Judged well made, and between half and three quarters of raters agree. Short of consensus.",
   STEELMAN: "Well made but did not move most raters. The quadrant most useful for understanding the other side.",
   PARTISAN: "Most raters agree but judge it poorly made. Popular, weakly argued.",
   WEAK: "Few agree and few think it well made. No label needed; the score is the signal.",

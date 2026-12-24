@@ -12,6 +12,8 @@ This is the single source of truth for the product. Sections are marked **(build
 
 **Revision note, 24 December 2026 (design review).** The debate page becomes a **weighing sheet**: arguments sit in rows by strength with the two sides facing each other, and they move above the background. The homepage leads with the debates. Phones get a bottom tab bar, both sides of the argument at once with a swipe to zoom in on either, and touch-sized controls. Text has a 12px floor and muted text is darkened to meet contrast, which adds two ink tokens to the palette.
 
+**Revision note, 24 December 2026 (design review, second part).** The claims list, graph, sign-in, account and edit screens are redrawn. The homepage becomes a carousel of lists, and claims become cards. The claims browser shows 20 at a time, with a plain list of filters on a desktop and a sheet on phones. The graph gives each debate its own region, can be zoomed, and opens a claim's details in place. Sign-in puts the email form first and shows only the providers that work, which reverses the earlier rule to show the others as "coming soon". Claims are rated on two five-point scales. Cards draw arguments as documents and raters on the graph, and hide ratings from signed-in people until they vote. The edit panel warns before losing changes and says whether a save worked.
+
 ---
 
 ## Project Overview
@@ -315,7 +317,7 @@ Structure is broadsheet — ink typography, hairline rules, no decorative colour
 | `--contradicts-ink` | contradicting text on light | `#9A3D24` |
 | `--track` | empty bar track | `#EFEAE0` |
 
-Quadrant washes: steelman `#F3EFE7`, compelling `#E8EFE6`, weak `#FBFAF7`, partisan `#F7E7E1`.
+Graph halves: `--plot-disagree` (red) and `--plot-agree` (green), with dots in the ink colour.
 
 Topic washes: seventeen slots `--tag-wash-0…16` / `--tag-ink-0…16`, one fixed per known topic, pastel washes over darker inks, with dark-theme counterparts; values live in `globals.css` beside the topic each slot is assigned to. Proposal texture: `--proposal-hatch`, a 135° hatch of the ink colour at low strength over the surface.
 
@@ -368,13 +370,26 @@ Never use colour alone to carry the supports/contradicts distinction — the rel
 
 Two pages, two jobs.
 
-**`/` is the front door.** A short lede, then every **debate** as a list: its title, the claim it turns on, and its arguments as **marks**, one bar per argument, for on the left and against on the right, taller for stronger. Debates with a confident live question come first. The marks show how the case is built, not who is winning, and the counts are always printed beside them.
+**`/` is the front door.** A short lede, then a **carousel of lists**. The debates are the first list and the recommended slices are the others, each a tab with its count. One list is open at a time, with the edges of the lists on either side showing on wider screens (on a phone the edge that shows belongs to the cards), and it goes round in a loop. Readers move with the tabs, arrows, a swipe (on phones, above the cards), or by choosing an edge. It never turns by itself. Each list shows up to six cards and, when there are more, ends with **See more like this**, which opens the same list in the claims browser at the first claim not already shown. The open list is kept in the URL (`list`), so going back returns to it. Every list is ordered by rater count, as in the claims browser, so one carries on where the other stops.
 
-Below the debates, **Other ways in** links to the recommended slices, each a pre-canned filter view with its count, and to all claims. The slices are not editorial picks; each is derived from a principle already in this document:
+**The claim card** is the same on the homepage and in the claims browser, and the whole card is a link. Its heading is the type (with the graph's marks, and how strong the evidence is for a Fact), the topic and the title. Debates carry a heavy top rule. On a desktop the card starts small: two unlabelled graphics side by side, the rating tag and the rater count. **More** opens it, one card at a time, to the claim it turns on if it has one, what it is for or against and how strongly (most claims have nothing beneath them), and the graphics larger, labelled and explained.
+
+A card can carry two graphics:
+
+- **Arguments** are small documents, one each, green for and red against, taller for stronger, with for on the left of a centre line and against on the right, labelled "5 arguments for" and "5 arguments against". They show how the case is built, not who is winning. Pointing at a document shows the claim it stands for: its part in the argument, title, one-line description and rating tag. Clicking it opens that claim. On touch screens the documents are too small to tap, so they are only a picture there.
+- **Raters** are a small square graph: one dot per person, placed by their two answers, red behind disagree and green behind agree. The opened card adds a row of people, the same way round as the graph: red for disagree on the left, green for agree on the right and grey for in between, paler if they don't rate the claim well made, with the percentages at either end. Up to ten raters are drawn one each; past that ten people stand for everyone, so the row never outgrows the card.
+
+Each graphic shows when it is interesting: arguments when there are two or more, raters when there are at least five and either 30 to 70% agree or agreement and "well made" are 25 points or more apart. Otherwise the opened card says the same thing in words, and the small one leaves it out. Readers can choose **Always** or **Never** instead, and the choice is remembered on that device.
+
+**On a phone the card has two depths.** It starts as a **summary**, the heading alone, and runs off the right of the screen with the edge of its detail showing. Swiping the cards left brings every card's **detail** in under its heading (the one-line description, then everything the opened desktop card has), and swiping right puts it back, so people read at the speed they want. The card under the finger keeps its place. A **Detail / Summary** button does the same without a swipe, and the choice is remembered across both pages. On the homepage a swipe on the cards changes the depth, not the list; lists change with the tabs or a swipe above the cards.
+
+The slices are not editorial picks; each is derived from a principle already in this document:
 
 | Slice | Filter | Comes from |
 | --- | --- | --- |
+| Active debates | debate roots | a debate is where a reader starts |
 | The questions themselves | claims that are a marked question | The crux is a claim, not a paragraph |
+| Well made, persuasive | Compelling quadrant | the two signals, both leaning yes |
 | Well made, unpersuasive | Steelman quadrant | the quadrant called uniquely valuable |
 | Facts that need sources | Fact with weak or no evidence | evidence discipline |
 | Nobody has rated these | zero raters | rating comes after reading |
@@ -385,13 +400,14 @@ Below the debates, **Other ways in** links to the recommended slices, each a pre
 
 Slices with no members are hidden rather than shown empty.
 
-**`/claims` is the browser.** Every classification the product uses is a filter, nothing is ever ordered by agreement, and two presentations share the same state:
+**`/claims` is the browser, titled All claims.** The homepage's lists sit at the top of its filters. A list is only a set of filters, so choosing one sets them, and the page takes that list's name and description until they change. Every classification the product uses is a filter, nothing is ever ordered by agreement, and two presentations share the same state:
 
-- **Cards** with a sticky filter rail of chips: topic (with counts), type, evidence, how it rates (the quadrants plus Unrated), and status (debate root, argument, has a live question, is the question, contested, used elsewhere, not yet rated). Chips explain themselves on hover where the value is not self-evident.
-- On phones the rail folds behind a **Filters** button that shows how many are on.
+- **Cards**, two across on a desktop. It shows 20 claims and a **Show more** button, and the number shown is kept in the URL so going back returns to the same place. Beside them is a rail of filters, one option to a line with its count: topic, type, evidence, how it rates (the quadrants plus Unrated), and status (debate root, argument, has a live question, is the question, contested, used elsewhere, not yet rated). Each filter that is on also sits above the cards, where it can be removed on its own.
+- On phones **Filter** and **Sort** sit beside the search box and give way to it while someone is typing. Filter opens a sheet, which closes with a button saying how many claims match. The row stays at the top while scrolling. Phones always get the cards, not the table.
+- The count and the order are said once, together: "87 claims sorted by most rated".
 - **Table** for a compact view: one row per claim with type, topics, evidence, for, against, used in, raters, agree, well made, quadrant and status columns, and the same filters as a row of dropdowns above it.
 - A title search (client-side, a stopgap until Phase 3 search) and sorts of most rated, most argued, newest and A to Z.
-- Filter state is mirrored into the URL (`view`, `q`, `tag`, `type`, `evidence`, `quadrant`, `status`, `sort`, comma-separated where multiple), which is how the homepage's slices and any shared link work.
+- Filter state is mirrored into the URL (`view`, `q`, `tag`, `type`, `evidence`, `quadrant`, `status`, `sort`, `show`, comma-separated where multiple; `from` sets where to start and is then dropped), which is how the homepage's slices and any shared link work.
 
 **"Turns on" has a threshold.** A debate card shows the claim it turns on only when the contentious mark is current (not review-due) and the question claim has at least five raters (`TURNS_ON_MIN_RATERS`). Below that the line is withheld rather than shown with false confidence; the debate still appears, after those that have one. The claim page applies the same rule to its **What it turns on** box. Phase 2 replaces this heuristic with the derived contentious signal.
 
@@ -401,15 +417,17 @@ The former "Debates" scope was really "proposals that are contentious", so it be
 
 ## Graph view **(build status: prototype shipped)**
 
-`/graph` draws the whole atlas as a force-directed map: every claim a node, every connection an edge. It answers the question the page model cannot, which is what the shape of the argument is, and it is the fastest way to see how the six debates share claims.
+`/graph` draws the whole atlas as a map: every claim a node, every connection an edge. It answers the question the page model cannot, which is what the shape of the argument is, and it is the fastest way to see how the six debates share claims.
 
-- **Nodes** follow the type treatments used on badges: Fact filled ink, Opinion dashed outline, Value accent outline, Proposal filled primary. Size grows with rater count and number of arguments beneath; debate roots are larger and always labelled.
+- **One region per debate.** Each debate's claims settle around it in their own part of the map, under its title. A claim shared between debates sits with the nearest. Links between debates are drawn faintly until a claim is chosen. The same data always gives the same map: three regions across on a desktop, two on a phone.
+- **Zoom**: choosing a debate's title zooms to it. Dragging pans; pinching, the wheel and the + and − buttons zoom; Fit returns to the whole map on a desktop. Claim titles appear once there is room, and never cover each other or a node.
+- **Choosing a node** opens its details in place, beside the map on a desktop and in a sheet on a phone: title, type, topics, every connection with its direction and strength in words, and a button that opens the claim. Choosing a connection moves to that claim. Hovering lights up a node's neighbours. Nodes are keyboard-focusable, and Enter or Space chooses one.
+- **Nodes** follow the type treatments used on badges: Fact filled ink, Opinion dashed outline, Value accent outline, Proposal hatched. Size grows with rater count and number of arguments beneath; debate roots are larger, with a second ring.
 - **Edges** keep the row language: supports green, contradicts red, thickness by stated strength, a dashed accent stroke where the connection is marked currently contentious.
-- **Hover** a node to read its title, type, topics and counts and to light up its neighbours; everything else fades. **Click** opens the claim. Nodes are keyboard-focusable and Enter opens them.
-- **Filters**: type chips and a single topic filter; filtered-out nodes fade rather than disappear so the shape stays legible.
+- **Filters**: type chips, which are also the key and remove a type from the map, and a topic menu, which fades the rest so the shape stays legible.
 - **Focus mode**: every claim page links to `/graph?focus=<slug>`, which shows that claim and everything within two steps, switchable to one or three. A link returns to the whole atlas.
-- **No dependency.** The layout is a small simulation in the page that settles within a few seconds; the atlas is small enough that this is the right trade for now. If it grows past a few hundred claims, swap in a proper force library and move layout off the main thread (Phase 3).
-- **Phase 3 additions**: pan and zoom, drag to pin, persisted layout so the map stops moving between visits, a "paths between two claims" mode, and colouring by rating quadrant as an alternative to type.
+- **No dependency.** The layout is a small simulation (`lib/graphLayout.ts`) worked out before the map is drawn; the atlas is small enough that this is the right trade for now. If it grows past a few hundred claims, swap in a proper force library and move layout off the main thread (Phase 3).
+- **Phase 3 additions**: drag to pin, a "paths between two claims" mode, and colouring by rating quadrant as an alternative to type.
 
 ---
 
@@ -479,16 +497,18 @@ The two bands must remain visually distinct. Their job is to keep apart "is this
 
 Each vote captures independent signals on a claim, kept deliberately separate from connection-strength voting (which is cast only from the hover card or the claim's own page).
 
-### The two core signals **(build status: shipped as binary)**
+### The two core signals **(build status: shipped, on five-point scales)**
 
 - **Signal 1 — "Do you agree?"** Captures the personal effect of the claim — whether it moved the user — independent of how well it is constructed. This is the core opinion-polling signal.
 - **Signal 2 — "Is this well constructed?"** Captures perceived quality, independent of personal agreement. A user who was not persuaded can still rate a claim as well-constructed (the "steelman" signal — valuable for policy analysis).
 
-**Scale.** The original spec called for a 5-point scale per signal with a thumbs-based quick-vote plus an optional refinement modal. The shipped implementation uses a plain **yes/no vote per signal, displayed as a percentage** of respondents — a deliberate simplification agreed with the project owner, trading distributional nuance for a much lower-friction voting UI. The two-axis scatterplot (below) still reads as a distribution because it plots the *aggregate* percentages across many binary votes, not a single respondent's 5-point position.
+**Scale.** Each signal is answered from 1 to 5, as the original spec called for: strongly disagree to strongly agree, and very poorly to very well made. This replaces the yes/no vote, which left the graph with only four places to put anyone. A vote is saved once both are answered. **4 and 5 count as yes** wherever a percentage is shown or a claim is placed in a quadrant, 1 and 2 count as no, and 3 is neither, so "agree" and "disagree" need not add to 100%. Votes cast as yes or no become 4 or 2, the middle of each half, because how strongly people felt was never asked (`backend/prisma/claim-votes-to-scale.sql`, run once before `prisma db push`). Voices are still rated yes or no.
 
 **Signal wording by claim type** *(Phase 2)*. "Do you agree?" reads oddly against a Fact. The label adapts to type while the stored field stays `agree`: Fact → "Is this accurate?"; Opinion and Value → "Do you agree?"; Proposal → "Should this happen?". Signal 2 reads "Is this well made?" for every type.
 
 ### Unsure **(Phase 2)**
+
+*To revisit: a 3 on the scale now gives people somewhere to stand that is not a side. "In between" and "I don't know" are different answers, so whether this is still needed is open.*
 
 Each signal gains a third option, **Unsure**, stored as `null` on the vote. A respondent who is forced to pick a side is a respondent whose persuadability has been thrown away, and persuadability is what a polling supplement most wants to see. Unsure votes count in the rater total, are reported as their own percentage, and are excluded from the agree/well-made percentages used for the plot. The vote control presents all three options with equal weight; Unsure is never styled as the default or the dismissal.
 
@@ -510,13 +530,16 @@ When a user votes on a debate root (a claim with no upward connections, or any c
 
 Nothing in the shipped build specifies how supports and contradicts are ordered within their columns. The rule: **stated strength first (decisive, relevant, tangential), then rater count descending, then creation date ascending.** Agreement percentage is never used for ordering, because sorting by popularity entrenches popular claims and buries steelmen. The rule is stated in a tooltip on the column heading.
 
-### Score visibility before voting **(Phase 2)**
+### Score visibility before voting **(shipped)**
 
-"Rating comes after reading" is a core principle, and the hover card currently shows agreement percentages on every child claim before the reader has opened it. Seeing 70% agreement before reading anchors the vote. From Phase 2:
+"Rating comes after reading" is a core principle, and seeing 70% agreement before reading anchors the vote. So signed-in people see only how many have rated a claim until they have rated it themselves:
 
-- On a claim's own page, the score bars and plot beside the vote control are shown **after** the viewer has voted on that claim, or on request via a "Show results first" link that is remembered per viewer.
-- In hover cards and rows, the miniature plot and score bars are shown as now **but without the numeric percentages** until the viewer has voted on that claim. The rater count is always shown.
-- Unauthenticated viewers, who cannot vote, see everything. The anchoring concern applies to votes, not to reading.
+- This holds wherever a claim's results show: cards, the claims table, hover cards, the zoomed side on phones, and the chart beside the rating controls on the claim's own page.
+- Results appear as soon as both answers are in. There is no way to see them first.
+- Signed-out people see everything. The anchoring concern applies to votes, not to reading.
+- Which claims someone has rated comes from their session (`GET /my-votes`), never from `x-voter-id`.
+- It covers ratings of claims. Strength votes and ratings of voices always show.
+- Lists and filters built on ratings, such as "Well made, persuasive", still give away roughly how a claim rates.
 
 ### The rating box restates the claim **(shipped)**
 
@@ -535,9 +558,14 @@ A **voice** is a public piece that makes the argument: an op-ed, explainer, spee
 ### Scatterplot (results view) **(build status: shipped)**
 
 - X-axis: agreement · Y-axis: quality — **both axes must be labelled**
-- Quadrant overlay: **Compelling** (at least 75% agree and most judge it well made, the consensus pick), **Divided** (well made, with 50 to 74% agreeing: short of consensus), **Steelman** (low agreement/high quality — well-argued but didn't move people, uniquely valuable for policy analysis), **Partisan** (high agreement/low quality), **Weak** (low/low — broadly dismissed, no special label or moderation action; the score is the signal)
-- On a claim's own plot each dot is one rater, so the top-right corner reads **Persuaded** and only becomes **Compelling** when the claim meets the 75% rule
-- Rater count appears exactly once per page, in the stats row beneath the plot
+- Each dot is one rater, at the pair of answers they gave. People who gave the same pair gather around the same point. Nobody is moved at random, and nobody is left out
+- The left half is red and the right half green, for disagree and agree; the dots are ink
+- The graph is always square, and small: people read the shape, not the coordinates
+- On a claim's page the answers run along the axes, "Do you agree?" beneath and "Is it well made?" up the side, each button level with its step of the graph. The chosen column and row are shaded, so choosing an answer shows where it puts you. Until results may be shown the graph is empty
+- A claim's **tag** is the quadrant its raters lean towards: **Compelling** (more agree than disagree, more think it well made than not), **Steelman** (well made but more disagree, uniquely valuable for policy analysis), **Partisan** (agreed with but poorly made), **Weak** (neither). A 3 leans neither way, and an even split counts as yes
+- A tag gains **Somewhat** when either lean is close, meaning 20 points or less between the two sides (60 to 40). Every tag explains itself on hover or focus. This replaces the earlier rule that saved "Compelling" for 75% agreement, and the label "Divided"
+- The four names sit above and below a claim's own graph, clear of the dots
+- Rater count appears exactly once per page, in the stats row beside the plot
 - A miniature, cached version of the same plot appears on hover cards and rows without a live fetch
 
 ---
@@ -567,16 +595,17 @@ Every classification badge explains itself on hover, focus, or tap. Same copy wh
 
 ## Editing **(build status: shipped, identity model incomplete — see Open Items)**
 
-Editing happens in a **side panel** beside the live claim, never on a separate page. Three tabs: Write / Evidence / History.
+Editing happens in a **side panel** beside the live claim, never on a separate page; on a phone it fills the screen. Four tabs: Write / Evidence / Connections / History. Closing with unsaved writing asks first, and every save says whether it worked, failed or went to review.
 
-- **Write** — claim, one-liner, body, context and history, where the disagreement sits (all prose fields in markdown, with a hint under the field), type, evidence strength, tags, and a required one-line "why this change?"
-- **Evidence** — attach and remove evidence items (type, citation, URL); attach and remove **voices** in a clearly separate block; also hosts per-connection strength editing
+- **Write** — claim, one-liner, body, context and history, where the disagreement sits (all prose fields in markdown, with a hint under the field), type, evidence strength, tags, and a required one-line "why this change?" Your name, the reason and the save button stay in view
+- **Evidence** — attach and remove evidence items (type, citation, URL); attach and remove **voices** in a clearly separate block. Removing takes a second tap, because it cannot be undone
+- **Connections** — the stated strength of each connection where this claim is used; shown only when there is one
 - **History** — revision list with author, date and change summary; readable diff; revert without leaving the page
 - Entry points: the edit affordance on any claim, and a one-time dismissible prompt after a low quality rating: *"You rated this claim as poorly constructed — want to help improve it?"*, linking directly to the edit view
 
 **Structural changes do not require moderator approval.** Re-parenting a claim, or flipping it between supports and contradicts, is an ordinary edit: it publishes immediately, appears in history, and anyone can revert it. (The original spec left structural-move approval as for-vs-moderator TBD; this resolves it in favour of the open-edit model, backstopped by contested status below.)
 
-Per-connection strength editing: the distribution (decisive/relevant/tangential counts, same bar thicknesses) is shown as reference above a segmented control that sets the connection's stated strength; a one-line reason is required; the change is recorded in history and anyone can revert it.
+Per-connection strength editing: the three strengths are choices with their definitions in view, each showing how many raters picked it, and the choice sets the connection's stated strength; a one-line reason is required; the change is recorded in history and anyone can revert it.
 
 Debate titles, descriptions, and claim content are all community-editable, per the original Wikipedia-model principle. Any registered user can create new claims and submit new connections/evidence; new content goes live immediately, subject to the contested-status safety valve below.
 
@@ -635,8 +664,9 @@ Real accounts via **Better Auth** (Prisma-adapted, self-hosted) replace the orig
 - Forgotten-password reset by email link
 - App-based 2FA (TOTP: QR enrolment + backup codes), optional, enabled from account settings
 - Passkeys (WebAuthn), any number per account, added from account settings
-- OAuth2: Google and Microsoft are live; Apple, Facebook, Twitter/X, Discord and Reddit are wired in code and rendered in the sign-in/sign-up UI in a fixed order, but shown disabled with a "coming soon" mark until credentials are configured — nothing is hidden, so the eventual rollout doesn't change layout
+- OAuth2: Google and Microsoft are live; Apple, Facebook, Twitter/X, Discord and Reddit are wired in code and appear, in a fixed order, only once their credentials are configured. The email form comes first and the providers follow it, so turning one on does not move the form
 - Account linking is enabled across all methods (email-password counts as a linkable method), so a person can add e.g. Google to an account they first created with a password
+- Sign-up asks for name, email and password; the demographic fields sit folded under "About you (optional)", and the same fields are on the account page
 
 **Demographic fields, collected at sign-up (all optional)** — supersedes the original "age range / region / political orientation" placeholder fields:
 - Postcode, with a lookup that resolves state deterministically and federal electorate from a curated reference table where available (postcodes can span more than one electorate; there is no complete authoritative postcode→electorate dataset, only AEC GIS boundaries, so the UI falls back to state-only plus a link to the AEC's own tool when an electorate can't be resolved)
@@ -698,10 +728,10 @@ Current schema (`backend/prisma/schema.prisma`), renamed from the original Conte
 - Never joined to evidence strength
 
 ### VoiceVote
-- `agree`, `wellConstructed`; one per (voice, voter). Same signals as `ClaimVote`; subject to the same Phase 2 changes (Unsure, history)
+- `agree`, `wellConstructed`; one per (voice, voter). Same signals as `ClaimVote`, but yes or no; subject to the same Phase 2 changes (Unsure, history)
 
 ### ClaimVote
-- `agree` (boolean, *nullable from Phase 2 for Unsure*), `wellConstructed` (boolean, *nullable from Phase 2*)
+- `agree` (1 to 5), `wellConstructed` (1 to 5), *each nullable from Phase 2 if Unsure is kept*
 - One per (claim, voter)
 - *(Phase 2)* `revisionId` — the claim revision the vote was cast against; votes whose revision predates the latest Substantive revision are archived
 
@@ -870,7 +900,7 @@ The features that make it safe for many people to add content, in the order they
 - Voice submission form, duplicate-URL detection and a moderator queue for voices.
 - Challenge counts and contentious status as inputs to column ordering.
 - Lens tag on connections (mechanism, effects, magnitude, governance, alternatives, values) with a reader-side filter, driven by the coverage rubric.
-- Graph view: pan and zoom, drag to pin, persisted layout, paths between two claims, colour by quadrant; a force library and off-thread layout once the atlas outgrows the in-page simulation.
+- Graph view: drag to pin, paths between two claims, colour by quadrant; a force library and off-thread layout once the atlas outgrows the in-page simulation.
 - Re-evaluate open registration.
 
 ### Phase 4 — Insight *(enough data to learn from)*

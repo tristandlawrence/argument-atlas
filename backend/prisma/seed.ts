@@ -2296,7 +2296,8 @@ function validate() {
 // WRITE
 // =============================================================================
 
-function demoClaimVotes(key: string, v: DemoVotes | undefined) {
+/** Voices are rated yes or no. */
+function demoVoiceVotes(key: string, v: DemoVotes | undefined) {
   if (!DEMO_VOTES || !v) return [];
   const seed = nextSeed();
   const agree = boolSeries(v.n, v.agree, seed + 1);
@@ -2305,6 +2306,23 @@ function demoClaimVotes(key: string, v: DemoVotes | undefined) {
     voterId: `demo-${key}-${i}`,
     agree: agree[i],
     wellConstructed: well[i],
+  }));
+}
+
+/** Claims are rated from 1 to 5: a yes becomes 4 or 5 and a no 1 to 3, so the counts written in the content still hold. */
+function demoClaimVotes(key: string, v: DemoVotes | undefined) {
+  const score = (yes: boolean, i: number) => {
+    const noise = Math.sin(i * 12.9898) * 43758.5453;
+    const roll = noise - Math.floor(noise);
+    if (yes) return roll < 0.6 ? 4 : 5;
+    return roll < 0.45 ? 2 : roll < 0.75 ? 1 : 3;
+  };
+  const votes = demoVoiceVotes(key, v);
+  const seed = seedCounter * 97;
+  return votes.map((vote, i) => ({
+    ...vote,
+    agree: score(vote.agree, seed + i * 2),
+    wellConstructed: score(vote.wellConstructed, seed + i * 2 + 1),
   }));
 }
 
@@ -2398,7 +2416,7 @@ async function main() {
             url: v.url,
             kind: v.kind,
             stance: v.stance,
-            votes: { create: demoClaimVotes(`${c.key}-voice-${i}`, v.votes) },
+            votes: { create: demoVoiceVotes(`${c.key}-voice-${i}`, v.votes) },
           })),
         },
         votes: { create: demoClaimVotes(c.key, c.votes) },

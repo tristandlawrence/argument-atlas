@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Term } from "./Term";
+import { ResultsGate, ResultsNote } from "./ResultsGate";
 import { ScoreBar } from "./ScoreBar";
 import { TwoAxisPlot } from "./TwoAxisPlot";
 import { TypeBadge, EvidenceBadge } from "./ClassificationBadge";
@@ -32,18 +33,20 @@ export function HoverCard({
           <TypeBadge type={claim.type} />
           <EvidenceBadge evidenceStrength={claim.evidenceStrength} />
         </div>
-        <div className={styles.scoreArea}>
-          <div className={styles.scoreCol}>
-            <ScoreBar label="People agree" tooltip={AGREE_TOOLTIP} pct={claim.agreePct} />
-            <ScoreBar label="Well made" tooltip={WELL_CONSTRUCTED_TOOLTIP} pct={claim.wellConstructedPct} />
-            <span className={styles.raterCount}>{claim.raterCount} RATERS</span>
-          </div>
-          {!inline && (
-            <div style={{ width: 96, flexShrink: 0 }}>
-              <TwoAxisPlot dots={claim.scatter} variant="mini" />
+        <ResultsGate claimId={claim.id} instead={<ResultsNote raters={claim.raterCount} className={styles.hidden} />}>
+          <div className={styles.scoreArea}>
+            <div className={styles.scoreCol}>
+              <ScoreBar label="People agree" tooltip={AGREE_TOOLTIP} pct={claim.agreePct} />
+              <ScoreBar label="Well made" tooltip={WELL_CONSTRUCTED_TOOLTIP} pct={claim.wellConstructedPct} />
+              <span className={styles.raterCount}>{claim.raterCount} RATERS</span>
             </div>
-          )}
-        </div>
+            {!inline && (
+              <div style={{ width: 96, flexShrink: 0 }}>
+                <TwoAxisPlot positions={claim.positions} variant="mini" />
+              </div>
+            )}
+          </div>
+        </ResultsGate>
 
         {/* On a phone the card opens in the page, so it keeps to what the vote needs; the rest is one tap away. */}
         {!inline && claim.ownArguments.length > 0 && (

@@ -231,3 +231,8 @@
   border-color: var(--rule);
   cursor: not-allowed;
 }
+
+.hidden {
+  font-size: 14px;
+  color: var(--text-2);
+}

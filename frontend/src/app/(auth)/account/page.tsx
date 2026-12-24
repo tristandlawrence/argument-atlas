@@ -4,14 +4,11 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
 import { authClient, useSession } from "@/lib/authClient";
-import { PostcodeElectorateField } from "@/components/PostcodeElectorateField";
-import {
-  GENDER_OPTIONS,
-  AGE_RANGE_OPTIONS,
-  EDUCATION_LEVEL_OPTIONS,
-  RELATIONSHIP_STATUS_OPTIONS,
-  OAUTH_PROVIDER_LABELS,
-} from "@/lib/demographicOptions";
+import { DemographicFields, NO_DEMOGRAPHICS, type Demographics } from "@/components/DemographicFields";
+import { Field } from "@/components/Field";
+import { PasswordField } from "@/components/PasswordField";
+import { OAUTH_PROVIDER_LABELS } from "@/lib/demographicOptions";
+import { FormError } from "../FormNotes";
 import formStyles from "../AuthForm.module.css";
 import styles from "./AccountPage.module.css";
 
@@ -35,27 +32,14 @@ export default function AccountPage() {
 
   return (
     <main className={formStyles.pageWide}>
-      <h1 className={formStyles.heading}>Your account</h1>
-      <p className={formStyles.subheading}>
-        Signed in as {session.user.email}
-        {session.user.emailVerified ? (
-          <span className={styles.statusPill} style={{ marginLeft: 8 }}>
-            VERIFIED
-          </span>
-        ) : (
-          <span className={formStyles.error} style={{ marginLeft: 8 }}>
-            Email not verified
-          </span>
-        )}
-      </p>
-
-      <div className={formStyles.card}>
-        <DemographicsSection />
-        <TwoFactorSection />
-        <PasskeySection />
-        <LinkedAccountsSection />
-
-        <div className={formStyles.sectionLabel}>SESSION</div>
+      <div className={styles.masthead}>
+        <div>
+          <h1 className={formStyles.heading}>Your account</h1>
+          <p className={styles.identity}>
+            {session.user.email}
+            {!session.user.emailVerified && <span className={formStyles.error}> Email not verified</span>}
+          </p>
+        </div>
         <button
           type="button"
           className={styles.smallButton}
@@ -67,118 +51,74 @@ export default function AccountPage() {
           Sign out
         </button>
       </div>
+
+      <Section title="Two-factor sign-in" note="Asks for a code from your authenticator app as well as your password.">
+        <TwoFactorSection />
+      </Section>
+      <Section title="Passkeys" note="Sign in with your fingerprint, face or device PIN.">
+        <PasskeySection />
+      </Section>
+      <LinkedAccountsSection />
+      <Section title="About you" note="All optional. Readers only see totals by group, never your own votes.">
+        <DemographicsSection />
+      </Section>
     </main>
+  );
+}
+
+function Section({ title, note, children }: { title: string; note: string; children: React.ReactNode }) {
+  return (
+    <section className={styles.section}>
+      <div>
+        <h2 className={styles.sectionTitle}>{title}</h2>
+        <p className={styles.sectionNote}>{note}</p>
+      </div>
+      <div>{children}</div>
+    </section>
   );
 }
 
 function DemographicsSection() {
   const { data: session } = useSession();
-  const user = session?.user as Record<string, unknown> | undefined;
-  const [postcode, setPostcode] = useState((user?.postcode as string) ?? "");
-  const [state, setState] = useState((user?.state as string) ?? "");
-  const [federalElectorate, setFederalElectorate] = useState((user?.federalElectorate as string) ?? "");
-  const [gender, setGender] = useState((user?.gender as string) ?? "");
-  const [ageRange, setAgeRange] = useState((user?.ageRange as string) ?? "");
-  const [educationLevel, setEducationLevel] = useState((user?.educationLevel as string) ?? "");
-  const [relationshipStatus, setRelationshipStatus] = useState((user?.relationshipStatus as string) ?? "");
-  const [saved, setSaved] = useState(false);
+  const user = session?.user as Partial<Demographics> | undefined;
+  const [details, setDetails] = useState<Demographics>(() => {
+    const keys = Object.keys(NO_DEMOGRAPHICS) as (keyof Demographics)[];
+    return Object.fromEntries(keys.map((k) => [k, user?.[k] ?? ""])) as Demographics;
+  });
+  const [status, setStatus] = useState<"idle" | "saved" | "failed">("idle");
 
-  async function save() {
-    await authClient.updateUser({
-      postcode,
-      state,
-      federalElectorate,
-      gender,
-      ageRange,
-      educationLevel,
-      relationshipStatus,
-    } as never);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    const { error } = await authClient.updateUser(details as never);
+    setStatus(error ? "failed" : "saved");
   }
 
   return (
-    <>
-      <div className={formStyles.sectionLabel}>DEMOGRAPHICS</div>
-      <div className={formStyles.form}>
-        <div className={formStyles.field}>
-          <span className={formStyles.label}>POSTCODE</span>
-          <PostcodeElectorateField
-            postcode={postcode}
-            state={state}
-            federalElectorate={federalElectorate}
-            onChange={(next) => {
-              setPostcode(next.postcode);
-              setState(next.state);
-              setFederalElectorate(next.federalElectorate);
-            }}
-          />
-        </div>
-        <div className={formStyles.field}>
-          <span className={formStyles.label}>GENDER</span>
-          <select className={formStyles.select} value={gender} onChange={(e) => setGender(e.target.value)}>
-            <option value="">Prefer not to say</option>
-            {GENDER_OPTIONS.map((o) => (
-              <option key={o} value={o}>
-                {o}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className={formStyles.field}>
-          <span className={formStyles.label}>AGE RANGE</span>
-          <select className={formStyles.select} value={ageRange} onChange={(e) => setAgeRange(e.target.value)}>
-            <option value="">Prefer not to say</option>
-            {AGE_RANGE_OPTIONS.map((o) => (
-              <option key={o} value={o}>
-                {o}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className={formStyles.field}>
-          <span className={formStyles.label}>EDUCATION LEVEL</span>
-          <select
-            className={formStyles.select}
-            value={educationLevel}
-            onChange={(e) => setEducationLevel(e.target.value)}
-          >
-            <option value="">Prefer not to say</option>
-            {EDUCATION_LEVEL_OPTIONS.map((o) => (
-              <option key={o} value={o}>
-                {o}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className={formStyles.field}>
-          <span className={formStyles.label}>RELATIONSHIP STATUS</span>
-          <select
-            className={formStyles.select}
-            value={relationshipStatus}
-            onChange={(e) => setRelationshipStatus(e.target.value)}
-          >
-            <option value="">Prefer not to say</option>
-            {RELATIONSHIP_STATUS_OPTIONS.map((o) => (
-              <option key={o} value={o}>
-                {o}
-              </option>
-            ))}
-          </select>
-        </div>
-        <button type="button" className={styles.smallButtonPrimary} style={{ alignSelf: "flex-start" }} onClick={save}>
-          Save demographics
-        </button>
-        {saved && <span className={formStyles.success}>Saved.</span>}
-      </div>
-    </>
+    <form className={formStyles.form} onSubmit={save}>
+      <DemographicFields
+        value={details}
+        onChange={(next) => {
+          setDetails(next);
+          setStatus("idle");
+        }}
+      />
+      <button type="submit" className={styles.smallButtonPrimary}>
+        Save
+      </button>
+      {status === "saved" && (
+        <p className={formStyles.success} role="status">
+          Saved.
+        </p>
+      )}
+      <FormError message={status === "failed" ? "Couldn’t save that. Try again." : null} />
+    </form>
   );
 }
 
 function TwoFactorSection() {
   const { data: session } = useSession();
   const enabled = !!(session?.user as Record<string, unknown> | undefined)?.twoFactorEnabled;
-  const [step, setStep] = useState<"idle" | "password" | "enroll" | "verify">("idle");
+  const [step, setStep] = useState<"idle" | "password" | "enroll" | "disable">("idle");
   const [password, setPassword] = useState("");
   const [totpUri, setTotpUri] = useState("");
   const [qrDataUrl, setQrDataUrl] = useState("");
@@ -200,6 +140,17 @@ function TwoFactorSection() {
     setStep("enroll");
   }
 
+  async function disable(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    const { error: disableError } = await authClient.twoFactor.disable({ password });
+    if (disableError) {
+      setError(disableError.message ?? "Couldn’t turn that off.");
+      return;
+    }
+    window.location.reload();
+  }
+
   async function confirmEnroll(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -214,66 +165,58 @@ function TwoFactorSection() {
 
   return (
     <>
-      <div className={formStyles.sectionLabel}>AUTHENTICATOR APP (2FA)</div>
       {step === "idle" && (
         <div className={styles.row}>
-          <span className={styles.rowLabel}>{enabled ? "Enabled" : "Not enabled"}</span>
+          <span className={styles.rowLabel}>{enabled ? "On" : "Off"}</span>
           {!enabled && (
             <button type="button" className={styles.smallButton} onClick={() => setStep("password")}>
               Set up
             </button>
           )}
           {enabled && (
-            <button
-              type="button"
-              className={styles.smallButtonDanger}
-              onClick={async () => {
-                const pw = window.prompt("Confirm your password to disable 2FA:");
-                if (pw) {
-                  await authClient.twoFactor.disable({ password: pw });
-                  window.location.reload();
-                }
-              }}
-            >
-              Disable
+            <button type="button" className={styles.smallButtonDanger} onClick={() => setStep("disable")}>
+              Turn off
             </button>
           )}
         </div>
       )}
-      {step === "password" && (
-        <form className={formStyles.form} onSubmit={startEnroll}>
-          <div className={formStyles.field}>
-            <span className={formStyles.label}>CONFIRM YOUR PASSWORD</span>
-            <input
-              className={formStyles.input}
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+      {(step === "password" || step === "disable") && (
+        <form className={formStyles.form} onSubmit={step === "disable" ? disable : startEnroll}>
+          <PasswordField label="Confirm your password" value={password} onChange={setPassword} />
+          <FormError message={error} />
+          <div className={styles.buttons}>
+            <button type="submit" className={step === "disable" ? styles.smallButtonDanger : styles.smallButtonPrimary}>
+              {step === "disable" ? "Turn off" : "Continue"}
+            </button>
+            <button type="button" className={styles.smallButton} onClick={() => setStep("idle")}>
+              Cancel
+            </button>
           </div>
-          {error && <span className={formStyles.error}>{error}</span>}
-          <button type="submit" className={styles.smallButtonPrimary} style={{ alignSelf: "flex-start" }}>
-            Continue
-          </button>
         </form>
       )}
       {step === "enroll" && (
         <div>
           <p className={formStyles.subheading}>Scan this with your authenticator app, then enter a code to confirm.</p>
           {qrDataUrl && <img src={qrDataUrl} alt="Scan with your authenticator app" className={styles.qrImage} />}
-          <p className={formStyles.subheading} style={{ fontFamily: "var(--font-mono)", fontSize: 12 }}>
-            {totpUri}
-          </p>
+          <p className={styles.setupKey}>{totpUri}</p>
           <div className={styles.backupCodes}>{backupCodes.join("\n")}</div>
-          <p className={formStyles.subheading}>Save these backup codes somewhere safe — each works once if you lose your device.</p>
+          <p className={formStyles.subheading}>Save these backup codes somewhere safe. Each works once if you lose your device.</p>
           <form className={formStyles.form} onSubmit={confirmEnroll}>
-            <div className={formStyles.field}>
-              <span className={formStyles.label}>6-DIGIT CODE</span>
-              <input className={formStyles.input} value={code} onChange={(e) => setCode(e.target.value)} maxLength={6} required />
-            </div>
-            {error && <span className={formStyles.error}>{error}</span>}
-            <button type="submit" className={styles.smallButtonPrimary} style={{ alignSelf: "flex-start" }}>
+            <Field label="6-digit code">
+              {(props) => (
+                <input
+                  {...props}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  maxLength={6}
+                  required
+                />
+              )}
+            </Field>
+            <FormError message={error} />
+            <button type="submit" className={styles.smallButtonPrimary}>
               Confirm and enable
             </button>
           </form>
@@ -287,10 +230,7 @@ function PasskeySection() {
   const [passkeys, setPasskeys] = useState<{ id: string; name?: string | null; createdAt?: string | Date }[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  async function refresh() {
-    const { data } = await authClient.passkey.listUserPasskeys();
-    setPasskeys(data ?? []);
-  }
+  const refresh = () => authClient.passkey.listUserPasskeys().then(({ data }) => setPasskeys(data ?? []));
 
   useEffect(() => {
     refresh();
@@ -308,7 +248,6 @@ function PasskeySection() {
 
   return (
     <>
-      <div className={formStyles.sectionLabel}>PASSKEYS</div>
       {passkeys.map((pk) => (
         <div className={styles.row} key={pk.id}>
           <div>
@@ -327,10 +266,10 @@ function PasskeySection() {
           </button>
         </div>
       ))}
-      <button type="button" className={styles.smallButton} style={{ marginTop: 8 }} onClick={addPasskey}>
+      <button type="button" className={styles.smallButton} onClick={addPasskey}>
         Add a passkey
       </button>
-      {error && <span className={formStyles.error}>{error}</span>}
+      <FormError message={error} />
     </>
   );
 }
@@ -351,17 +290,18 @@ function LinkedAccountsSection() {
       .then(setEnabledProviders);
   }, []);
 
+  // A provider that is not switched on yet is no use to anyone here.
+  const offered = enabledProviders.filter((p) => p.enabled || linked.includes(p.id));
+  if (offered.length === 0) return null;
+
   return (
-    <>
-      <div className={formStyles.sectionLabel}>LINKED SIGN-IN METHODS</div>
-      {enabledProviders.map((provider) => {
+    <Section title="Linked accounts" note="Other accounts you can sign in with.">
+      {offered.map((provider) => {
         const isLinked = linked.includes(provider.id);
         return (
           <div className={styles.row} key={provider.id}>
             <span className={styles.rowLabel}>{OAUTH_PROVIDER_LABELS[provider.id]}</span>
-            {!provider.enabled ? (
-              <span className={styles.rowMeta}>Coming soon</span>
-            ) : isLinked ? (
+            {isLinked ? (
               <button
                 type="button"
                 className={styles.smallButtonDanger}
@@ -376,9 +316,7 @@ function LinkedAccountsSection() {
               <button
                 type="button"
                 className={styles.smallButton}
-                onClick={() =>
-                  authClient.linkSocial({ provider: provider.id as never, callbackURL: `${window.location.origin}/account` })
-                }
+                onClick={() => authClient.linkSocial({ provider: provider.id as never, callbackURL: `${window.location.origin}/account` })}
               >
                 Link
               </button>
@@ -386,6 +324,6 @@ function LinkedAccountsSection() {
           </div>
         );
       })}
-    </>
+    </Section>
   );
 }

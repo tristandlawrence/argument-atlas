@@ -1,150 +1,157 @@
-.page {
-  max-width: 440px;
+.page,
+.pageWide {
+  max-width: 456px;
   margin: 0 auto;
   padding: 56px 28px 80px;
 }
 
 .pageWide {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 56px 28px 80px;
+  max-width: 736px;
 }
 
 .heading {
-  font-family: var(--font-serif);
-  font-size: 24px;
+  font-size: 40px;
   font-weight: 600;
-  margin: 0 0 8px;
+  letter-spacing: -0.015em;
+}
+
+.alone {
+  margin-bottom: 24px;
 }
 
 .subheading {
-  font-size: 14px;
+  margin: 6px 0 28px;
   color: var(--text-2);
-  line-height: 1.6;
-  margin: 0 0 28px;
 }
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  padding: 24px;
-}
-
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.label {
-  font-family: var(--font-mono);
-  font-size: 12px;
+.subheading a,
+.textLink {
   font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--text-2);
 }
 
-.input,
-.select {
-  font-family: var(--font-sans);
-  font-size: 14px;
+.form,
+.others {
+  display: grid;
+  gap: 18px;
+}
+
+.others {
+  gap: 10px;
+}
+
+.form + .others {
+  margin-top: 18px;
+}
+
+.primaryButton,
+.secondaryButton {
+  min-height: 48px;
+  padding: 0 20px;
+  font-size: 16px;
+  font-weight: 600;
+  border: 1px solid var(--text);
+}
+
+.primaryButton {
+  color: var(--ground);
+  background: var(--text);
+}
+
+.secondaryButton {
   color: var(--text);
-  padding: 10px 12px;
-  border: 1px solid var(--rule);
   background: var(--surface);
-  width: 100%;
+  border-color: var(--text-3);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  color: var(--text-2);
+  background: var(--surface-alt);
+  border-color: var(--rule);
+  cursor: not-allowed;
+}
+
+.textLink {
+  display: inline-block;
+  justify-self: start;
+  padding: 10px 0;
 }
 
 .divider {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 22px 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: var(--text-3);
+  gap: 12px;
+  margin: 14px 0 22px;
+  font-size: 14px;
+  color: var(--text-2);
 }
 
 .divider::before,
 .divider::after {
-  content: "";
+  content: '';
   flex: 1;
   height: 1px;
   background: var(--rule);
 }
 
-.sectionLabel {
-  font-family: var(--font-mono);
-  font-size: 12px;
+.optional {
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.optional summary {
+  padding: 14px 0;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--text-2);
-  margin: 22px 0 10px;
-  padding-top: 18px;
-  border-top: 1px solid var(--rule-soft);
-}
-
-.sectionLabel:first-child {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: none;
-}
-
-.primaryButton {
-  font-size: 14px;
-  font-weight: 600;
-  background: var(--text);
-  color: var(--ground);
-  padding: 11px 18px;
-  border: none;
-}
-
-.primaryButton:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.secondaryButton {
-  font-size: 14px;
-  font-weight: 500;
-  background: none;
   color: var(--primary);
-  padding: 8px 0;
-  border: none;
-  text-align: left;
+  cursor: pointer;
+}
+
+.optional summary span {
+  font-weight: 400;
+  color: var(--text-2);
+}
+
+.optional .form {
+  padding-bottom: 20px;
+}
+
+.optionalWhy {
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.note {
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: var(--accent-ink);
+  background: var(--accent-wash);
 }
 
 .error {
   font-size: 14px;
+  font-weight: 600;
   color: var(--contradicts-ink);
 }
 
 .success {
   font-size: 14px;
+  font-weight: 600;
   color: var(--supports-ink);
 }
 
-.footNote {
-  font-size: 14px;
-  color: var(--text-2);
-  margin-top: 18px;
-}
+@media (max-width: 720px) {
+  .page,
+  .pageWide {
+    padding: 28px 16px 40px;
+  }
 
-.footNote a {
-  color: var(--primary);
-}
+  .heading {
+    font-size: 32px;
+  }
 
-.optionalHint {
-  font-size: 12px;
-  color: var(--text-3);
-  font-weight: 400;
-  letter-spacing: normal;
-  text-transform: none;
+  .subheading {
+    margin-bottom: 22px;
+  }
 }

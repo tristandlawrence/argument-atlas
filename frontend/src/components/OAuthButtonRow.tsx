@@ -9,34 +9,25 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
 
 type ProviderInfo = { id: string; enabled: boolean };
 
+/** Sign-in with another account, for the providers that are switched on. Nothing is shown until one is. */
 export function OAuthButtonRow() {
-  const [providers, setProviders] = useState<ProviderInfo[]>(
-    Object.keys(OAUTH_PROVIDER_LABELS).map((id) => ({ id, enabled: false }))
-  );
+  const [providers, setProviders] = useState<ProviderInfo[]>([]);
 
   useEffect(() => {
     fetch(`${API_URL}/auth-info/providers`)
       .then((res) => res.json())
-      .then(setProviders)
+      .then((all: ProviderInfo[]) => setProviders(all.filter((p) => p.enabled)))
       .catch(() => {});
   }, []);
 
-  return (
-    <div className={styles.grid}>
-      {providers.map((provider) => (
-        <button
-          key={provider.id}
-          type="button"
-          disabled={!provider.enabled}
-          className={`${styles.button} ${provider.enabled ? "" : styles.buttonDisabled}`}
-          onClick={() =>
-            authClient.signIn.social({ provider: provider.id as never, callbackURL: `${window.location.origin}/` })
-          }
-        >
-          {OAUTH_PROVIDER_LABELS[provider.id] ?? provider.id}
-          {!provider.enabled && <span className={styles.comingSoon}>SOON</span>}
-        </button>
-      ))}
-    </div>
-  );
+  return providers.map((provider) => (
+    <button
+      key={provider.id}
+      type="button"
+      className={styles.button}
+      onClick={() => authClient.signIn.social({ provider: provider.id as never, callbackURL: `${window.location.origin}/` })}
+    >
+      Continue with {OAUTH_PROVIDER_LABELS[provider.id] ?? provider.id}
+    </button>
+  ));
 }

@@ -1,4 +1,5 @@
 import type { ConnectionStrength } from "./types";
+import { isClose, quadrantOf, type Position, type Quadrant } from "./types";
 
 export const STRENGTH_LABEL: Record<ConnectionStrength, string> = {
   DECISIVE: "Decisive",
@@ -31,10 +32,9 @@ export const EVIDENCE_LABEL: Record<string, string> = {
   NONE: "NO EVIDENCE",
 };
 
-export const AGREE_TOOLTIP =
-  "Share of raters who agree the claim is true — independent of how well it is argued.";
+export const AGREE_TOOLTIP = "Share of raters who agree the claim is true (4 or 5 out of 5), independent of how well it is argued.";
 export const WELL_CONSTRUCTED_TOOLTIP =
-  "Share of raters who judge the claim argued properly — evidence, logic, clarity. You can rate it well made and still disagree.";
+  "Share of raters who judge the claim argued properly (4 or 5 out of 5): evidence, logic, clarity. You can rate it well made and still disagree.";
 
 export const STRENGTH_DEFINITIONS: Record<string, { supports: string; contradicts: string }> = {
   DECISIVE: {
@@ -84,11 +84,18 @@ export const CONTENTIOUS_TOOLTIP =
 export const CONTENTIOUS_REVIEW_TOOLTIP =
   "This was marked as where the debate turns more than 90 days ago and is due for review. It may no longer be the live question.";
 
-export const QUADRANT_COPY: Record<string, string> = {
-  COMPELLING: "At least 75% of raters agree and most judge it well made: the consensus pick.",
-  DIVIDED: "Judged well made, and between half and three quarters of raters agree. Short of consensus.",
-  STEELMAN: "Well made but did not move most raters. The quadrant most useful for understanding the other side.",
-  PARTISAN: "Most raters agree but judge it poorly made. Popular, weakly argued.",
-  WEAK: "Few agree and few think it well made. No label needed; the score is the signal.",
+export const QUADRANT_COPY: Record<Quadrant, string> = {
+  COMPELLING: "More people agree than disagree, and more think it well made than not.",
+  STEELMAN: "More people think it well made than not, but more disagree than agree. A good argument for a view most raters don't hold.",
+  PARTISAN: "More people agree than disagree, but more think it poorly made than well made. Popular, weakly argued.",
+  WEAK: "More people disagree than agree, and more think it poorly made than well made.",
   UNRATED: "Nobody has rated this claim yet.",
 };
+
+/** A claim's tag, and what it means: "Somewhat compelling" when either question is close. */
+export function ratingTag(c: { positions: Position[] }) {
+  const quadrant = quadrantOf(c);
+  const word = quadrant.toLowerCase();
+  if (!isClose(c)) return { label: word.charAt(0).toUpperCase() + word.slice(1), meaning: QUADRANT_COPY[quadrant] };
+  return { label: `Somewhat ${word}`, meaning: `${QUADRANT_COPY[quadrant]} It's close, so "somewhat".` };
+}

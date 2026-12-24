@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Field } from "./Field";
 import styles from "./PostcodeElectorateField.module.css";
-import formStyles from "../app/(auth)/AuthForm.module.css";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
 
@@ -44,20 +44,24 @@ export function PostcodeElectorateField({
   return (
     <div>
       <div className={styles.row}>
-        <input
-          className={`${formStyles.input} ${styles.postcodeInput}`}
-          placeholder="Postcode"
-          maxLength={4}
-          inputMode="numeric"
-          value={postcode}
-          onChange={(e) => handlePostcodeChange(e.target.value.replace(/\D/g, ""))}
-        />
+        <Field label="Postcode">
+          {(props) => (
+            <input
+              {...props}
+              autoComplete="postal-code"
+              maxLength={4}
+              inputMode="numeric"
+              value={postcode}
+              onChange={(e) => handlePostcodeChange(e.target.value.replace(/\D/g, ""))}
+            />
+          )}
+        </Field>
         {state && <span className={styles.stateDisplay}>{state}</span>}
       </div>
       {error && <p className={styles.note}>{error}</p>}
       {lookup && lookup.electorates.length > 1 && (
         <div className={styles.electorateBlock}>
-          <p className={styles.note}>This postcode spans more than one electorate — which one applies to you?</p>
+          <p className={styles.note}>This postcode spans more than one electorate. Which is yours?</p>
           {lookup.electorates.map((e) => (
             <label className={styles.electorateOption} key={e}>
               <input
@@ -81,13 +85,11 @@ export function PostcodeElectorateField({
         </p>
       )}
       {lookup && lookup.coverage === "state-only" && (
-        <input
-          className={formStyles.input}
-          style={{ marginTop: 6 }}
-          placeholder="Federal electorate (optional)"
-          value={federalElectorate}
-          onChange={(e) => onChange({ postcode, state, federalElectorate: e.target.value })}
-        />
+        <Field label="Federal electorate">
+          {(props) => (
+            <input {...props} value={federalElectorate} onChange={(e) => onChange({ postcode, state, federalElectorate: e.target.value })} />
+          )}
+        </Field>
       )}
     </div>
   );

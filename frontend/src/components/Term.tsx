@@ -7,11 +7,14 @@ export function Term({
   children,
   tooltip,
   placement = "below",
+  align = "start",
   className,
 }: {
   children: React.ReactNode;
   tooltip: string;
   placement?: "above" | "below";
+  /** Which edge of the word the explanation lines up with. */
+  align?: "start" | "end";
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -33,7 +36,7 @@ export function Term({
         {children}
       </button>
       {open && (
-        <span className={`${styles.tooltip} ${placement === "above" ? styles.tooltipAbove : styles.tooltipBelow}`}>
+        <span className={`${styles.tooltip} ${placement === "above" ? styles.tooltipAbove : styles.tooltipBelow} ${align === "end" ? styles.tooltipEnd : ""}`}>
           {tooltip}
         </span>
       )}

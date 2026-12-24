@@ -1,0 +1,23 @@
+.setting {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+}
+
+.setting select {
+  min-height: 32px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--text);
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--text-3);
+}
+
+@media (max-width: 720px) {
+  .setting select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}

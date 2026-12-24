@@ -1,39 +1,13 @@
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-}
-
 .button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 12px;
-  font-size: 14px;
-  font-weight: 500;
-  border: 1px solid var(--rule);
-  background: var(--surface);
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 600;
   color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--text-3);
 }
 
 .button:hover {
-  border-color: var(--text-2);
-}
-
-.buttonDisabled {
-  color: var(--text-3);
-  cursor: not-allowed;
-  background: var(--surface-alt);
-}
-
-.buttonDisabled:hover {
-  border-color: var(--rule);
-}
-
-.comingSoon {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.05em;
-  color: var(--text-3);
+  border-color: var(--text);
 }

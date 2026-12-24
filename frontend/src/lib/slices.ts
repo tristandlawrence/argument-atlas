@@ -1,9 +1,9 @@
 import { quadrantOf, type ClaimListItem } from "./types";
 
 /**
- * Other ways in: pre-canned filter views for the homepage. Each one is derived
- * from a principle in requirements.md (see the table there) and links to the
- * claims browser with the matching filters so a reader can widen it.
+ * The ready-made lists: the homepage carousel and the top of the claims
+ * sidebar. Each one is derived from a principle in requirements.md (see the
+ * table there) and is no more than a set of filters, so a reader can widen it.
  */
 export type Slice = {
   key: string;
@@ -15,11 +15,25 @@ export type Slice = {
 
 export const SLICES: Slice[] = [
   {
+    key: "debates",
+    title: "Active debates",
+    blurb: "Where each argument starts, and the claim it currently turns on.",
+    params: { status: "ROOT" },
+    test: (c) => c.isRoot,
+  },
+  {
     key: "turning-points",
     title: "The questions themselves",
     blurb: "The claims each debate turns on. Argue here and you argue the whole debate.",
-    params: { status: "TURNING", view: "cards" },
+    params: { status: "TURNING" },
     test: (c) => c.isTurningPoint,
+  },
+  {
+    key: "compelling",
+    title: "Well made, persuasive",
+    blurb: "Claims that more raters agree with than not, and think well made.",
+    params: { quadrant: "COMPELLING" },
+    test: (c) => quadrantOf(c) === "COMPELLING",
   },
   {
     key: "steelmen",

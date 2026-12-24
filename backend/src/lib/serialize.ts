@@ -7,37 +7,36 @@ export function strengthMark(strength: string) {
   return { weight: STRENGTH_WEIGHT[strength] ?? 2, opacity: STRENGTH_OPACITY[strength] ?? 0.4 };
 }
 
-function hash(input: string) {
-  let h = 2166136261;
-  for (let i = 0; i < input.length; i++) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return (h >>> 0) / 4294967295;
-}
-
 function pct(count: number, total: number) {
   return total > 0 ? Math.round((count / total) * 100) : null;
 }
 
-type ClaimVoteLike = { id: string; agree: boolean; wellConstructed: boolean };
+type ClaimVoteLike = { agree: number; wellConstructed: number };
+type VoiceVoteLike = { agree: boolean; wellConstructed: boolean };
+
+/** Both questions about a claim are answered from 1 to 5. The top two count as yes, the bottom two as no, and 3 as neither. */
+export const SCALE = 5;
+export const isYes = (score: number) => score >= 4;
+
+export function isScore(value: unknown): value is number {
+  return Number.isInteger(value) && (value as number) >= 1 && (value as number) <= SCALE;
+}
 
 export function voteStats(votes: ClaimVoteLike[]) {
   const raterCount = votes.length;
-  const agreeCount = votes.filter((v) => v.agree).length;
-  const wellCount = votes.filter((v) => v.wellConstructed).length;
-  const scatter = votes.slice(0, 24).map((v) => {
-    const jx = hash(v.id + "x");
-    const jy = hash(v.id + "y");
-    const left = v.agree ? 58 + jx * 37 : 5 + jx * 37;
-    const top = v.wellConstructed ? 5 + jy * 37 : 58 + jy * 37;
-    return { left: Math.round(left), top: Math.round(top) };
-  });
+  // How many people gave each pair of answers, which is everything the graph shows and nothing about who they are.
+  const counts = new Map<string, { agree: number; well: number; count: number }>();
+  for (const v of votes) {
+    const key = `${v.agree},${v.wellConstructed}`;
+    const at = counts.get(key) ?? { agree: v.agree, well: v.wellConstructed, count: 0 };
+    at.count += 1;
+    counts.set(key, at);
+  }
   return {
     raterCount,
-    agreePct: pct(agreeCount, raterCount),
-    wellConstructedPct: pct(wellCount, raterCount),
-    scatter,
+    agreePct: pct(votes.filter((v) => isYes(v.agree)).length, raterCount),
+    wellConstructedPct: pct(votes.filter((v) => isYes(v.wellConstructed)).length, raterCount),
+    positions: [...counts.values()].sort((a, b) => a.agree - b.agree || a.well - b.well),
   };
 }
 
@@ -134,9 +133,9 @@ export function capitalize(word: string) {
 }
 
 // --- voices -------------------------------------------------------------------
-// A voice is rated on the same two signals as a claim, so it can sit on the
-// claim's own plot. Unlike the vote scatter (which jitters within a quadrant),
-// a voice is placed at its aggregate position and only once someone has rated it.
+// A voice is rated on the same two signals as a claim, but with yes or no, so
+// it sits on the claim's own plot at the share of people who said yes to each,
+// and only once someone has rated it.
 
 type VoiceLike = {
   id: string;
@@ -146,7 +145,7 @@ type VoiceLike = {
   url: string;
   kind: string;
   stance: string;
-  votes: ClaimVoteLike[];
+  votes: VoiceVoteLike[];
 };
 
 function clampPct(n: number) {
@@ -154,7 +153,12 @@ function clampPct(n: number) {
 }
 
 export function voiceSummary(v: VoiceLike) {
-  const stats = voteStats(v.votes);
+  const raterCount = v.votes.length;
+  const stats = {
+    raterCount,
+    agreePct: pct(v.votes.filter((r) => r.agree).length, raterCount),
+    wellConstructedPct: pct(v.votes.filter((r) => r.wellConstructed).length, raterCount),
+  };
   return {
     id: v.id,
     title: v.title,

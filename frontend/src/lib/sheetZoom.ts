@@ -1,4 +1,4 @@
-/** Which side the phone sheet is showing: 1 supports, 0 both, -1 contradicts. */
+/** Where a sheet rests. A debate: 1 supports, 0 both, -1 contradicts. A list of claims: 0 summary, -1 detail. */
 export type ZoomStop = -1 | 0 | 1;
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
@@ -11,13 +11,26 @@ type Anchor = { el: HTMLElement; at: number };
 const GAP = 8;
 const EDGE = 36;
 
+type Options = {
+  /** Where to begin. */
+  start?: ZoomStop;
+  /** The furthest stop to the right: a list has nothing on that side. */
+  max?: 0 | 1;
+  /** Only drags that begin inside this count. */
+  within?: string;
+  /** How far a finger travels between stops, given the sheet's width. */
+  span?: (width: number) => number;
+  /** Whether to sway once, to show that it moves. */
+  sway?: boolean;
+};
+
 /**
- * Drives the phone weighing sheet between "both sides" and one side in full.
- * It writes a single custom property, --p, from 1 to -1; the stylesheet turns
+ * Drives a phone sheet between its stops: a debate's two sides, or a list's
+ * summary and detail. It writes a single custom property, --p, from 1 to -1; the stylesheet turns
  * that into every width, height and opacity, so a drag never re-renders React.
  */
 export class SheetZoom {
-  stop: ZoomStop = 0;
+  stop: ZoomStop;
   private dragged = false;
   private p = 0;
   private frame = 0;
@@ -30,7 +43,10 @@ export class SheetZoom {
   constructor(
     private el: HTMLElement,
     private onStop: (stop: ZoomStop) => void,
+    private options: Options = {},
   ) {
+    this.stop = options.start ?? 0;
+    this.set(this.stop);
     const { signal } = this.listeners;
     el.addEventListener("pointerdown", this.down, { signal });
     el.addEventListener("pointermove", this.move, { signal });
@@ -56,7 +72,7 @@ export class SheetZoom {
       },
       { rootMargin: "0px 0px -35% 0px" },
     );
-    this.seen.observe(el);
+    if (options.sway ?? true) this.seen.observe(el);
   }
 
   destroy() {
@@ -119,6 +135,7 @@ export class SheetZoom {
     let best: Anchor | null = null;
     let nearest = Infinity;
     for (const el of this.el.querySelectorAll<HTMLElement>("[data-stop]")) {
+      if (el.closest("[inert]")) continue;
       if (side !== 0 && Number(el.dataset.stop) !== side) continue;
       const { top, bottom, height } = el.getBoundingClientRect();
       const distance = Math.max(top - y, y - bottom, 0);
@@ -146,7 +163,8 @@ export class SheetZoom {
     const start = performance.now();
     const step = (now: number) => {
       const t = (now - start) / 1100;
-      this.set(t >= 1 ? 0 : 0.16 * Math.sin(Math.max(0, t) * Math.PI * 2) * (1 - t * 0.3));
+      const sway = 0.16 * Math.sin(Math.max(0, t) * Math.PI * 2) * (1 - t * 0.3);
+      this.set(t >= 1 ? 0 : this.options.max === 0 ? -Math.abs(sway) : sway);
       if (t < 1) this.frame = requestAnimationFrame(step);
     };
     this.frame = requestAnimationFrame(step);
@@ -155,6 +173,7 @@ export class SheetZoom {
   private down = (e: PointerEvent) => {
     this.dragged = false;
     if (e.button !== 0 || this.drag) return;
+    if (this.options.within && !(e.target as Element).closest(this.options.within)) return;
     // From both sides, hold the card that was touched; otherwise one on the open side.
     const touched = Number((e.target as Element).closest<HTMLElement>("[data-stop]")?.dataset.stop ?? 0) as ZoomStop;
     const anchor = this.anchorAt(e.clientY, this.stop || touched);
@@ -176,7 +195,7 @@ export class SheetZoom {
       return;
     }
     // One stop is the distance the seam travels, so it stays under the finger.
-    const span = (this.el.clientWidth - GAP) / 2 - EDGE;
+    const span = this.options.span?.(this.el.clientWidth) ?? (this.el.clientWidth - GAP) / 2 - EDGE;
     const dt = e.timeStamp - d.lastT;
     if (dt > 0) {
       d.velocity = 0.6 * d.velocity + (0.4 * (e.clientX - d.lastX)) / span / (dt / 1000);
@@ -184,7 +203,7 @@ export class SheetZoom {
       d.lastT = e.timeStamp;
     }
     const raw = d.from + (e.clientX - d.x) / span;
-    const held = clamp(raw, Math.max(-1, this.stop - 1), Math.min(1, this.stop + 1));
+    const held = clamp(raw, Math.max(-1, this.stop - 1), Math.min(this.options.max ?? 1, this.stop + 1));
     this.keep(d.anchor, () => this.set(held + (raw - held) * 0.12));
   };
 
@@ -193,8 +212,11 @@ export class SheetZoom {
     if (!d || e.pointerId !== d.id) return;
     this.drag = null;
     if (!d.active) return;
+    // A touch drag ends without a click, and must not swallow a later one.
+    window.setTimeout(() => (this.dragged = false), 50);
     const travelled = this.p + d.velocity * 0.12 - this.stop;
     // One stop per swipe, so a hard flick never skips past the view of both sides.
-    this.go(Math.abs(travelled) > 0.35 ? toStop(this.stop + Math.sign(travelled)) : this.stop, d.anchor, clamp(d.velocity, -8, 8));
+    const next = Math.abs(travelled) > 0.35 ? toStop(this.stop + Math.sign(travelled)) : this.stop;
+    this.go(next > (this.options.max ?? 1) ? this.stop : next, d.anchor, clamp(d.velocity, -8, 8));
   };
 }

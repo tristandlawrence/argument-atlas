@@ -26,10 +26,8 @@
   --overlay-text: #f7f4ee;
 
   /* Rating quadrant washes */
-  --quad-steelman: #f3efe7;
-  --quad-compelling: #e8efe6;
-  --quad-weak: #fbfaf7;
-  --quad-partisan: #f7e7e1;
+  --plot-disagree: #f0dbd5;
+  --plot-agree: #d9e2da;
 
   /* Type */
   --font-serif: var(--font-source-serif-4), Georgia, serif;
@@ -75,10 +73,8 @@
   --overlay-ink: #efe8db;
   --overlay-text: #171512;
 
-  --quad-steelman: #241f18;
-  --quad-compelling: #1f2a1c;
-  --quad-weak: #1a1712;
-  --quad-partisan: #2c1c15;
+  --plot-disagree: #43291f;
+  --plot-agree: #2b3925;
 
   color-scheme: dark;
 }

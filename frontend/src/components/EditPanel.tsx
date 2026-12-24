@@ -1,436 +1,518 @@
 "use client";
 
-import { useState } from "react";
-import { Term } from "./Term";
+import { useEffect, useRef, useState } from "react";
+import { Field } from "./Field";
 import { addEvidence, addVoice, patchClaim, patchConnection, removeEvidence, removeVoice, revertRevision } from "@/lib/api";
 import { STRENGTH_DEFINITIONS } from "@/lib/copy";
+import { IS_STATIC } from "@/lib/static";
 import type { ClaimDetail, ConnectionStrength, VoiceStance } from "@/lib/types";
 import styles from "./EditPanel.module.css";
 
-type Tab = "write" | "evidence" | "history";
+type Tab = "write" | "evidence" | "connections" | "history";
+type TabProps = { claim: ClaimDetail; onMutated: () => void };
+type Named = { authorName: string; onAuthorName: (name: string) => void };
 
-export function EditPanel({
-  claim,
-  onClose,
-  onMutated,
-}: {
-  claim: ClaimDetail;
-  onClose: () => void;
-  onMutated: () => void;
-}) {
+const TAB_LABEL: Record<Tab, string> = { write: "Write", evidence: "Evidence", connections: "Connections", history: "History" };
+
+const draftOf = (claim: ClaimDetail) => ({
+  title: claim.title,
+  oneLiner: claim.oneLiner,
+  body: claim.body,
+  contextBackground: claim.contextBackground,
+  contextDisagreement: claim.contextDisagreement,
+  type: claim.type,
+  evidenceStrength: claim.evidenceStrength,
+  tags: claim.tags.join(", "),
+});
+type Draft = ReturnType<typeof draftOf>;
+
+export function EditPanel({ claim, onClose, onMutated }: TabProps & { onClose: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<Tab>("write");
+  const [authorName, setAuthorName] = useState("");
+  // The words being written live here, so moving between tabs or closing by accident can't lose them.
+  const [saved, setSaved] = useState<Draft>(() => draftOf(claim));
+  const [draft, setDraft] = useState<Draft>(saved);
+  const [leaving, setLeaving] = useState(false);
+  const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
+
+  function requestClose() {
+    if (dirty) setLeaving(true);
+    else onClose();
+  }
+
+  const named = { authorName, onAuthorName: setAuthorName };
+  const tabs = (Object.keys(TAB_LABEL) as Tab[]).filter((t) => t !== "connections" || claim.usedIn.length > 0);
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
-        <div className={styles.header}>
-          <span className={styles.title}>Edit claim</span>
-          <button type="button" className={styles.closeButton} onClick={onClose}>
+    <dialog
+      ref={dialogRef}
+      className={styles.panel}
+      aria-label="Edit claim"
+      onCancel={(e) => {
+        e.preventDefault();
+        requestClose();
+      }}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) requestClose();
+      }}
+    >
+      <div className={styles.inner}>
+        <header className={styles.header}>
+          <h2 className={styles.title}>Edit claim</h2>
+          <button type="button" className={styles.button} onClick={requestClose}>
             Close
           </button>
-        </div>
+        </header>
         <div className={styles.tabs}>
-          {(["write", "evidence", "history"] as Tab[]).map((t) => (
-            <button
-              key={t}
-              type="button"
-              className={`${styles.tab} ${tab === t ? styles.tabActive : ""}`}
-              onClick={() => setTab(t)}
-            >
-              {t.toUpperCase()}
+          {tabs.map((t) => (
+            <button key={t} type="button" className={styles.tab} aria-pressed={tab === t} onClick={() => setTab(t)}>
+              {TAB_LABEL[t]}
             </button>
           ))}
         </div>
-        {tab === "write" && <WriteTab claim={claim} onMutated={onMutated} />}
+        {leaving && (
+          <div className={styles.leaving} role="alert">
+            <span>You have changes that aren’t saved.</span>
+            <button type="button" className={styles.button} onClick={() => setLeaving(false)}>
+              Keep editing
+            </button>
+            <button type="button" className={styles.dangerButton} onClick={onClose}>
+              Discard changes
+            </button>
+          </div>
+        )}
+        {IS_STATIC && <p className={styles.note}>This is a read-only copy. You can look around, but nothing here can be saved.</p>}
+        {tab === "write" && (
+          <WriteTab claim={claim} draft={draft} onDraft={setDraft} dirty={dirty} onSaved={() => setSaved(draft)} onMutated={onMutated} {...named} />
+        )}
         {tab === "evidence" && <EvidenceTab claim={claim} onMutated={onMutated} />}
-        {tab === "history" && <HistoryTab claim={claim} onMutated={onMutated} />}
+        {tab === "connections" && (
+          <div className={styles.content}>
+            <p className={styles.intro}>How much this claim matters to each argument it is used in.</p>
+            {claim.usedIn.map((row) => (
+              <ConnectionEditor key={row.connectionId} row={row} onMutated={onMutated} {...named} />
+            ))}
+          </div>
+        )}
+        {tab === "history" && <HistoryTab claim={claim} onMutated={onMutated} {...named} />}
       </div>
-    </div>
+    </dialog>
   );
 }
 
-function WriteTab({ claim, onMutated }: { claim: ClaimDetail; onMutated: () => void }) {
-  const [title, setTitle] = useState(claim.title);
-  const [oneLiner, setOneLiner] = useState(claim.oneLiner);
-  const [body, setBody] = useState(claim.body);
-  const [contextBackground, setContextBackground] = useState(claim.contextBackground);
-  const [contextDisagreement, setContextDisagreement] = useState(claim.contextDisagreement);
-  const [type, setType] = useState(claim.type);
-  const [evidenceStrength, setEvidenceStrength] = useState(claim.evidenceStrength);
-  const [tags, setTags] = useState(claim.tags.join(", "));
-  const [authorName, setAuthorName] = useState("");
-  const [summary, setSummary] = useState("");
-  const [saving, setSaving] = useState(false);
+type Outcome = { ok: boolean; text: string } | null;
 
-  async function save() {
-    if (!authorName || !summary) return;
+/** Runs a save and says how it went. A contested claim holds edits for review, and the reader needs to know that. */
+function useSave() {
+  const [saving, setSaving] = useState(false);
+  const [outcome, setOutcome] = useState<Outcome>(null);
+  async function run(action: () => Promise<unknown>, done = "Saved."): Promise<boolean> {
     setSaving(true);
+    setOutcome(null);
     try {
-      await patchClaim(
-        claim.id,
-        {
-          title,
-          oneLiner,
-          body,
-          contextBackground,
-          contextDisagreement,
-          type,
-          evidenceStrength,
-          tags: tags.split(",").map((t) => t.trim()).filter(Boolean),
-        },
-        authorName,
-        summary
-      );
-      onMutated();
+      const result = (await action()) as { pending?: boolean } | undefined;
+      setOutcome({ ok: true, text: result?.pending ? "Sent for review. It will show once an editor approves it." : done });
+      return true;
+    } catch (e) {
+      setOutcome({ ok: false, text: `That didn’t save: ${e instanceof Error ? e.message : "unknown error"}` });
+      return false;
     } finally {
       setSaving(false);
+    }
+  }
+  return { saving, outcome, run };
+}
+
+function Result({ outcome }: { outcome: Outcome }) {
+  return outcome ? (
+    <p className={outcome.ok ? styles.ok : styles.error} role={outcome.ok ? "status" : "alert"}>
+      {outcome.text}
+    </p>
+  ) : null;
+}
+
+function NameField({ authorName, onAuthorName }: Named) {
+  return (
+    <Field label="Your name">
+      {(props) => <input {...props} autoComplete="name" value={authorName} onChange={(e) => onAuthorName(e.target.value)} />}
+    </Field>
+  );
+}
+
+/** Removing can't be undone, so it takes a second tap. */
+function RemoveButton({ onRemove }: { onRemove: () => void }) {
+  const [asking, setAsking] = useState(false);
+  return (
+    <button
+      type="button"
+      className={styles.dangerButton}
+      disabled={IS_STATIC}
+      onBlur={() => setAsking(false)}
+      onClick={() => (asking ? onRemove() : setAsking(true))}
+    >
+      {asking ? "Really remove?" : "Remove"}
+    </button>
+  );
+}
+
+function WriteTab({
+  claim,
+  draft,
+  onDraft,
+  dirty,
+  onSaved,
+  onMutated,
+  ...named
+}: TabProps & Named & { draft: Draft; onDraft: (draft: Draft) => void; dirty: boolean; onSaved: () => void }) {
+  const [summary, setSummary] = useState("");
+  const { saving, outcome, run } = useSave();
+  const set = (patch: Partial<Draft>) => onDraft({ ...draft, ...patch });
+  const missing = !dirty ? "Nothing changed yet." : !named.authorName || !summary ? "Add your name and a reason to save." : null;
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    const tags = draft.tags
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
+    if (await run(() => patchClaim(claim.id, { ...draft, tags }, named.authorName, summary))) {
+      setSummary("");
+      onSaved();
+      onMutated();
+    }
+  }
+
+  return (
+    <form className={styles.form} onSubmit={save}>
+      <div className={styles.content}>
+        <Field label="Claim">
+          {(props) => (
+            <textarea
+              {...props}
+              className={`${props.className} ${styles.claim}`}
+              rows={2}
+              value={draft.title}
+              onChange={(e) => set({ title: e.target.value })}
+              required
+            />
+          )}
+        </Field>
+        <Field label="In one line">
+          {(props) => (
+            <textarea
+              {...props}
+              className={`${props.className} ${styles.short}`}
+              rows={2}
+              value={draft.oneLiner}
+              onChange={(e) => set({ oneLiner: e.target.value })}
+            />
+          )}
+        </Field>
+        <Field
+          label="The argument"
+          hint="Markdown works here and in the two boxes below: [links](https://…), **bold**, *italic*, bullets and ## headings."
+        >
+          {(props) => <textarea {...props} rows={6} value={draft.body} onChange={(e) => set({ body: e.target.value })} />}
+        </Field>
+        <Field label="Context and history" hint="Link to Wikipedia or an explainer here. Sources that back up a fact go under Evidence.">
+          {(props) => <textarea {...props} rows={5} value={draft.contextBackground} onChange={(e) => set({ contextBackground: e.target.value })} />}
+        </Field>
+        <Field label="Where the disagreement sits">
+          {(props) => (
+            <textarea {...props} rows={4} value={draft.contextDisagreement} onChange={(e) => set({ contextDisagreement: e.target.value })} />
+          )}
+        </Field>
+        <div className={styles.pair}>
+          <Field label="Type">
+            {(props) => (
+              <select {...props} value={draft.type} onChange={(e) => set({ type: e.target.value as Draft["type"] })}>
+                <option value="FACT">Fact</option>
+                <option value="OPINION">Opinion</option>
+                <option value="VALUE">Value</option>
+                <option value="PROPOSAL">Proposal</option>
+              </select>
+            )}
+          </Field>
+          <Field label="Evidence">
+            {(props) => (
+              <select
+                {...props}
+                value={draft.evidenceStrength}
+                onChange={(e) => set({ evidenceStrength: e.target.value as Draft["evidenceStrength"] })}
+              >
+                <option value="NONE">No evidence</option>
+                <option value="WEAK">Weak</option>
+                <option value="MODERATE">Moderate</option>
+                <option value="STRONG">Strong</option>
+              </select>
+            )}
+          </Field>
+        </div>
+        <Field label="Topics" hint="Separate them with commas. Put the main one first.">
+          {(props) => <input {...props} value={draft.tags} onChange={(e) => set({ tags: e.target.value })} />}
+        </Field>
+      </div>
+      <footer className={styles.saveBar}>
+        <div className={styles.pair}>
+          <NameField {...named} />
+          <Field label="Why this change?">{(props) => <input {...props} value={summary} onChange={(e) => setSummary(e.target.value)} />}</Field>
+        </div>
+        <div className={styles.saveRow}>
+          <button type="submit" className={styles.saveButton} disabled={IS_STATIC || saving || missing !== null}>
+            {saving ? "Saving…" : "Save change"}
+          </button>
+          {outcome && !(outcome.ok && dirty) ? <Result outcome={outcome} /> : missing && !IS_STATIC && <span className={styles.hint}>{missing}</span>}
+        </div>
+      </footer>
+    </form>
+  );
+}
+
+function EvidenceTab({ claim, onMutated }: TabProps) {
+  const [type, setType] = useState("Reporting");
+  const [citation, setCitation] = useState("");
+  const [url, setUrl] = useState("");
+  const { saving, outcome, run } = useSave();
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    if (await run(() => addEvidence(claim.id, type, citation, url || undefined), "Evidence added.")) {
+      setCitation("");
+      setUrl("");
+      onMutated();
     }
   }
 
   return (
     <div className={styles.content}>
-      <div className={styles.field}>
-        <span className={styles.label}>CLAIM</span>
-        <input className={styles.input} value={title} onChange={(e) => setTitle(e.target.value)} />
-      </div>
-      <div className={styles.field}>
-        <span className={styles.label}>ONE-LINE DESCRIPTION</span>
-        <input className={styles.input} value={oneLiner} onChange={(e) => setOneLiner(e.target.value)} />
-      </div>
-      <div className={styles.field}>
-        <span className={styles.label}>BODY · MARKDOWN</span>
-        <textarea className={styles.textarea} value={body} onChange={(e) => setBody(e.target.value)} />
-      </div>
-      <div className={styles.field}>
-        <span className={styles.label}>CONTEXT &amp; HISTORY · MARKDOWN</span>
-        <textarea
-          className={styles.textarea}
-          style={{ minHeight: 140 }}
-          value={contextBackground}
-          onChange={(e) => setContextBackground(e.target.value)}
-        />
-      </div>
-      <div className={styles.field}>
-        <span className={styles.label}>WHERE THE DISAGREEMENT SITS · MARKDOWN</span>
-        <textarea className={styles.textarea} value={contextDisagreement} onChange={(e) => setContextDisagreement(e.target.value)} />
-        <span className={styles.requiredHint}>
-          Paragraphs, [links](https://…), **bold**, *italic*, bullets and ## headings are supported. Link to Wikipedia or an
-          explainer here; put sources that substantiate a Fact under Evidence.
-        </span>
-      </div>
-      <div className={styles.field}>
-        <span className={styles.label}>TYPE</span>
-        <select className={styles.select} value={type} onChange={(e) => setType(e.target.value as ClaimDetail["type"])}>
-          <option value="FACT">Fact</option>
-          <option value="OPINION">Opinion</option>
-          <option value="VALUE">Value</option>
-          <option value="PROPOSAL">Proposal</option>
-        </select>
-      </div>
-      <div className={styles.field}>
-        <span className={styles.label}>EVIDENCE STRENGTH</span>
-        <select
-          className={styles.select}
-          value={evidenceStrength}
-          onChange={(e) => setEvidenceStrength(e.target.value as ClaimDetail["evidenceStrength"])}
-        >
-          <option value="NONE">No evidence</option>
-          <option value="WEAK">Weak evidence</option>
-          <option value="MODERATE">Moderate evidence</option>
-          <option value="STRONG">Strong evidence</option>
-        </select>
-      </div>
-      <div className={styles.field}>
-        <span className={styles.label}>TAGS (comma separated)</span>
-        <input className={styles.input} value={tags} onChange={(e) => setTags(e.target.value)} />
-      </div>
-      <div className={styles.field}>
-        <span className={styles.label}>YOUR NAME (REQUIRED TO SAVE)</span>
-        <input className={styles.input} value={authorName} onChange={(e) => setAuthorName(e.target.value)} />
-      </div>
-      <div className={styles.field}>
-        <span className={styles.label}>WHY THIS CHANGE? (REQUIRED TO SAVE)</span>
-        <input className={styles.input} value={summary} onChange={(e) => setSummary(e.target.value)} required />
-      </div>
-      <button type="button" className={styles.saveButton} disabled={saving || !authorName || !summary} onClick={save}>
-        {saving ? "Saving…" : "Save change"}
-      </button>
-      {!authorName || !summary ? (
-        <span className={styles.requiredHint}>Add your name and a reason above to enable saving.</span>
-      ) : null}
-    </div>
-  );
-}
-
-function EvidenceTab({ claim, onMutated }: { claim: ClaimDetail; onMutated: () => void }) {
-  const [type, setType] = useState("Reporting");
-  const [citation, setCitation] = useState("");
-  const [url, setUrl] = useState("");
-
-  async function add() {
-    if (!citation) return;
-    await addEvidence(claim.id, type, citation, url || undefined);
-    setCitation("");
-    setUrl("");
-    onMutated();
-  }
-
-  return (
-    <div className={styles.content}>
+      <h3 className={styles.sectionTitle}>Evidence</h3>
+      {claim.evidenceItems.length === 0 && <p className={styles.hint}>None yet.</p>}
       {claim.evidenceItems.map((item) => (
-        <div className={styles.evidenceItem} key={item.id}>
+        <div className={styles.item} key={item.id}>
           <span>
-            <strong>{item.type}</strong> — {item.citation}
+            <strong>{item.type}:</strong> {item.citation}
           </span>
-          <button
-            type="button"
-            className={styles.removeButton}
-            onClick={async () => {
-              await removeEvidence(claim.id, item.id);
-              onMutated();
+          <RemoveButton
+            onRemove={async () => {
+              if (await run(() => removeEvidence(claim.id, item.id), "Evidence removed.")) onMutated();
             }}
-          >
-            Remove
-          </button>
+          />
         </div>
       ))}
-      <div className={styles.field}>
-        <span className={styles.label}>ADD EVIDENCE — TYPE</span>
-        <input className={styles.input} value={type} onChange={(e) => setType(e.target.value)} />
-      </div>
-      <div className={styles.field}>
-        <span className={styles.label}>CITATION</span>
-        <input className={styles.input} value={citation} onChange={(e) => setCitation(e.target.value)} />
-      </div>
-      <div className={styles.field}>
-        <span className={styles.label}>URL (OPTIONAL)</span>
-        <input className={styles.input} value={url} onChange={(e) => setUrl(e.target.value)} />
-      </div>
-      <button type="button" className={styles.saveButton} onClick={add} disabled={!citation}>
-        Add evidence
-      </button>
-
+      <form className={styles.addForm} onSubmit={add}>
+        <h4 className={styles.addTitle}>Add evidence</h4>
+        <Field label="Kind of source">{(props) => <input {...props} value={type} onChange={(e) => setType(e.target.value)} required />}</Field>
+        <Field label="Citation">
+          {(props) => (
+            <textarea
+              {...props}
+              className={`${props.className} ${styles.short}`}
+              rows={2}
+              value={citation}
+              onChange={(e) => setCitation(e.target.value)}
+              required
+            />
+          )}
+        </Field>
+        <Field label="Link (optional)">
+          {(props) => <input {...props} type="url" placeholder="https://" value={url} onChange={(e) => setUrl(e.target.value)} />}
+        </Field>
+        <button type="submit" className={styles.saveButton} disabled={IS_STATIC || saving || !citation || !type}>
+          Add evidence
+        </button>
+        <Result outcome={outcome} />
+      </form>
       <VoicesEditor claim={claim} onMutated={onMutated} />
-
-      {claim.usedIn.length > 0 && (
-        <>
-          <span className={styles.label} style={{ marginTop: 10 }}>
-            CONNECTION STRENGTH
-          </span>
-          {claim.usedIn.map((row) => (
-            <ConnectionEditor key={row.connectionId} row={row} claimTitle={claim.title} onMutated={onMutated} />
-          ))}
-        </>
-      )}
     </div>
   );
 }
 
-function ConnectionEditor({
-  row,
-  claimTitle,
-  onMutated,
-}: {
-  row: ClaimDetail["usedIn"][number];
-  claimTitle: string;
-  onMutated: () => void;
-}) {
-  const [strength, setStrength] = useState<ConnectionStrength>(row.statedStrength);
-  const [reason, setReason] = useState("");
-  const [authorName, setAuthorName] = useState("");
-  const relWord = row.relation === "SUPPORTS" ? "supports" : "contradicts";
+const NO_VOICE = { title: "", outlet: "", author: "", url: "", kind: "op-ed", stance: "SUPPORTS" as VoiceStance };
+const VOICE_KINDS = ["op-ed", "explainer", "speech", "submission", "interview", "blog", "report"];
 
-  async function save() {
-    if (!reason || !authorName) return;
-    await patchConnection(row.connectionId, { statedStrength: strength, statedReason: reason }, authorName, reason);
-    onMutated();
+// Voices: public pieces that make the argument. Kept apart from evidence so
+// an op-ed never raises the evidence badge.
+function VoicesEditor({ claim, onMutated }: TabProps) {
+  const [voice, setVoice] = useState(NO_VOICE);
+  const { saving, outcome, run } = useSave();
+  const set = (patch: Partial<typeof NO_VOICE>) => setVoice({ ...voice, ...patch });
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    if (await run(() => addVoice(claim.id, { ...voice, author: voice.author || undefined }), "Voice added.")) {
+      setVoice(NO_VOICE);
+      onMutated();
+    }
   }
 
   return (
-    <div className={styles.connectionBlock}>
-      <div className={styles.connectionHeader}>
-        <strong>{claimTitle}</strong> <span style={{ color: "var(--text-2)" }}>{relWord}</span>{" "}
-        <strong>{row.otherClaim.title}</strong>
-      </div>
-      <div className={styles.connectionDist}>
-        {row.strengthDistribution.map((d) => (
-          <div key={d.value} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ fontSize: 12, width: 80, color: "var(--text-2)" }}>{d.label}</span>
-            <div style={{ flex: 1, display: "flex", alignItems: "center", height: 11 }}>
-              <div
-                style={{
-                  width: `${d.pct ?? 0}%`,
-                  height: d.weight,
-                  background: row.relation === "SUPPORTS" ? "var(--supports)" : "var(--contradicts)",
-                }}
-              />
-            </div>
-            <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--text-2)", width: 28, textAlign: "right" }}>
-              {d.count}
-            </span>
-          </div>
-        ))}
-      </div>
-      <div className={styles.connectionControls}>
-        <div className={styles.segmented}>
-          {(["TANGENTIAL", "RELEVANT", "DECISIVE"] as ConnectionStrength[]).map((s) => (
-            <Term
-              key={s}
-              tooltip={STRENGTH_DEFINITIONS[s][row.relation === "SUPPORTS" ? "supports" : "contradicts"]}
-              placement="above"
-              className={`${styles.segment} ${strength === s ? styles.segmentActive : ""}`}
-            >
-              <span onClick={() => setStrength(s)} style={{ display: "block", cursor: "pointer" }}>
-                {s.charAt(0) + s.slice(1).toLowerCase()}
-              </span>
-            </Term>
-          ))}
+    <>
+      <h3 className={`${styles.sectionTitle} ${styles.nextSection}`}>Voices: who argues this in public</h3>
+      <p className={styles.hint}>Op-eds, explainers, speeches, submissions and blogs. They are not evidence and never change the evidence rating.</p>
+      {claim.voices.map((v) => (
+        <div className={styles.item} key={v.id}>
+          <span>
+            <strong>{v.stance === "SUPPORTS" ? "For" : v.stance === "CONTRADICTS" ? "Against" : "Mixed"}:</strong> {v.title} ({v.outlet}
+            {v.author ? `, ${v.author}` : ""})
+          </span>
+          <RemoveButton
+            onRemove={async () => {
+              if (await run(() => removeVoice(claim.id, v.id), "Voice removed.")) onMutated();
+            }}
+          />
         </div>
-        <input
-          className={styles.input}
-          placeholder="Your name (required to save)"
-          value={authorName}
-          onChange={(e) => setAuthorName(e.target.value)}
-        />
-        <input
-          className={styles.input}
-          placeholder="One-line reason for this stated strength (required to save)"
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-        />
-        <button type="button" className={styles.saveButton} onClick={save} disabled={!reason || !authorName}>
-          Save connection
+      ))}
+      <form className={styles.addForm} onSubmit={add}>
+        <h4 className={styles.addTitle}>Add a voice</h4>
+        <Field label="Title">{(props) => <input {...props} value={voice.title} onChange={(e) => set({ title: e.target.value })} required />}</Field>
+        <Field label="Link">
+          {(props) => (
+            <input
+              {...props}
+              type="url"
+              pattern="https?://.+"
+              placeholder="https://"
+              value={voice.url}
+              onChange={(e) => set({ url: e.target.value })}
+              required
+            />
+          )}
+        </Field>
+        <div className={styles.pair}>
+          <Field label="Outlet">
+            {(props) => <input {...props} value={voice.outlet} onChange={(e) => set({ outlet: e.target.value })} required />}
+          </Field>
+          <Field label="Author (optional)">
+            {(props) => <input {...props} value={voice.author} onChange={(e) => set({ author: e.target.value })} />}
+          </Field>
+          <Field label="Kind">
+            {(props) => (
+              <select {...props} value={voice.kind} onChange={(e) => set({ kind: e.target.value })}>
+                {VOICE_KINDS.map((k) => (
+                  <option key={k} value={k}>
+                    {k.charAt(0).toUpperCase() + k.slice(1)}
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
+          <Field label="Argues">
+            {(props) => (
+              <select {...props} value={voice.stance} onChange={(e) => set({ stance: e.target.value as VoiceStance })}>
+                <option value="SUPPORTS">For this claim</option>
+                <option value="CONTRADICTS">Against this claim</option>
+                <option value="MIXED">Both ways</option>
+              </select>
+            )}
+          </Field>
+        </div>
+        <button type="submit" className={styles.saveButton} disabled={IS_STATIC || saving || !voice.title || !voice.outlet || !voice.url}>
+          Add voice
         </button>
-        {!reason || !authorName ? (
-          <span className={styles.requiredHint}>Add your name and a reason above to enable saving.</span>
-        ) : null}
-      </div>
-    </div>
+        <Result outcome={outcome} />
+      </form>
+    </>
   );
 }
 
-function HistoryTab({ claim, onMutated }: { claim: ClaimDetail; onMutated: () => void }) {
-  const [authorName, setAuthorName] = useState("");
+function ConnectionEditor({ row, onMutated, ...named }: Named & { row: ClaimDetail["usedIn"][number]; onMutated: () => void }) {
+  const [strength, setStrength] = useState<ConnectionStrength>(row.statedStrength);
+  const [reason, setReason] = useState("");
+  const { saving, outcome, run } = useSave();
+  const side = row.relation === "SUPPORTS" ? "supports" : "contradicts";
+  const votes = row.strengthDistribution.reduce((sum, d) => sum + d.count, 0);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    const fields = { statedStrength: strength, statedReason: reason };
+    if (await run(() => patchConnection(row.connectionId, fields, named.authorName, reason))) {
+      setReason("");
+      onMutated();
+    }
+  }
 
   return (
-    <div className={styles.content}>
-      <div className={styles.field}>
-        <span className={styles.label}>YOUR NAME (FOR REVERTS)</span>
-        <input className={styles.input} value={authorName} onChange={(e) => setAuthorName(e.target.value)} />
+    <form className={styles.connection} onSubmit={save}>
+      <h3 className={styles.sectionTitle}>
+        <span className={styles[side]}>{side === "supports" ? "Supports" : "Contradicts"}</span> {row.otherClaim.title}
+      </h3>
+      <fieldset className={styles.strengths}>
+        <legend>How much it matters</legend>
+        {(["DECISIVE", "RELEVANT", "TANGENTIAL"] as ConnectionStrength[]).map((s) => {
+          const count = row.strengthDistribution.find((d) => d.value === s)?.count ?? 0;
+          return (
+            <label key={s} className={styles.strength}>
+              <input type="radio" name={`strength-${row.connectionId}`} checked={strength === s} onChange={() => setStrength(s)} />
+              <span>
+                <strong>{s.charAt(0) + s.slice(1).toLowerCase()}</strong>
+                {votes > 0 && (
+                  <span className={styles.hint}>
+                    {" "}
+                    {count} of {votes} {votes === 1 ? "rater" : "raters"}
+                  </span>
+                )}
+                <span className={styles.definition}>{STRENGTH_DEFINITIONS[s][side]}</span>
+              </span>
+            </label>
+          );
+        })}
+      </fieldset>
+      <div className={styles.pair}>
+        <NameField {...named} />
+        <Field label="Why this strength?">{(props) => <input {...props} value={reason} onChange={(e) => setReason(e.target.value)} />}</Field>
       </div>
-      {claim.revisions.map((rev) => (
-        <div className={styles.revisionRow} key={rev.id}>
+      <div className={styles.saveRow}>
+        <button type="submit" className={styles.saveButton} disabled={IS_STATIC || saving || !reason || !named.authorName}>
+          Save connection
+        </button>
+        {outcome ? (
+          <Result outcome={outcome} />
+        ) : (
+          !IS_STATIC && (!reason || !named.authorName) && <span className={styles.hint}>Add your name and a reason to save.</span>
+        )}
+      </div>
+    </form>
+  );
+}
+
+function HistoryTab({ claim, onMutated, ...named }: TabProps & Named) {
+  const { saving, outcome, run } = useSave();
+  return (
+    <div className={styles.content}>
+      {claim.revisions.length === 0 ? <p className={styles.hint}>No changes have been made yet.</p> : <NameField {...named} />}
+      <Result outcome={outcome} />
+      {claim.revisions.map((rev, i) => (
+        <div className={styles.item} key={rev.id}>
           <span>
-            <strong>{rev.authorName}</strong> — {new Date(rev.createdAt).toLocaleDateString()}
-            {rev.pending && <span className={styles.pendingTag}>PENDING REVIEW</span>}
+            {rev.summary}
+            <span className={styles.definition}>
+              {rev.authorName}, {new Date(rev.createdAt).toLocaleDateString()}
+              {rev.pending && <strong className={styles.pending}> Waiting for review</strong>}
+            </span>
           </span>
-          <span>{rev.summary}</span>
-          {!rev.pending && (
+          {/* The oldest entry is the claim being created, so there is no earlier version to go back to. */}
+          {!rev.pending && i < claim.revisions.length - 1 && (
             <button
               type="button"
-              className={styles.revertButton}
-              disabled={!authorName}
+              className={styles.button}
+              disabled={IS_STATIC || saving || !named.authorName}
+              title={named.authorName ? undefined : "Add your name first"}
               onClick={async () => {
-                await revertRevision(claim.id, rev.id, authorName);
-                onMutated();
+                if (await run(() => revertRevision(claim.id, rev.id, named.authorName), "Put back to how it was before that change.")) onMutated();
               }}
             >
-              Revert to before this change
+              Undo this
             </button>
           )}
         </div>
       ))}
     </div>
-  );
-}
-
-// Voices: public pieces that make the argument. Kept apart from evidence so
-// an op-ed never raises the evidence badge.
-function VoicesEditor({ claim, onMutated }: { claim: ClaimDetail; onMutated: () => void }) {
-  const [title, setTitle] = useState("");
-  const [outlet, setOutlet] = useState("");
-  const [author, setAuthor] = useState("");
-  const [url, setUrl] = useState("");
-  const [kind, setKind] = useState("op-ed");
-  const [stance, setStance] = useState<VoiceStance>("SUPPORTS");
-  const canAdd = title && outlet && /^https?:\/\//.test(url);
-
-  async function add() {
-    if (!canAdd) return;
-    await addVoice(claim.id, { title, outlet, author: author || undefined, url, kind, stance });
-    setTitle("");
-    setOutlet("");
-    setAuthor("");
-    setUrl("");
-    onMutated();
-  }
-
-  return (
-    <>
-      <span className={styles.label} style={{ marginTop: 22 }}>
-        VOICES — WHO ARGUES THIS IN PUBLIC
-      </span>
-      <span className={styles.requiredHint}>
-        Op-eds, explainers, speeches, submissions, blogs. Not evidence: they never change the evidence badge.
-      </span>
-      {claim.voices.map((v) => (
-        <div className={styles.evidenceItem} key={v.id}>
-          <span>
-            <strong>{v.stance === "SUPPORTS" ? "FOR" : v.stance === "CONTRADICTS" ? "AGAINST" : "MIXED"}</strong> — {v.title}{" "}
-            <span style={{ color: "var(--text-2)" }}>
-              ({v.outlet}
-              {v.author ? `, ${v.author}` : ""})
-            </span>
-          </span>
-          <button
-            type="button"
-            className={styles.removeButton}
-            onClick={async () => {
-              await removeVoice(claim.id, v.id);
-              onMutated();
-            }}
-          >
-            Remove
-          </button>
-        </div>
-      ))}
-      <div className={styles.field}>
-        <span className={styles.label}>ADD A VOICE — TITLE</span>
-        <input className={styles.input} value={title} onChange={(e) => setTitle(e.target.value)} />
-      </div>
-      <div className={styles.field}>
-        <span className={styles.label}>OUTLET</span>
-        <input className={styles.input} value={outlet} onChange={(e) => setOutlet(e.target.value)} placeholder="The Conversation, Grattan Institute, ABC…" />
-      </div>
-      <div className={styles.field}>
-        <span className={styles.label}>AUTHOR (OPTIONAL)</span>
-        <input className={styles.input} value={author} onChange={(e) => setAuthor(e.target.value)} />
-      </div>
-      <div className={styles.field}>
-        <span className={styles.label}>URL</span>
-        <input className={styles.input} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" />
-      </div>
-      <div className={styles.field}>
-        <span className={styles.label}>KIND</span>
-        <select className={styles.select} value={kind} onChange={(e) => setKind(e.target.value)}>
-          {["op-ed", "explainer", "speech", "submission", "interview", "blog", "report"].map((k) => (
-            <option key={k} value={k}>
-              {k}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className={styles.field}>
-        <span className={styles.label}>ARGUES</span>
-        <select className={styles.select} value={stance} onChange={(e) => setStance(e.target.value as VoiceStance)}>
-          <option value="SUPPORTS">For this claim</option>
-          <option value="CONTRADICTS">Against this claim</option>
-          <option value="MIXED">Both ways / mixed</option>
-        </select>
-      </div>
-      <button type="button" className={styles.saveButton} onClick={add} disabled={!canAdd}>
-        Add voice
-      </button>
-    </>
   );
 }

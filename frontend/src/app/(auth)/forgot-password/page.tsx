@@ -3,6 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/authClient";
+import { Field } from "@/components/Field";
+import { IS_STATIC } from "@/lib/static";
+import { ReadOnlyNote } from "../FormNotes";
 import styles from "../AuthForm.module.css";
 
 export default function ForgotPasswordPage() {
@@ -25,9 +28,7 @@ export default function ForgotPasswordPage() {
     return (
       <main className={styles.page}>
         <h1 className={styles.heading}>Check your email</h1>
-        <p className={styles.subheading}>
-          If an account exists for {email}, we&rsquo;ve sent a link to reset your password.
-        </p>
+        <p className={styles.subheading}>If an account exists for {email}, we&rsquo;ve sent a link to reset your password.</p>
       </main>
     );
   }
@@ -36,26 +37,18 @@ export default function ForgotPasswordPage() {
     <main className={styles.page}>
       <h1 className={styles.heading}>Reset your password</h1>
       <p className={styles.subheading}>We&rsquo;ll email you a link to choose a new one.</p>
-      <div className={styles.card}>
-        <form className={styles.form} onSubmit={handleSubmit}>
-          <div className={styles.field}>
-            <span className={styles.label}>EMAIL</span>
-            <input
-              className={styles.input}
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
-          <button type="submit" className={styles.primaryButton} disabled={submitting}>
-            {submitting ? "Sending…" : "Send reset link"}
-          </button>
-        </form>
-      </div>
-      <p className={styles.footNote}>
-        <Link href="/sign-in">Back to sign in</Link>
-      </p>
+      <ReadOnlyNote />
+      <form className={styles.form} onSubmit={handleSubmit}>
+        <Field label="Email">
+          {(props) => <input {...props} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />}
+        </Field>
+        <button type="submit" className={styles.primaryButton} disabled={submitting || IS_STATIC}>
+          {submitting ? "Sending…" : "Send reset link"}
+        </button>
+      </form>
+      <Link href="/sign-in" className={styles.textLink}>
+        Back to sign in
+      </Link>
     </main>
   );
 }

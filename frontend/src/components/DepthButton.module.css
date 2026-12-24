@@ -1,0 +1,19 @@
+.button {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .button {
+    display: block;
+    flex: none;
+    min-height: 44px;
+    margin-left: auto;
+    padding: 0 0 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--primary);
+    background: none;
+    border: none;
+  }
+}

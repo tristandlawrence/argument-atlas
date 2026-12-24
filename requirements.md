@@ -45,7 +45,7 @@ These are the principles drafted at the start of the project, written for a read
 1. **Structure over time.** A debate here is not a feed that scrolls away. It is something that lasts, that people return to, and that gets better each time someone improves it.
 2. **Community over individual.** Arguments are looked after together. What matters is whether a point is well made, not who made it first.
 3. **Weak arguments fade on their own.** Nobody here stamps a claim "debunked". If an argument is weak, people can see that for themselves, and the community's view is the verdict.
-4. **Your views are counted, never exposed.** We ask a little about who you are so the overall picture means something. Your own opinions are never shown, shared or used about you.
+4. **Your views are counted, never exposed.** We combine people's ratings, with names removed, to help inform debate. When we compare groups, such as ages or states, we leave out any group of fewer than 20 people. We will never share how you rated a claim or what you tell us about yourself. If you look at the estimate of your own values, only you see it.
 5. **This is for the public good.** The aim is a country that argues better: debates that are easier to follow, closer to the facts, and closer to what communities actually need.
 6. **Facts matter.** Claims should carry their evidence, and where evidence is missing we say so, as an invitation to find it.
 7. **Taking part is valued.** Reading carefully, giving an honest rating, and improving someone else's argument are all real contributions, and the site treats them that way.
@@ -658,6 +658,16 @@ This is distinct from the separate, not-yet-designed **Argument Lock** concept (
 
 ---
 
+### Your values **(shipped)**
+
+`/values` estimates what someone's ratings suggest they value, for that person alone:
+
+- **The AI reads claims, not people.** It marked the claims where agreeing suggests a value, following the rules in `frontend/src/lib/valueLabels.ts`. Facts are never marked, and a value needs claims from at least two debates. No rating is sent to an AI service. A new claim counts only once someone adds its label.
+- **The estimate is private.** It is worked out in the browser from the person's own ratings, uses no demographics and no other rater, and is not stored. `GET /my-votes` returns only the signed-in person's ratings.
+- **It says how sure it is.** Each value shows a range, the ratings behind it, and no lean when it could go either way. It tests itself by hiding each rating and guessing it from the rest, and shows the score beside what guessing the most common answer would get.
+- **It never shows a guess for a claim that hasn't been rated**, because that would sway the rating. It suggests which claims to rate next without saying what it expects.
+- Signed-out readers and the read-only copy see a made-up example.
+
 ## Accounts and sign-in **(build status: shipped, Google + Microsoft live; identity not yet enforced server-side — see Open Items)**
 
 Real accounts via **Better Auth** (Prisma-adapted, self-hosted) replace the original NextAuth-credentials-only plan and the anonymous-only model. Any combination of the methods below can be linked to one account.
@@ -818,7 +828,7 @@ This is for reviewers in Phase 0. It is not a hosting plan for the live app, whi
 - Mobile native apps
 - Individual-level demographic data presentation (always anonymised and aggregate)
 - "Debunked" designation — claim quality is determined by community votes, not moderator labels
-- Any per-voter exposure of vote history or persuasion data
+- Any exposure of one person's vote history, persuasion data or estimated values to anyone but that person
 
 ### Deferred to a later phase
 - Contributor role (lightweight moderation tier below full moderator/admin)

@@ -11,7 +11,7 @@ const PRINCIPLES: { title: string; body: string }[] = [
   { title: "Structure over time.", body: "A debate here is not a feed that scrolls away. It is something that lasts, that people return to, and that gets better each time someone improves it." },
   { title: "Community over individual.", body: "Arguments are looked after together. What matters is whether a point is well made, not who made it first." },
   { title: "Weak arguments fade on their own.", body: "Nobody here stamps a claim \u201cdebunked\u201d. If an argument is weak, people can see that for themselves, and the community\u2019s view is the verdict." },
-  { title: "Your views are counted, never exposed.", body: "We ask a little about who you are so the overall picture means something. Your own opinions are never shown, shared or used about you." },
+  { title: "Your views are counted, never exposed.", body: "We combine people\u2019s ratings, with names removed, to help inform debate. When we compare groups, such as ages or states, we leave out any group of fewer than 20 people. We will never share how you rated a claim or what you tell us about yourself. If you look at the estimate of your own values, only you see it." },
   { title: "This is for the public good.", body: "The aim is a country that argues better: debates that are easier to follow, closer to the facts, and closer to what communities actually need." },
   { title: "Facts matter.", body: "Claims should carry their evidence, and where evidence is missing we say so, as an invitation to find it." },
   { title: "Taking part is valued.", body: "Reading carefully, giving an honest rating, and improving someone else\u2019s argument are all real contributions, and the site treats them that way." },
@@ -124,6 +124,7 @@ export default function AboutPage() {
         <div className={styles.links}>
           <Link href="/claims?status=root,contentious&view=cards">The debates and where they turn →</Link>
           <Link href="/claims?quadrant=steelman">The best arguments you may disagree with →</Link>
+          <Link href="/values">What your ratings say about your values →</Link>
           <Link href="/graph">The whole atlas as a graph →</Link>
           <Link href="/about/prototype">About this prototype and how to help →</Link>
         </div>

@@ -68,7 +68,7 @@ export async function voteClaim(claimId: string, agree: Score, wellConstructed: 
       body: JSON.stringify({ agree, wellConstructed }),
     })
   );
-  noteVote(claimId);
+  noteVote(claimId, { agree, wellConstructed });
   return vote;
 }
 

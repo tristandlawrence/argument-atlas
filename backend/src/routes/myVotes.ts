@@ -5,11 +5,12 @@ import { prisma } from "../lib/prisma.ts";
 
 export const myVotesRouter = Router();
 
-// Which claims the signed-in person has rated, so lists can hold back results they haven't earned yet.
+// The signed-in person's own ratings, so lists can hold back results they haven't earned yet and the values page can
+// estimate from them. Only ever the reader's own: no route returns anyone else's.
 // This reads the session, not x-voter-id, which anyone could send with someone else's id.
 myVotesRouter.get("/my-votes", async (req, res) => {
   const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
   if (!session) return res.json([]);
-  const votes = await prisma.claimVote.findMany({ where: { voterId: session.user.id }, select: { claimId: true } });
-  res.json(votes.map((v) => v.claimId));
+  const votes = await prisma.claimVote.findMany({ where: { voterId: session.user.id }, select: { claimId: true, agree: true, wellConstructed: true } });
+  res.set("Cache-Control", "no-store").json(votes);
 });

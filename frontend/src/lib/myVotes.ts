@@ -1,4 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
+import { API_URL } from "./apiUrl";
 
 // One list for the whole page, fetched the first time a card asks for it.
 let owner: string | null = null;

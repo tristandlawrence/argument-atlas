@@ -8,11 +8,10 @@ import { DemographicFields, NO_DEMOGRAPHICS, type Demographics } from "@/compone
 import { Field } from "@/components/Field";
 import { PasswordField } from "@/components/PasswordField";
 import { OAUTH_PROVIDER_LABELS } from "@/lib/demographicOptions";
+import { API_URL } from "@/lib/apiUrl";
 import { FormError } from "../FormNotes";
 import formStyles from "../AuthForm.module.css";
 import styles from "./AccountPage.module.css";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
 
 export default function AccountPage() {
   const { data: session, isPending } = useSession();

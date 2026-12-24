@@ -2,8 +2,7 @@ import type { ChallengeKind, ClaimDetail, ClaimListItem, ConnectionStrength, Gra
 import { authClient } from "./authClient";
 import { noteVote } from "./myVotes";
 import { DATA_URL, IS_STATIC } from "./static";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
+import { API_URL } from "./apiUrl";
 
 // In the read-only snapshot build there is no API: reads come from the
 // pre-written JSON under /data and writes are quietly ignored (the page
@@ -14,7 +13,8 @@ function anonymousVoterId(): string {
   if (typeof window === "undefined") return "";
   let id = localStorage.getItem("voterId");
   if (!id) {
-    id = crypto.randomUUID();
+    // randomUUID is missing when the site is opened over plain http from another device.
+    id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
     localStorage.setItem("voterId", id);
   }
   return id;

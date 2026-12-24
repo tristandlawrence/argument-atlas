@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArgumentMarks } from "./ArgumentMarks";
+import { CardFaces } from "./CardFaces";
 import { RaterMarks } from "./RaterMarks";
 import { ResultsGate } from "./ResultsGate";
 import { isCaseInteresting, isRatingInteresting, type CardClaim } from "@/lib/claimCards";
@@ -12,6 +13,7 @@ const sentence = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 /**
  * One claim as a card; the whole card is a link. A claim with arguments shows how its case is built. One that
  * argues inside something else says what it is for or against, since most claims have nothing beneath them.
+ * On a phone it starts as a summary, and a swipe opens the rest.
  */
 export function ClaimCard({ c }: { c: CardClaim }) {
   const quadrant = quadrantOf(c);
@@ -20,8 +22,34 @@ export function ClaimCard({ c }: { c: CardClaim }) {
   const agree = c.raters.agreeWell + c.raters.agreePoor;
   const people = `${c.raterCount} ${c.raterCount === 1 ? "person has" : "people have"} rated this`;
 
-  return (
-    <article className={styles.card} data-debate={c.isRoot || undefined}>
+  const title = (
+    <h3 className={styles.title}>
+      <Link href={`/claim/${c.slug}`}>{c.title}</Link>
+    </h3>
+  );
+
+  const summary = (
+    <>
+      {title}
+      {c.raterCount === 0 ? (
+        <p className={styles.words}>Not yet rated</p>
+      ) : (
+        <ResultsGate claimId={c.id} instead={<p className={styles.words}>{people}</p>}>
+          <div data-quiet={!isRatingInteresting(c) || undefined} className={styles.graphic}>
+            <div className={styles.figure}>
+              <RaterMarks raters={c.raters} compact />
+            </div>
+            <p className={styles.words}>
+              {agree} of {c.raterCount} agree
+            </p>
+          </div>
+        </ResultsGate>
+      )}
+    </>
+  );
+
+  const detail = (
+    <>
       <p className={styles.kind}>
         <span className={styles.type} data-type={c.type}>
           {c.isRoot ? "Debate" : TYPE_LABEL[c.type]}
@@ -29,9 +57,8 @@ export function ClaimCard({ c }: { c: CardClaim }) {
         </span>
         {c.contestedAt ? <strong className={styles.contested}>Contested</strong> : <span>{sentence(c.tags[0] ?? "")}</span>}
       </p>
-      <h3 className={styles.title}>
-        <Link href={`/claim/${c.slug}`}>{c.title}</Link>
-      </h3>
+      {title}
+      <p className={styles.about}>{c.oneLiner}</p>
       {showTurnsOn(c) && c.turnsOn && (
         <p className={styles.turnsOn}>
           <strong>Turns on</strong> {c.turnsOn.title}
@@ -76,6 +103,12 @@ export function ClaimCard({ c }: { c: CardClaim }) {
           </ResultsGate>
         )}
       </div>
+    </>
+  );
+
+  return (
+    <article className={styles.card} data-debate={c.isRoot || undefined} data-stop="-1">
+      <CardFaces summary={summary} detail={detail} />
     </article>
   );
 }

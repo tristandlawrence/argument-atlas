@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ClaimCard } from "./ClaimCard";
 import { TypeBadge, TagBadge, EvidenceBadge } from "./ClassificationBadge";
+import { DepthButton } from "./DepthButton";
 import { GraphicsSetting } from "./GraphicsSetting";
 import { ResultsGate } from "./ResultsGate";
 import { Term } from "./Term";
 import type { CardClaim } from "@/lib/claimCards";
 import { EVIDENCE_LABEL, QUADRANT_COPY, TAG_COPY, TYPE_LABEL } from "@/lib/copy";
 import { BY, filtersOf, fromParams, NO_FILTERS, PAGE, toParams, type BrowserState, type Sort, type View } from "@/lib/browserState";
+import { DEPTH_AREA, useDepthSwipe } from "@/lib/depth";
 import { SLICES } from "@/lib/slices";
 import { quadrantOf, showTurnsOn, type ClaimListItem, type Quadrant } from "@/lib/types";
 import styles from "./HomeBrowser.module.css";
@@ -92,6 +94,7 @@ export function HomeBrowser({ claims, initial, from }: { claims: CardClaim[]; in
 
   // Arriving from a list on the homepage: start after the claims that were already on show there.
   const listRef = useRef<HTMLOListElement>(null);
+  useDepthSwipe(listRef);
   useEffect(() => {
     if (from) listRef.current?.children[from]?.scrollIntoView();
   }, [from]);
@@ -314,9 +317,10 @@ export function HomeBrowser({ claims, initial, from }: { claims: CardClaim[]; in
             <span className={styles.setting}>
               <GraphicsSetting />
             </span>
+            <DepthButton />
           </div>
           {filtered.length === 0 && <p className={styles.empty}>Nothing matches those filters. Remove one to see more.</p>}
-          <ol className={styles.list} ref={listRef}>
+          <ol className={styles.list} ref={listRef} {...{ [DEPTH_AREA]: "" }}>
             {filtered.slice(0, s.shown).map((c) => (
               <li key={c.id}>
                 <ClaimCard c={c} />

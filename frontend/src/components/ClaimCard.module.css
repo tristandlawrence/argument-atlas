@@ -1,11 +1,20 @@
 .card {
   position: relative;
+  height: 100%;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+
+.big {
   display: flex;
   flex-direction: column;
   height: 100%;
   padding: 16px 18px 14px;
-  background: var(--surface);
-  border: 1px solid var(--rule);
+}
+
+.small,
+.about {
+  display: none;
 }
 
 /* A debate is the top of something, so it carries the masthead's rule */
@@ -171,4 +180,67 @@
 :global(html[data-graphics='always']) .graphic .words,
 :global(html[data-graphics='never']) .graphic .figure {
   display: none;
+}
+
+/*
+ * On a phone a card is a summary that a sideways swipe opens into the full card. --p runs from 0 to -1 (see
+ * SheetZoom), and is the only thing script changes while a finger moves.
+ */
+@media (max-width: 720px) {
+  .card {
+    --in: max(0, var(--p, 0) * -1);
+
+    height: auto;
+    overflow: hidden;
+  }
+
+  .card[data-measured] {
+    box-sizing: content-box;
+    height: calc((var(--small) + var(--in) * (var(--big) - var(--small))) * 1px);
+  }
+
+  .small {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 14px;
+    opacity: calc(1 - var(--in) * 2);
+    transform: translateX(calc(var(--in) * -32px));
+  }
+
+  .small .title,
+  .card[data-debate] .small .title {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .big {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    opacity: calc((var(--in) - 0.2) * 2);
+    transform: translateX(calc((1 - var(--in)) * 48px));
+  }
+
+  .about {
+    display: block;
+    margin-top: 8px;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  /* Until the heights are measured, whichever version was last chosen sets the card's height */
+  :global(html[data-depth='detail']) .card:not([data-measured]) {
+    --in: 1;
+  }
+
+  :global(html[data-depth='detail']) .card:not([data-measured]) .big {
+    position: static;
+  }
+
+  :global(html[data-depth='detail']) .card:not([data-measured]) .small {
+    position: absolute;
+  }
 }

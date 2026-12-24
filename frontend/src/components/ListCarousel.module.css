@@ -102,9 +102,19 @@
   transition: none;
 }
 
+.intro {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+/* A neighbour shows its edge, not half a button */
+.slide:not([data-open]) .intro button {
+  visibility: hidden;
+}
+
 .blurb {
   min-height: 24px;
-  margin-bottom: 16px;
   color: var(--text-2);
 }
 
@@ -151,12 +161,17 @@
     padding-top: 14px;
   }
 
+  .intro {
+    margin-bottom: 8px;
+  }
+
   .blurb {
-    margin-bottom: 12px;
     font-size: 14px;
   }
 
   .cards {
+    /* The list holds its own place while heights change; see SheetZoom.keep */
+    overflow-anchor: none;
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }

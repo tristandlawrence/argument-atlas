@@ -38,6 +38,8 @@ const INIT_SCRIPT = `
     document.documentElement.setAttribute('data-theme', theme);
     var graphics = localStorage.getItem('graphics');
     if (graphics) document.documentElement.setAttribute('data-graphics', graphics);
+    var depth = localStorage.getItem('depth');
+    if (depth) document.documentElement.setAttribute('data-depth', depth);
   } catch (e) {}
 })();
 `;

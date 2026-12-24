@@ -451,6 +451,9 @@
   }
 
   .list {
+    touch-action: pan-y;
+    /* The list holds its own place while heights change; see SheetZoom.keep */
+    overflow-anchor: none;
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }

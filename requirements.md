@@ -370,16 +370,18 @@ Never use colour alone to carry the supports/contradicts distinction — the rel
 
 Two pages, two jobs.
 
-**`/` is the front door.** A short lede, then a **carousel of lists**. The debates are the first list and the recommended slices are the others, each a tab with its count. One list is open at a time, with the edges of the lists on either side always showing, and it goes round in a loop. Readers move with the tabs, arrows, a swipe, or by choosing an edge. It never turns by itself. Each list shows up to six cards and, when there are more, ends with **See more like this**, which opens the same list in the claims browser at the first claim not already shown. The open list is kept in the URL (`list`), so going back returns to it. Every list is ordered by rater count, as in the claims browser, so one carries on where the other stops.
+**`/` is the front door.** A short lede, then a **carousel of lists**. The debates are the first list and the recommended slices are the others, each a tab with its count. One list is open at a time, with the edges of the lists on either side always showing, and it goes round in a loop. Readers move with the tabs, arrows, a swipe (on phones, above the cards), or by choosing an edge. It never turns by itself. Each list shows up to six cards and, when there are more, ends with **See more like this**, which opens the same list in the claims browser at the first claim not already shown. The open list is kept in the URL (`list`), so going back returns to it. Every list is ordered by rater count, as in the claims browser, so one carries on where the other stops.
 
 **The claim card** is the same on the homepage and in the claims browser, and the whole card is a link. It shows the type (with the graph's marks, and how strong the evidence is for a Fact), the topic, the title, and the claim it turns on if it has one. A claim used in an argument says what it is for or against, and how strongly, because most claims have nothing beneath them. Debates carry a heavy top rule.
 
 A card can carry two graphics, both the same way round, with for and agree on the left of a centre line:
 
 - **Arguments** are small documents, one each, green for and red against, taller for stronger, labelled "5 arguments for" and "5 arguments against". They show how the case is built, not who is winning.
-- **Raters** are people, one each up to 20 and ten in proportion beyond that, filled in if they think the claim is well made. They are counted, not given as a percentage, because few claims have enough raters for one to mean much. They are never red or green: those colours say which side an argument is on, and someone can agree with an argument against.
+- **Raters** are people, green for agree and red for disagree, paler if they don't think the claim is well made, with the percentages beside them. Up to ten raters are drawn one each; past that ten people stand for everyone, so the row never outgrows the card.
 
 Each graphic shows when it is interesting: arguments when there are two or more, raters when there are at least five and either 30 to 70% agree or agreement and "well made" are 25 points or more apart. Otherwise the card says the same thing in words. Readers can choose **Always** or **Never** instead, and the choice is remembered on that device.
+
+**On a phone the card has two depths.** It starts as a **summary**: the title and the raters on one line. Swiping the cards left opens every card into its **detail** (the desktop card plus the claim's one-line description), and swiping right closes them, so people read at the speed they want. The card under the finger keeps its place. A **Detail / Summary** button does the same without a swipe, and the choice is remembered across both pages. On the homepage a swipe on the cards changes the depth, not the list; lists change with the tabs, the edges, or a swipe above the cards.
 
 The slices are not editorial picks; each is derived from a principle already in this document:
 

@@ -1,36 +1,39 @@
 import type { Raters } from "@/lib/types";
 import styles from "./Marks.module.css";
 
-/** Up to this many raters are drawn one by one; past it, ten people stand for everyone. */
-const MAX = 20;
+/** Up to ten raters are drawn one by one. Past that, ten people stand for everyone, so the row never outgrows a card. */
 const SAMPLE = 10;
 
 /**
- * Who rated a claim: agree on the left of the line, disagree on the right, filled in if they think it well made.
- * People are never red or green. On a card those colours say which side an argument is on, and someone can agree
- * with an argument against.
+ * Who rated a claim: agree in green on the left of the line, disagree in red on the right, paler if they don't
+ * think it well made.
  */
-export function RaterMarks({ raters }: { raters: Raters }) {
+export function RaterMarks({ raters, compact }: { raters: Raters; /** One line, with the percentages at either end. */ compact?: boolean }) {
   const { agreeWell, agreePoor, disagreeWell, disagreePoor } = raters;
   const total = agreeWell + agreePoor + disagreeWell + disagreePoor;
   const [aw, ap, dw, dp] =
-    total > MAX ? sample([agreeWell, agreePoor, disagreeWell, disagreePoor], total) : [agreeWell, agreePoor, disagreeWell, disagreePoor];
+    total > SAMPLE ? sample([agreeWell, agreePoor, disagreeWell, disagreePoor], total) : [agreeWell, agreePoor, disagreeWell, disagreePoor];
+  const agree = Math.round(((agreeWell + agreePoor) / total) * 100);
   const people = (n: number, well: boolean, says: string) =>
     Array.from({ length: n }, (_, i) => <Person key={`${well}${i}`} well={well} says={`${says}, ${well ? "well made" : "not well made"}`} />);
 
   return (
-    <div className={styles.wrap}>
-      <span className={`${styles.side} ${styles.left}`}>
+    <div className={`${styles.wrap} ${compact ? styles.compact : ""}`}>
+      <span className={`${styles.side} ${styles.left} ${styles.supports}`}>
         {people(aw, true, "Agrees")}
         {people(ap, false, "Agrees")}
       </span>
       <span className={styles.line} />
-      <span className={styles.side}>
+      <span className={`${styles.side} ${styles.contradicts}`}>
         {people(dw, true, "Disagrees")}
         {people(dp, false, "Disagrees")}
       </span>
-      <span className={`${styles.label} ${styles.left}`}>{agreeWell + agreePoor} people agree</span>
-      <span className={styles.label}>{disagreeWell + disagreePoor} disagree</span>
+      <span className={`${styles.label} ${styles.left} ${styles.supportsInk}`}>
+        {agree}%{compact ? "" : " agree"}
+      </span>
+      <span className={`${styles.label} ${styles.contradictsInk}`}>
+        {100 - agree}%{compact ? "" : " disagree"}
+      </span>
     </div>
   );
 }
@@ -47,10 +50,10 @@ function sample(counts: number[], total: number) {
 
 function Person({ well, says }: { well: boolean; says: string }) {
   return (
-    <svg width="11" height="20" viewBox="0 0 11 20" className={well ? styles.solid : styles.hollow} role="img" aria-label={says}>
+    <svg width="11" height="20" viewBox="0 0 11 20" className={well ? undefined : styles.pale} role="img" aria-label={says}>
       <title>{says}</title>
-      <circle cx="5.5" cy="4" r="3" />
-      <path d="M1 19V13.5a4.5 4.5 0 0 1 9 0V19Z" />
+      <circle cx="5.5" cy="4" r="3.5" fill="currentColor" />
+      <path d="M.5 20V13.5a5 5 0 0 1 10 0V20Z" fill="currentColor" />
     </svg>
   );
 }

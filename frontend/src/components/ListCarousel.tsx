@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { DEPTH_AREA, useDepthSwipe } from "@/lib/depth";
+import { useIsNarrow } from "@/lib/useIsNarrow";
+import { DepthButton } from "./DepthButton";
 import styles from "./ListCarousel.module.css";
 
 export type Slide = { key: string; title: string; blurb: string; count: number; more: string | null; cards: ReactNode };
@@ -55,11 +58,14 @@ export function ListCarousel({ slides }: { slides: Slide[] }) {
     (tabsRef.current?.children[(active + step + n) % n] as HTMLElement).focus({ preventScroll: true });
   }
 
+  const narrow = useIsNarrow();
   // Touch: the page keeps vertical scrolling, and sideways movement comes here.
   const start = useRef<number | null>(null);
   const [drag, setDrag] = useState<number | null>(null);
   const touch = {
     onPointerDown(e: PointerEvent) {
+      // On a phone a swipe on the cards opens their detail; the space above them still turns the list.
+      if (narrow && (e.target as Element).closest(`[${DEPTH_AREA}]`)) return;
       if (e.pointerType !== "mouse" && e.isPrimary) start.current = e.clientX;
     },
     onPointerMove(e: PointerEvent) {
@@ -80,6 +86,7 @@ export function ListCarousel({ slides }: { slides: Slide[] }) {
 
   // Trackpads: a sideways swipe turns the page rather than going back in the browser.
   const stageRef = useRef<HTMLDivElement>(null);
+  useDepthSwipe(stageRef);
   const turn = useRef<(step: number) => void>(() => {});
   useEffect(() => {
     turn.current = (step) => go(active + step);
@@ -152,8 +159,13 @@ export function ListCarousel({ slides }: { slides: Slide[] }) {
               style={{ "--place": place, "--drag": `${drag ?? 0}px` } as CSSProperties}
             >
               <div role="tabpanel" id={`list-${s.key}`} aria-labelledby={`tab-${s.key}`} inert={place !== 0}>
-                <p className={styles.blurb}>{s.blurb}</p>
-                <div className={styles.cards}>{s.cards}</div>
+                <div className={styles.intro}>
+                  <p className={styles.blurb}>{s.blurb}</p>
+                  <DepthButton />
+                </div>
+                <div className={styles.cards} {...{ [DEPTH_AREA]: "" }}>
+                  {s.cards}
+                </div>
                 {s.more && (
                   <Link href={s.more} scroll={false} className={styles.more}>
                     See more like this

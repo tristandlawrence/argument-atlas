@@ -1,8 +1,7 @@
 import { createAuthClient } from "better-auth/react";
 import { twoFactorClient } from "better-auth/client/plugins";
 import { passkeyClient } from "@better-auth/passkey/client";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
+import { API_URL } from "./apiUrl";
 
 export const authClient = createAuthClient({
   baseURL: API_URL.replace(/\/api$/, "") + "/api/auth",

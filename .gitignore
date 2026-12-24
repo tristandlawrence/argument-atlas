@@ -21,3 +21,6 @@ ds-bundle/
 .design-sync/.cache/
 .design-sync/learnings/
 .design-sync/node_modules
+
+# Local database and settings made by `npm run local`
+.local/

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/authClient";
 import { OAuthButtonRow } from "@/components/OAuthButtonRow";
 import { DemographicFields, NO_DEMOGRAPHICS } from "@/components/DemographicFields";
@@ -12,6 +13,7 @@ import { FormError, ReadOnlyNote } from "../FormNotes";
 import styles from "../AuthForm.module.css";
 
 export default function SignUpPage() {
+  const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,7 +26,7 @@ export default function SignUpPage() {
     e.preventDefault();
     setSubmitting(true);
     setError(null);
-    const { error: signUpError } = await authClient.signUp.email({
+    const { data, error: signUpError } = await authClient.signUp.email({
       name,
       email,
       password,
@@ -37,7 +39,9 @@ export default function SignUpPage() {
       setError(signUpError.message ?? "Something went wrong signing you up.");
       return;
     }
-    setDone(true);
+    // A token means the account is already signed in, with no email to confirm.
+    if (data?.token) router.push("/");
+    else setDone(true);
   }
 
   if (done) {

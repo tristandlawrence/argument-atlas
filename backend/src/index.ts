@@ -33,6 +33,7 @@ app.use((err: { status?: number; message?: string }, _req: express.Request, res:
   res.status(status).json({ error: err.message ?? "Internal server error" });
 });
 
-app.listen(port, () => {
-  console.log(`API listening on http://localhost:${port}`);
-});
+const ready = () => console.log(`API listening on http://localhost:${port}`);
+// Without HOST it listens on every network address; scripts/local.mjs keeps it to this computer.
+if (process.env.HOST) app.listen(port, process.env.HOST, ready);
+else app.listen(port, ready);

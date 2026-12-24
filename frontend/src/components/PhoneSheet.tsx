@@ -27,13 +27,9 @@ export function PhoneSheet({ sides, tiers, onMutated }: { sides: SheetSide[]; ti
   const zoomRef = useRef<SheetZoom | null>(null);
   const tapped = useRef<HTMLElement | null>(null);
   const [stop, setStop] = useState<ZoomStop>(0);
-  const [ratingId, setRatingId] = useState<string | null>(null);
 
   useEffect(() => {
-    const zoom = new SheetZoom(sheetRef.current!, (next) => {
-      setStop(next);
-      setRatingId(null);
-    });
+    const zoom = new SheetZoom(sheetRef.current!, setStop);
     zoomRef.current = zoom;
     return () => zoom.destroy();
   }, []);
@@ -109,7 +105,7 @@ export function PhoneSheet({ sides, tiers, onMutated }: { sides: SheetSide[]; ti
                           {row.contentious && !row.contentious.reviewDue && <span className={styles.live}>Contentious</span>}
                         </button>
                         <div className={styles.big} data-face="--big" inert={stop !== STOP[s.key]}>
-                          <Detail row={row} rating={ratingId === row.connectionId} onRate={() => setRatingId(row.connectionId)} onMutated={onMutated} />
+                          <Detail row={row} onMutated={onMutated} />
                         </div>
                       </div>
                     ))}
@@ -124,10 +120,9 @@ export function PhoneSheet({ sides, tiers, onMutated }: { sides: SheetSide[]; ti
   );
 }
 
-/** The zoomed card: the hover card's two questions, with the rating controls one tap away. */
-function Detail({ row, rating, onRate, onMutated }: { row: ConnectionRow; rating: boolean; onRate: () => void; onMutated: () => void }) {
+/** The zoomed card: the hover card's two bands, laid out for a phone. */
+function Detail({ row, onMutated }: { row: ConnectionRow; onMutated: () => void }) {
   const claim = row.claimItself;
-  const votes = row.strengthDistribution.reduce((n, d) => n + d.count, 0);
   return (
     <>
       <div className={styles.detail}>
@@ -162,29 +157,8 @@ function Detail({ row, rating, onRate, onMutated }: { row: ConnectionRow; rating
             <OwnArguments args={claim.ownArguments} />
           </div>
         )}
-        {!rating && (
-          <div className={styles.block}>
-            <h5 className={styles.label}>How much it does here</h5>
-            {votes > 0 ? (
-              row.strengthDistribution.map((d) => (
-                <div key={d.value} className={styles.weight}>
-                  <span className={styles.weightLabel}>{d.label}</span>
-                  <span className={styles.track}>
-                    <span className={styles.fill} style={{ width: `${d.pct ?? 0}%`, height: d.weight }} />
-                  </span>
-                  <span>{d.count}</span>
-                </div>
-              ))
-            ) : (
-              <p className={styles.quiet}>No votes yet.</p>
-            )}
-            <button type="button" className={styles.rate} onClick={onRate}>
-              Rate how much it does
-            </button>
-          </div>
-        )}
       </div>
-      {rating && <RelationBand row={row} onMutated={onMutated} />}
+      <RelationBand row={row} onMutated={onMutated} />
     </>
   );
 }

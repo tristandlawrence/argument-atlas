@@ -147,6 +147,7 @@ export function RelationBand({ row, onMutated }: { row: ConnectionRow; onMutated
           </div>
         ))}
       </div>
+      {IS_STATIC && <p className={styles.off}>Voting is off on this read-only copy.</p>}
       <div className={styles.challengeRow}>
         <span className={styles.challengeLabel}>Or say it is misplaced:</span>
         <button type="button" className={styles.challengeButton} disabled={IS_STATIC} onClick={() => challenge("NOT_RELEVANT")}>

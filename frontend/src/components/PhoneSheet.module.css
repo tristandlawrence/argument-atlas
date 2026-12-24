@@ -246,38 +246,6 @@
   font-weight: 700;
 }
 
-.weight {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  color: var(--text-2);
-}
-
-.weightLabel {
-  flex: 0 0 76px;
-}
-
-.track {
-  flex: 1;
-}
-
-.fill {
-  display: block;
-  background: var(--hue);
-}
-
-.rate {
-  width: 100%;
-  min-height: 44px;
-  margin-top: 12px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--primary);
-  background: none;
-  border: 1px solid var(--primary);
-}
-
 .live {
   display: block;
   margin-top: 6px;

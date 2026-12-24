@@ -217,3 +217,17 @@
   color: var(--text);
   border-color: var(--text-2);
 }
+
+.off {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
+.voteButton:disabled,
+.challengeButton:disabled {
+  color: var(--text-3);
+  border-color: var(--rule);
+  cursor: not-allowed;
+}

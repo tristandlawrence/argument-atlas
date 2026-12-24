@@ -45,6 +45,8 @@ const useChoice = () =>
     () => false,
   );
 
+const neverChanges = () => () => {};
+
 export function NewsPage({ items }: { items: NewsItem[] }) {
   const sp = useSearchParams();
   const [s, setS] = useState<NewsState>(() => newsFrom(new URLSearchParams(sp)));
@@ -54,7 +56,9 @@ export function NewsPage({ items }: { items: NewsItem[] }) {
   const trigger = useRef<HTMLAnchorElement>(null);
 
   const { data } = useSession();
-  const userId = data?.user.id ?? null;
+  // The page is built without a reader, and the first render has to match it.
+  const started = useSyncExternalStore(neverChanges, () => true, () => false);
+  const userId = (started && data?.user.id) || null;
   const personal = useChoice() && userId !== null;
   const mine = useSyncExternalStore(
     onVotesChange,

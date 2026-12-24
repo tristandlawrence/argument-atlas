@@ -52,10 +52,18 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
   return out;
 }
 
-export function Markdown({ source, className }: { source: string; className?: string }) {
+export function Markdown({
+  source,
+  className,
+  previewLinks,
+}: {
+  source: string;
+  className?: string;
+  previewLinks?: boolean;
+}) {
   const blocks = source.replace(/\r\n/g, "\n").split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
   return (
-    <div className={`${styles.markdown} ${className ?? ""}`}>
+    <div className={`${styles.markdown} ${className ?? ""}`} data-preview-sources={previewLinks || undefined}>
       {blocks.map((block, bi) => {
         const lines = block.split("\n");
         if (lines.every((l) => /^[-*] /.test(l))) {

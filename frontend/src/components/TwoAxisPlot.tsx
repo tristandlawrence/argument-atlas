@@ -54,6 +54,7 @@ export function TwoAxisPlot({
               <a
                 key={v.id}
                 href={v.url}
+                data-preview-voice={v.id}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.voiceRing}

@@ -146,7 +146,7 @@ const claims: ClaimDef[] = [
     context:
       "Australia is the only G20 country with a legislated ban on nuclear power. The prohibition was inserted into [federal environment law](https://www.legislation.gov.au/C2004A00485/latest/text) and radiation-safety law in 1998 and 1999 as a condition of the Senate passing the bill that created the national radiation regulator ([Wikipedia overview](https://en.wikipedia.org/wiki/Nuclear_power_in_Australia)).\n\nThe question returned in 2024 when the federal opposition proposed government-owned reactors on coal sites. A [House select committee](https://en.wikipedia.org/wiki/Select_Committee_on_Nuclear_Energy) reported in February 2025 that nuclear was too expensive and too slow; the Coalition dissented. After losing the May 2025 election the Coalition dropped public ownership but, in its [September 2026 energy plan](https://www.abc.net.au/news/2026-09-23/coalition-energy-plan-scrap-renewables-climate-laws/107184376), pledged to repeal every legislative prohibition on nuclear and let it compete for the same underwriting as coal, gas and renewables. The new argument for repeal is demand from AI data centres.",
     disagreement:
-      "Almost nobody now argues about safety; the live dispute is timing and purpose. Opponents say nothing nuclear could run before 2040, so it answers none of this decade's price or reliability problems. Supporters say that is an argument to start now, and that data centres give nuclear a customer the grid debate ignores. The Senate would block repeal without Labor or the Greens, and state bans would remain either way.",
+      "Opponents of repeal raise cost, safety and timing. On timing, they say nothing nuclear could run before 2040, so it answers none of this decade's price or reliability problems. Supporters say that is a reason to start now, that lifting a ban commits no one to building, and that data centres are a new customer for nuclear power. The Senate would block repeal without Labor or the Greens, and state bans would remain either way.",
     evidence: [
       {
         type: "Legal text",
@@ -188,7 +188,7 @@ const claims: ClaimDef[] = [
     evidenceStrength: "MODERATE",
     tags: ENERGY,
     context:
-      "This is where the live nuclear debate actually sits. Few participants now argue about safety or waste; the argument is about timing. Supporters of repeal say the timeline is an argument for starting now; opponents say it is an argument that nuclear answers a different question from the one being asked. The facts beneath this claim, each argued separately, are the 2040 estimate, the coal closure schedule and the firming already planned with gas.",
+      "Timing is one of several objections to nuclear power, alongside cost, safety and waste. Supporters of repeal say the timeline is an argument for starting now; opponents say it is an argument that nuclear answers a different question from the one being asked. The facts beneath this claim, each argued separately, are the 2040 estimate, the coal closure schedule and the firming already planned with gas.",
     disagreement:
       "The dates are broadly agreed. The disagreement is whether 'too late for this decade' settles the matter or merely shifts nuclear's role from replacing coal to replacing the gas and first-generation storage that will themselves age out in the 2040s.",
     evidence: [
@@ -344,7 +344,7 @@ const claims: ClaimDef[] = [
     evidenceStrength: "MODERATE",
     tags: ENERGY,
     context:
-      "This is the pivot of the whole nuclear debate: both sides agree the grid needs firm low-emissions capacity, and they divide on whether nuclear could arrive in time to supply it. Most of the arguments about cost and about coal closures draw their force from this one estimate.",
+      "Whether nuclear could arrive in time to supply firm low-emissions power is central to the case for and against repeal. Many of the arguments about cost and about coal closures draw their force from this one estimate.",
     disagreement:
       "Supporters of the estimate point to the sequence of steps and to comparable first builds. Critics argue a determined government using a proven reactor design and existing coal sites could compress the timeline, and that estimates for first-of-a-kind builds are inherently pessimistic.",
     evidence: [
@@ -371,7 +371,7 @@ const claims: ClaimDef[] = [
     context:
       "Australia has operated research reactors since 1958 and has a mature radiation-safety profession. What it has never had is the much larger regulatory, engineering and training apparatus that power reactors require, which in other countries took a decade or more to establish.",
     disagreement:
-      "Nobody disputes the gap. The argument is about how long it takes to close: whether regulatory frameworks can be adopted from the United States or Canada largely as-is, or must be built from first principles.",
+      "The argument is mostly about how long the gap would take to close: whether regulatory frameworks can be adopted from the United States or Canada largely as-is, or must be built from first principles.",
     evidence: [
       {
         type: "Official report",
@@ -489,9 +489,9 @@ const claims: ClaimDef[] = [
     evidenceStrength: "NONE",
     tags: ENERGY,
     context:
-      "Safety is the oldest argument against nuclear power and the one most often made in public, though rarely by energy specialists on either side. It is included here because it is widely held, and so the community's rating of it is informative.",
+      "Safety is one of the oldest arguments against nuclear power. It covers the risk of a rare but severe accident, and who would carry that risk.",
     disagreement:
-      "Opponents of this claim argue that reactor designs, regulation and siting have changed substantially since both accidents, and that per unit of electricity nuclear has a lower death toll than coal or gas. The claim as written does not engage with that comparison.",
+      "Opponents of this claim argue that reactor designs, regulation and siting have changed substantially since both accidents, and that per unit of electricity nuclear has a lower death toll than coal or gas. Supporters answer that averages understate the harm of a single severe accident, including long evacuations and land that cannot be used.",
     evidence: [],
     // Deliberately in the Weak quadrant: widely heard, poorly constructed, few agree once asked.
     votes: { n: 7, agree: 2, well: 1 },
@@ -502,17 +502,22 @@ const claims: ClaimDef[] = [
   // ---------------------------------------------------------------------------
   {
     key: "R-gas",
-    title: "The east-coast gas reservation scheme starting in July 2027 will materially lower domestic gas prices",
-    oneLiner: "Australia has decided to reserve gas for domestic buyers. The question now is whether the scheme, as designed and then softened, will do what it was announced to do.",
-    body: "In May 2026 the federal government announced that Queensland's three LNG export ventures must reserve a share of export volumes for Australian users from July 2027, with contracts signed before 22 December 2025 exempt. In September 2026 the rule was recast around forecast domestic demand rather than a flat share of exports. The government says prices will fall; it will not say by how much.",
+    title: "The east-coast gas reservation scheme starting in January 2028 will materially lower domestic gas prices",
+    oneLiner: "Parliament has passed a law reserving gas for domestic buyers. The question now is whether the scheme will do what it was announced to do.",
+    body: "Parliament passed the scheme on 27 November 2026. From 1 January 2028 the largest LNG exporters must offer up to 20 per cent of their export volumes to Australian buyers, guided by a target of about 110 per cent of forecast domestic demand. The minister can reduce an exporter's obligation to protect export contracts signed by 22 December 2025. Western Australia is exempt. The government says prices will fall and has declined to say by how much.",
     type: "OPINION",
     evidenceStrength: "MODERATE",
     tags: [...ENERGY, "ECONOMY"],
     context:
-      "Until 2015 the east-coast market was isolated. The Gladstone export terminals linked domestic prices to Asian ones just as the Bass Strait fields began to decline, and east-coast prices roughly tripled. The competition regulator has run a [standing inquiry](https://www.accc.gov.au/inquiries-and-consultations/gas-inquiry-2017-30) since 2017; governments added an export-control mechanism, a price cap and a code of conduct, but not reservation.\n\nThat changed in 2026. A [Gas Market Review](https://industry.gov.au/news/australian-governments-gas-market-review-recommends-domestic-gas-reservation-policy) recommended reservation; on [7 May 2026](https://www.abc.net.au/news/2026-05-07/east-coast-gas-reservation-policy-announced-to-avert-shortages/106651532) the government announced a 20 per cent reservation of export volumes from July 2027, with pre-December-2025 contracts preserved. Producers split: APLNG and Shell accepted it, Santos opposed it. In September 2026 the rule was softened to reserve about 110 per cent of forecast domestic demand. See the [Wikipedia summary](https://en.wikipedia.org/wiki/Domestic_Gas_Reservation_Scheme_Australia_2027).",
+      "Until 2015 the east-coast market was isolated. The Gladstone export terminals linked domestic prices to Asian ones just as the Bass Strait fields began to decline, and east-coast prices roughly tripled. The competition regulator has run a [standing inquiry](https://www.accc.gov.au/inquiries-and-consultations/gas-inquiry-2017-30) since 2017; governments added an export-control mechanism, a price cap and a code of conduct, but not reservation.\n\nThat changed in 2026. A [Gas Market Review](https://industry.gov.au/news/australian-governments-gas-market-review-recommends-domestic-gas-reservation-policy) recommended reservation; on [7 May 2026](https://www.abc.net.au/news/2026-05-07/east-coast-gas-reservation-policy-announced-to-avert-shortages/106651532) the government announced a 20 per cent reservation of export volumes from July 2027, with pre-December-2025 contracts preserved. Producers split: APLNG and Shell accepted it, Santos opposed it. In September 2026 the rule was softened to reserve about 110 per cent of forecast domestic demand. The [law passed on 27 November](https://www.eutility.com.au/article/gas-reservation-bill-passes-parliament/) with Coalition support, and moved the start to 1 January 2028. See the [Wikipedia summary](https://en.wikipedia.org/wiki/Domestic_Gas_Reservation_Scheme_Australia_2027).",
     disagreement:
-      "Nobody now disputes that reservation is happening. The argument is whether exempting existing contracts and pegging the reserve to forecast demand leaves enough new gas in the scheme to move prices before the 2030s, and whether the Greens' alternative, an export tax, would have done more.",
+      "The government says the scheme will bring prices down. Critics of the design say that protecting existing contracts and pegging the reserve to forecast demand leaves too little new gas to move prices before the 2030s. Producers say it will discourage new supply. The Greens opposed the scheme and want an export tax instead.",
     evidence: [
+      {
+        type: "Journalism",
+        citation: "eutility.com.au, 'Gas reservation bill passes: what changes in 2028', November 2026",
+        url: "https://www.eutility.com.au/article/gas-reservation-bill-passes-parliament/",
+      },
       {
         type: "Journalism",
         citation: "ABC News, 'Gas export restrictions and better domestic prices promised under new east coast reservation policy', 7 May 2026",
@@ -528,10 +533,11 @@ const claims: ClaimDef[] = [
       { label: "2006", text: "Western Australia adopts a domestic reservation policy for new LNG projects." },
       { label: "2015", text: "The first Queensland LNG export cargo leaves Gladstone, linking east-coast gas to Asian prices." },
       { label: "2017", text: "The Australian Domestic Gas Security Mechanism is created. The ACCC's standing gas inquiry begins." },
-      { label: "22 Dec 2025", text: "Cut-off date: export contracts signed before this are later exempted from reservation." },
+      { label: "22 Dec 2025", text: "Cut-off date: export contracts signed by this date can later be protected from the reservation." },
       { label: "7 May 2026", text: "The government announces a 20 per cent reservation of Queensland LNG export volumes from July 2027." },
       { label: "Sep 2026", text: "The rule is softened to reserve about 110 per cent of forecast domestic demand; industry welcomes the change and warns of oversupply." },
-      { label: "Jul 2027", text: "Scheme due to start." },
+      { label: "27 Nov 2026", text: "Parliament passes the scheme with Coalition support, with a later start and an exemption for Western Australia." },
+      { label: "1 Jan 2028", text: "The obligation to supply domestic buyers is due to start." },
     ],
     voices: [
       { title: "Gas export restrictions and better domestic prices promised under new east coast reservation policy", outlet: "ABC News", author: "Jane Norman", url: "https://www.abc.net.au/news/2026-05-07/east-coast-gas-reservation-policy-announced-to-avert-shortages/106651532", kind: "report", stance: "MIXED", votes: { n: 3, agree: 2, well: 3 } },
@@ -546,9 +552,9 @@ const claims: ClaimDef[] = [
   },
   {
     key: "E-grandfathered-contracts",
-    title: "Because export contracts signed before 22 December 2025 are exempt, the scheme reaches too little gas to move prices for years",
+    title: "Protecting export contracts signed by 22 December 2025 leaves the gas scheme too little gas to move prices for years",
     oneLiner: "Most current east-coast production is already contracted; the reserve bites only on new supply.",
-    body: "The announced scheme preserves foundation contracts and any signed before the December 2025 cut-off. Since the three Queensland ventures sold most of their output under long-term contracts years ago, the gas actually subject to reservation is a thin slice of new and uncontracted supply, which critics say is too small to shift the domestic price before the 2030s.",
+    body: "The law lets the minister reduce an exporter's obligation where it would otherwise breach an export contract signed by 22 December 2025. The protection is not automatic, and renewals after that date are not covered. The three Queensland ventures sold most of their output under long-term contracts years ago. Critics say that leaves only a thin slice of new and uncontracted gas, too small to shift the domestic price before the 2030s.",
     type: "OPINION",
     evidenceStrength: "MODERATE",
     tags: ENERGY,
@@ -557,6 +563,11 @@ const claims: ClaimDef[] = [
     disagreement:
       "Supporters of the design say that at the margin even a modest oversupply sets the price, and point to modelling that extra Queensland supply lowers southern prices. Critics say that with Santos the only major venture not already supplying the domestic market, the scheme mostly formalises what two of three producers already do.",
     evidence: [
+      {
+        type: "Think tank / NGO",
+        citation: "Quinn Emanuel, client alert on the Domestic Gas Reservation Bill, 3 November 2026 — how contracts signed by 22 December 2025 are treated",
+        url: "https://www.quinnemanuel.com/the-firm/publications/client-alert-australian-bill-would-limit-lng-exports-what-it-means-for-foreign-investors/",
+      },
       {
         type: "Journalism",
         citation: "ABC News, 7 May 2026 — contracts entered before December 2025 preserved; minister will not say how far prices fall",
@@ -579,7 +590,7 @@ const claims: ClaimDef[] = [
     evidenceStrength: "MODERATE",
     tags: ENERGY,
     context:
-      "The softening is the most recent move in the design fight and the clearest test of whether the scheme binds. Its details were still subject to regulation when this was written.",
+      "The softening is the most recent move in the design fight and the clearest test of whether the scheme binds. The law passed in November 2026 kept a target of about 110 per cent.",
     disagreement:
       "Agreed as a description of the change. Disputed is what it means: a sensible calibration to actual need, or a retreat that leaves the price problem where it was.",
     evidence: [
@@ -818,7 +829,7 @@ const claims: ClaimDef[] = [
     evidenceStrength: "NONE",
     tags: ENERGY,
     context:
-      "This is an economist's argument that is rarely made in public because it accepts the pain of high prices as a feature. It is included because it is well constructed and because the community's response to it is itself informative.",
+      "This argument treats a high price as useful information: it tells producers to supply more and users to switch. It accepts that some users pay more in the meantime.",
     disagreement:
       "Critics answer that the burden of the signal falls on manufacturers and low-income households who cannot electrify quickly, and that transition policy should not be run through the gas bill.",
     evidence: [],
@@ -831,17 +842,22 @@ const claims: ClaimDef[] = [
   // ---------------------------------------------------------------------------
   {
     key: "R-negative-gearing",
-    title: "Parliament should pass the 2026 budget's restriction of negative gearing to newly built homes",
-    oneLiner: "The policy is now a bill before the Senate: negative gearing for new builds only from July 2027, existing investors grandfathered, and a reworked capital gains discount alongside it.",
-    body: "The 12 May 2026 budget restricted negative gearing to newly built residential property for investments made after budget night, with effect from 1 July 2027, and replaced the 50 per cent capital gains discount with an inflation-based discount and a 30 per cent floor. Anyone using the concessions before budget night keeps them. A Senate inquiry took evidence in June 2026.",
+    title: "Negative gearing should stay limited to newly built homes",
+    oneLiner: "The change became law in June 2026. From July 2027 only new builds can be negatively geared, existing investors keep the concession, and the capital gains discount changes too. Should it stay?",
+    body: "The law passed on 25 June 2026. It restricts negative gearing to newly built residential property for investments made after budget night, 12 May 2026, with effect from 1 July 2027. It also replaces the 50 per cent capital gains discount with an inflation-based discount and a 30 per cent floor. Investors who bought before budget night can keep negatively gearing those properties.",
     type: "PROPOSAL",
     evidenceStrength: "STRONG",
     tags: [...HOUSING, "TAX"],
     context:
-      "Australia is unusual in letting rental losses offset wage income without limit. With the capital gains discount introduced in 1999, this made a loss-making rental a tax-effective way to hold an appreciating asset ([Wikipedia](https://en.wikipedia.org/wiki/Negative_gearing_in_Australia)). The concession was quarantined in 1985 and restored in 1987; a new-builds-only policy lost the 2016 and 2019 elections; the prime minister ruled out changes during the 2025 campaign.\n\nIn February 2026 Treasury was [reported to be modelling options](https://www.abc.net.au/news/2026-02-27/labor-not-ruling-out-negative-gearing-changes/106395074). The May budget adopted new-builds-only with grandfathering. Treasury's secretary told the Senate the measures mainly [change who owns housing](https://thenightly.com.au/politics/jenny-wilkinson-says-labor-tax-changes-will-reallocate-housing-as-investors-pull-back-c-22353594) rather than how much is built; the property industry's commissioned modelling forecasts higher rents and fewer homes.",
+      "Australia is unusual in letting rental losses offset wage income without limit. With the capital gains discount introduced in 1999, this made a loss-making rental a tax-effective way to hold an appreciating asset ([Wikipedia](https://en.wikipedia.org/wiki/Negative_gearing_in_Australia)). The concession was quarantined in 1985 and restored in 1987; a new-builds-only policy lost the 2016 and 2019 elections; the prime minister ruled out changes during the 2025 campaign.\n\nIn February 2026 Treasury was [reported to be modelling options](https://www.abc.net.au/news/2026-02-27/labor-not-ruling-out-negative-gearing-changes/106395074). The May budget adopted new-builds-only with grandfathering. Treasury's secretary told the Senate the measures mainly [change who owns housing](https://thenightly.com.au/politics/jenny-wilkinson-says-labor-tax-changes-will-reallocate-housing-as-investors-pull-back-c-22353594) rather than how much is built; the property industry's commissioned modelling forecasts higher rents and fewer homes. The [bill passed](https://www.brokernews.com.au/news/breaking-news/negative-gearing-and-cgt-overhaul-becomes-law-289572.aspx) on 25 June 2026 with Greens support.",
     disagreement:
-      "Economists agree the concession pushes prices up at the margin and that the effect is modest. The live dispute is rents: Treasury puts the rise at under $2 a week, the industry's modelling at about $9. Behind that is a design fight over indefinite grandfathering, which keeps the concession alive for decades on existing stock.",
+      "Supporters say the concession favours investors over first-home buyers; Grattan estimated in 2016 that winding it back alongside the capital gains discount would lower prices by about 2 per cent. Opponents say investors will leave and rents will rise. Treasury puts the rent rise at under $2 a week, the property industry's modelling at about $9. Some reformers also object that existing investors keep the concession indefinitely.",
     evidence: [
+      {
+        type: "Journalism",
+        citation: "Australian Broker, 'Negative gearing and CGT overhaul becomes law', June 2026",
+        url: "https://www.brokernews.com.au/news/breaking-news/negative-gearing-and-cgt-overhaul-becomes-law-289572.aspx",
+      },
       {
         type: "Primary source",
         citation: "Treasury Laws Amendment (Tax Reform No. 1) Bill 2026 — second reading debate, House of Representatives, 3 June 2026",
@@ -867,6 +883,8 @@ const claims: ClaimDef[] = [
       { label: "Feb 2026", text: "Treasury is reported to be modelling a two-property cap and a lower capital gains discount; the government does not rule out change." },
       { label: "12 May 2026", text: "The budget restricts negative gearing to new builds from 1 July 2027 and replaces the 50 per cent CGT discount, grandfathering existing investors." },
       { label: "Jun 2026", text: "The bill is debated in the House and examined by a Senate inquiry; industry modelling and Treasury disagree on rents." },
+      { label: "25 Jun 2026", text: "Parliament passes the bill with Greens support." },
+      { label: "1 Jul 2027", text: "The negative gearing and capital gains changes are due to take effect." },
     ],
     voices: [
       { title: "Labor not ruling out negative gearing changes", outlet: "ABC News", author: "Tom Crowley", url: "https://www.abc.net.au/news/2026-02-27/labor-not-ruling-out-negative-gearing-changes/106395074", kind: "report", stance: "MIXED" },
@@ -1007,15 +1025,15 @@ const claims: ClaimDef[] = [
   {
     key: "H-industry-modelling",
     title: "Modelling commissioned by the property industry forecasts rents about $9 a week higher and roughly 8,700 fewer homes by 2030 under the changes",
-    oneLiner: "The competing estimate, from the groups opposing the bill.",
+    oneLiner: "The competing estimate, from groups that opposed the change.",
     body: "Qaive and Tulipwood Economics, commissioned by Master Builders Australia, the Property Council and the Real Estate Institute, forecast rents about $9 a week higher once the changes take effect, several times Treasury's figure, and about 8,700 fewer dwellings by 2029–30. The same modelling credits the budget's supply measures with far fewer homes than Treasury does.",
     type: "FACT",
     evidenceStrength: "MODERATE",
     tags: [...HOUSING, "TAX"],
     context:
-      "Commissioned by the bill's opponents and rated moderate for that reason. It is the number behind the industry's Senate evidence.",
+      "Commissioned by opponents of the change and rated moderate for that reason. It is the number behind the industry's Senate evidence.",
     disagreement:
-      "Supporters of the bill say the model assumes sold rentals vanish rather than becoming owner-occupied homes; the industry says Treasury assumes frictionless substitution.",
+      "Supporters of the change say the model assumes sold rentals vanish rather than becoming owner-occupied homes; the industry says Treasury assumes frictionless substitution.",
     evidence: [
       {
         type: "Journalism",
@@ -1033,7 +1051,7 @@ const claims: ClaimDef[] = [
   {
     key: "H-grandfathering-timid",
     title: "Grandfathering existing investors indefinitely keeps the concession alive on most of the housing stock for decades",
-    oneLiner: "An argument that the bill is too timid, made from the reform side.",
+    oneLiner: "An argument that the change is too timid, made from the reform side.",
     body: "Because anyone negatively gearing before budget night keeps the concession for as long as they hold the property, the change bites only on future purchases of established homes. A government member in the House debate urged phasing out the deduction on existing properties over seven years instead.",
     type: "OPINION",
     evidenceStrength: "MODERATE",
@@ -1081,7 +1099,7 @@ const claims: ClaimDef[] = [
     evidenceStrength: "NONE",
     tags: HOUSING,
     context:
-      "Foreign buyers are already restricted to new dwellings and pay additional duties and fees. Their share of transactions, as reported by the foreign investment regulator, is small. The claim is nonetheless widely believed, which makes it useful to see how it rates.",
+      "Foreign buyers are already restricted to new dwellings and pay additional duties and fees. The argument is about how much their purchases still add to prices.",
     disagreement:
       "Critics point to the regulator's own figures on the volume of approved foreign purchases and argue they are too small to drive a national market. Supporters argue the official figures understate purchases made through local intermediaries.",
     evidence: [],
@@ -1143,9 +1161,9 @@ const claims: ClaimDef[] = [
     evidenceStrength: "MODERATE",
     tags: ["IMMIGRATION", ...HOUSING],
     context:
-      "Australia sets an annual permanent migration program but does not directly cap [net overseas migration](https://www.abs.gov.au/statistics/people/population/overseas-migration/latest-release), most of which is temporary: students, working-holiday makers and temporary skilled workers. The post-pandemic rebound pushed net migration above 500,000 in 2022–23. At the 2025 election the Coalition pledged to cut it to 160,000; the [May 2026 budget](https://kpmg.com/xx/en/our-insights/gms-flash-alert/2026/flash-alert-2026-124.html) forecasts 295,000 for 2025–26, 245,000 for 2026–27 and 225,000 a year from 2027–28.\n\nThe lever both parties reach for is international students. A [2026 planning level of 295,000](https://theconversation.com/australias-student-caps-will-ease-up-in-2026-but-times-will-still-be-tough-for-international-education-262521) new students applies through visa-processing 'slow lanes' because the Senate rejected legislated caps in 2024; the Coalition proposes 240,000; and from [2 October 2026](https://www.ed.events/post/international-students-australias-intensifying-migration-debate) most student visa applicants may no longer bring partners or children.",
+      "Australia sets an annual permanent migration program but does not directly cap [net overseas migration](https://www.abs.gov.au/statistics/people/population/overseas-migration/latest-release), most of which is temporary: students, working-holiday makers and temporary skilled workers. The post-pandemic rebound pushed net migration above 500,000 in 2022–23. At the 2025 election the Coalition pledged to cut it to 160,000. It [now proposes](https://thenightly.com.au/australia/coalition-immigration-policy-what-angus-taylors-migration-cuts-mean-for-you-c-22975122) 100,000 a year for two years, rising to 160,000 by the fourth. One Nation proposes more departures than arrivals for three years, then a cap of 130,000. The [May 2026 budget](https://kpmg.com/xx/en/our-insights/gms-flash-alert/2026/flash-alert-2026-124.html) forecasts 295,000 for 2025–26, 245,000 for 2026–27 and 225,000 a year from 2027–28.\n\nAll three plans rely on fewer international students or their families. A [2026 planning level of 295,000](https://theconversation.com/australias-student-caps-will-ease-up-in-2026-but-times-will-still-be-tough-for-international-education-262521) new students applies through visa-processing 'slow lanes' because the Senate rejected legislated caps in 2024; the Coalition proposes 240,000; and from [2 October 2026](https://www.ed.events/post/international-students-australias-intensifying-migration-debate) most student visa applicants may no longer bring partners or children.",
     disagreement:
-      "Both sides accept that 2022–23 was exceptional and that housing is the pressure point, and the forecast is already falling towards 225,000. The real dispute is whether the last 25,000 to 65,000 a year should come out of international education, which is the only component large enough to cut, and what that costs.",
+      "Supporters of a cap say lower migration would ease pressure on housing and rents. Opponents say the 2022–23 peak was a rebound that is already passing, and that a cap would cost skills, income and export revenue. The budget forecasts are 25,000 to 45,000 a year above 200,000. People also disagree about who would make up that cut: students, other temporary workers or the permanent program.",
     evidence: [
       {
         type: "Official data",
@@ -1167,6 +1185,7 @@ const claims: ClaimDef[] = [
       { label: "Aug 2025", text: "The 2026 planning level for new international students is set at 295,000, up from 270,000." },
       { label: "May 2026", text: "The budget forecasts net overseas migration of 245,000 in 2026–27 and 225,000 a year from 2027–28." },
       { label: "2 Oct 2026", text: "Student visa changes limit onshore applications and bar most applicants from bringing partners or children." },
+      { label: "Oct 2026", text: "The Coalition proposes net migration of 100,000 a year for two years, rising to 160,000 by year four. One Nation has proposed net-negative migration for three years, then a 130,000 cap." },
     ],
     voices: [
       { title: "Australia's student caps will ease up in 2026, but times will still be tough for international education", outlet: "The Conversation", author: "Andrew Norton, Monash University", url: "https://theconversation.com/australias-student-caps-will-ease-up-in-2026-but-times-will-still-be-tough-for-international-education-262521", kind: "explainer", stance: "MIXED", votes: { n: 3, agree: 2, well: 3 } },
@@ -1226,14 +1245,14 @@ const claims: ClaimDef[] = [
     key: "M-cap-needs-student-cuts",
     title: "Holding net overseas migration below 200,000 would require large cuts to international student numbers",
     oneLiner: "Students are the biggest component of net migration, so a cap of this size is mostly a cap on them.",
-    body: "Permanent skilled and family visas are already capped and make up a minority of net migration. The remainder is dominated by students, with working-holiday makers and temporary skilled workers behind them. Holding the total below 200,000 while keeping the permanent program at current levels leaves international education as the only component large enough to cut.",
+    body: "Permanent skilled and family visas are already capped and make up a minority of net migration. The remainder is dominated by students, with working-holiday makers and temporary skilled workers behind them. Holding the total below 200,000 while keeping the permanent program at current levels would leave most of the cut to fall on international students, the largest temporary group.",
     type: "FACT",
     evidenceStrength: "MODERATE",
     tags: ["IMMIGRATION", "EDUCATION"],
     context:
-      "This is where the migration debate actually turns. Supporters and opponents of a cap largely agree about housing pressure and about the record year; what they are really arguing about is whether cutting student numbers is an acceptable price.",
+      "Students are the largest temporary group, so any cap raises the question of how many fewer would come. That makes this claim central to whether a cap is worth its cost.",
     disagreement:
-      "The arithmetic is broadly accepted. The dispute is whether the cut should fall on students, on some other component, or on the permanent program, and what each choice costs.",
+      "Some say the numbers leave no other way to reach the cap. Others say the cut could fall on other temporary visas or the permanent program, or that more departures would do part of the work.",
     evidence: [
       {
         type: "Official report",
@@ -1319,9 +1338,9 @@ const claims: ClaimDef[] = [
     evidenceStrength: "NONE",
     tags: ["IMMIGRATION", "LABOUR"],
     context:
-      "The claim is widely held and almost never made by economists, who generally find that migrants add demand as well as supply and that the net effect on local employment is small. It is included because it circulates, and the community's rating of it is informative.",
+      "This is a long-standing argument for lower migration. It usually concerns particular industries or lower-paid work rather than the whole economy.",
     disagreement:
-      "The claim treats the number of jobs as fixed. Critics argue that is the error: migrants also spend, start businesses and fill roles that enable other jobs. Whether low-wage local workers are an exception is the one point of genuine dispute.",
+      "Supporters say employers who can recruit overseas have less reason to train and pay local workers. Critics say the number of jobs is not fixed: migrants also spend, start businesses and fill roles that enable other jobs. People also disagree about whether low-wage local workers are affected differently.",
     evidence: [],
     // Deliberately in the Weak quadrant.
     votes: { n: 8, agree: 2, well: 1 },
@@ -1335,9 +1354,9 @@ const claims: ClaimDef[] = [
     evidenceStrength: "NONE",
     tags: ["IMMIGRATION", "GOVERNANCE"],
     context:
-      "Almost everyone in the debate accepts this in principle, which is why it does little to settle the question of what the number should be. It is here because it is often stated as if it did.",
+      "This is an argument about who decides, rather than about what the number should be. It says the size of the intake is a democratic choice, whatever the economic case.",
     disagreement:
-      "The principle is barely contested. The disagreement is whether invoking it adds anything to an argument about a specific cap, which is a question about this connection rather than about the claim.",
+      "Supporters say voters should be able to set a limit and expect governments to meet it. Others say the principle does not tell us which number is right, or that it must be weighed against obligations to families, refugees and people already here.",
     evidence: [],
     votes: { n: 9, agree: 8, well: 5 },
   },
@@ -1446,15 +1465,15 @@ const claims: ClaimDef[] = [
   {
     key: "R-approvals",
     title: "The 2025 overhaul of national environment law will deliver faster approvals without weakening protection",
-    oneLiner: "The reforms have passed. Whether they do both of the things promised is the question as they roll out through 2026.",
-    body: "The Environment Protection Reform Act passed on 28 November 2025 after a Labor–Greens deal, creating a National Environmental Protection Agency, national environmental standards, a streamlined assessment pathway and a ministerial national-interest exemption. Fossil fuel projects are excluded from the fast track and the exemption. The EPA began on 1 July 2026; the faster assessment provisions commence by 1 December 2026.",
+    oneLiner: "The reforms have passed. The last stage took effect on 1 December 2026. Whether they do both of the things promised is the question now.",
+    body: "The Environment Protection Reform Act passed on 28 November 2025 after a Labor–Greens deal, creating a National Environmental Protection Agency, national environmental standards, a streamlined assessment pathway and a ministerial national-interest exemption. Fossil fuel projects are excluded from the fast track and the exemption. The EPA began on 1 July 2026; the final stage, including the faster assessment pathway, took effect on 1 December 2026.",
     type: "OPINION",
     evidenceStrength: "STRONG",
     tags: ["ENVIRONMENT", "ECONOMY"],
     context:
-      "The [Environment Protection and Biodiversity Conservation Act](https://en.wikipedia.org/wiki/Environment_Protection_and_Biodiversity_Conservation_Act_1999) was reviewed twice since 2000 and both reviews, most recently the [2020 Samuel Review](https://epbcactreview.environment.gov.au/), found it slow and failing the environment. A first reform attempt stalled in 2024.\n\nThe second passed in November 2025 with Greens support, in exchange for excluding coal and gas from the streamlined pathway and the national-interest exemption, keeping the water trigger federal, and ending the native-forest logging exemption from July 2027 ([EDO summary](https://www.edo.org.au/2025/11/28/historic-environment-reforms-what-happened-in-parliament-and-what-comes-next/)). A [Senate committee](https://corrs.com.au/insights/epbc-act-reforms-senate-committee-recommendations) reporting in 2026 backed the package but asked for published limits on the national-interest power. Implementation is staged through 2026 ([department page](https://www.dcceew.gov.au/environment/epbc/epbc-act-reform)).",
+      "The [Environment Protection and Biodiversity Conservation Act](https://en.wikipedia.org/wiki/Environment_Protection_and_Biodiversity_Conservation_Act_1999) was reviewed twice since 2000 and both reviews, most recently the [2020 Samuel Review](https://epbcactreview.environment.gov.au/), found it slow and failing the environment. A first reform attempt stalled in 2024.\n\nThe second passed in November 2025 with Greens support, in exchange for excluding coal and gas from the streamlined pathway and the national-interest exemption, keeping the water trigger federal, and ending the native-forest logging exemption from July 2027 ([EDO summary](https://www.edo.org.au/2025/11/28/historic-environment-reforms-what-happened-in-parliament-and-what-comes-next/)). A [Senate committee](https://corrs.com.au/insights/epbc-act-reforms-senate-committee-recommendations) reporting in 2026 backed the package but asked for published limits on the national-interest power. The [final stage](https://www.nortonrosefulbright.com/en-au/insights/publications/2026/12/epbc-act-reforms-the-final-tranche-of-the-reforms-is-now-in-force) took effect on 1 December 2026, with four national standards made and a First Nations engagement standard still being developed.",
     disagreement:
-      "Industry and renewable developers broadly accept the speed gains and argue about detail. Environment groups accept the agency and the standards and dispute one thing above all: that final discretion for high-impact projects still rests with the minister, through the national-interest exemption and direction over the agency. Beneath that sits the practical question readers most want answered, which kinds of projects the faster routes could pass.",
+      "The government and renewable developers say faster decisions and national standards can go together. Environment groups such as the Environmental Defenders Office object that final discretion over high-impact projects still rests with the minister, through the national-interest exemption and direction over the agency. There is also disagreement about which kinds of projects the faster routes could let through.",
     evidence: [
       {
         type: "Official report",
@@ -1475,7 +1494,7 @@ const claims: ClaimDef[] = [
       { label: "20 Feb 2026", text: "First provisions commence, including the national-interest exemption powers." },
       { label: "Apr 2026", text: "A Senate committee backs the package with 14 recommendations, chiefly for published limits on the national-interest power and clearer standards." },
       { label: "1 Jul 2026", text: "The National Environmental Protection Agency and Environment Information Australia are established." },
-      { label: "1 Dec 2026", text: "Streamlined assessment and approval provisions due to commence." },
+      { label: "1 Dec 2026", text: "The final stage takes effect, including the streamlined assessment pathway. Four national environmental standards are in place." },
     ],
     voices: [
       { title: "Historic environment reforms: what happened in parliament and what comes next", outlet: "Environmental Defenders Office", url: "https://www.edo.org.au/2025/11/28/historic-environment-reforms-what-happened-in-parliament-and-what-comes-next/", kind: "explainer", stance: "MIXED", votes: { n: 4, agree: 2, well: 4 } },
@@ -1599,14 +1618,14 @@ const claims: ClaimDef[] = [
   },
   {
     key: "A-exemption-power",
-    title: "Since February 2026 the minister can exempt an action from the Act's protections on national-interest grounds, with no published principles for when the power applies",
+    title: "Since February 2026 the minister can exempt an action from the Act's protections on national-interest grounds, a power that began with no published principles for its use",
     oneLiner: "The exemption commenced before the guardrails the Senate committee asked for.",
     body: "Sections 157H to 157V, commenced on 20 February 2026, let the minister grant, vary or revoke national-interest exemptions from Part 3 of the Act. The Senate committee's main concern was that the power could approve high-impact projects inconsistent with the standards without a genuine national-interest basis; it recommended published principles, factors and thresholds, which had not been issued when the power began.",
     type: "FACT",
     evidenceStrength: "STRONG",
     tags: ["ENVIRONMENT", "GOVERNANCE"],
     context: "The order in which the power and its limits arrived is a large part of why trust in it is low.",
-    disagreement: "Not disputed as fact. The government says guidance is coming; critics say it should have come first.",
+    disagreement: "Not disputed as fact. The government said guidance would follow; critics say it should have come first.",
     evidence: [
       {
         type: "Think tank / NGO",
@@ -1843,7 +1862,7 @@ const claims: ClaimDef[] = [
     key: "A-timeframes-cut",
     title: "The streamlined pathway shortens the statutory assessment-and-approval period from 70 days to 50 or fewer",
     oneLiner: "The speed gain, as quantified in the bills as introduced.",
-    body: "Law-firm analysis of the bills as introduced put the new streamlined pathway's statutory period at 50 days or less against the current 70, alongside removal of duplication with state processes. The provisions commence by 1 December 2026, so the figure is a design claim rather than an observed result.",
+    body: "Law-firm analysis of the bills as introduced put the new streamlined pathway's statutory period at 50 days or less against the current 70, alongside removal of duplication with state processes. The provisions took effect on 1 December 2026, so the figure is a design claim rather than an observed result.",
     type: "FACT",
     evidenceStrength: "MODERATE",
     tags: ["ENVIRONMENT", "ECONOMY"],
@@ -1873,7 +1892,7 @@ const claims: ClaimDef[] = [
     context:
       "Parking minimums date from the mid-twentieth century and were set to keep new buildings from pushing cars onto the street ([Wikipedia: parking mandates](https://en.wikipedia.org/wiki/Parking_mandates)). They are now identified as a large hidden cost of housing: Grattan's May 2026 report [Wasted space](https://grattan.edu.au/report/wasted-space/) estimates they add roughly $70,000 to a two-bedroom apartment in Sydney, $62,000 in Melbourne and up to $137,000 in Perth, and that Australia builds more than a billion dollars of unused off-street parking a year.\n\nSome Australian governments have moved. [Victoria removed minimums](https://www.premier.vic.gov.au/yes-more-homes-and-yes-more-local-infrastructure) near high-frequency public transport in December 2025, and New South Wales' low- and mid-rise housing rules limit councils' ability to refuse projects on parking grounds. Grattan wants states to override council minimums everywhere.",
     disagreement:
-      "Both sides accept that parking is costly and that some residents will own cars regardless. They divide on who should bear the mismatch: the resident who parks on the street, the neighbour who loses a space, or the buyer who pays for a car space they do not use. Grattan's finding that up to 40 per cent of inner-Melbourne street spaces sit empty at night is the newest evidence in that fight, and no organised opposition to removal has yet made a public case.",
+      "Supporters of removal say buyers should not have to pay for spaces they may not use. Opponents worry that residents will own cars anyway and park on the street. The question is who should bear the cost: the resident who parks on the street, the neighbour who loses a space, or the buyer who pays for a car space they do not use. Grattan's finding that up to 40 per cent of inner-Melbourne street spaces sit empty at night is recent evidence for removal. We have not yet found a detailed public case from councils or residents for keeping minimums.",
     evidence: [
       {
         type: "Academic research",
@@ -2160,7 +2179,7 @@ const connections: ConnDef[] = [
   { from: "H-supply-lagged", to: "R-negative-gearing", relation: "CONTRADICTS", strength: "RELEVANT", reason: "If supply is the dominant driver, the concession is a second-order factor and the proposal aims at the wrong target.", votes: [4, 3, 2] },
   { from: "H-middle-income", to: "R-negative-gearing", relation: "CONTRADICTS", strength: "TANGENTIAL", reason: "Who benefits bears on fairness, not on whether the concession adds supply or raises prices.", votes: [1, 3, 4] },
   { from: "H-foreign-buyers", to: "R-negative-gearing", relation: "CONTRADICTS", strength: "TANGENTIAL", reason: "Argues the price problem lies elsewhere; even if true it does not bear on what the concession does.", votes: [3, 3, 3] },
-  { from: "H-grandfathering-timid", to: "R-negative-gearing", relation: "CONTRADICTS", strength: "TANGENTIAL", reason: "Says the bill should go further, not that it should fail; counts against passing it as drafted.", votes: [0, 2, 3] },
+  { from: "H-grandfathering-timid", to: "R-negative-gearing", relation: "CONTRADICTS", strength: "TANGENTIAL", reason: "Says the change should go further, not that it should be reversed; counts against leaving the law as it is.", votes: [0, 2, 3] },
   { from: "H-treasury-rent", to: "H-ng-materially-affordable", relation: "CONTRADICTS", strength: "RELEVANT", reason: "Treasury itself says the measures redistribute ownership rather than change supply or prices much.", votes: [1, 3, 1] },
 
   // --- the affordability claim has evidence against it -------------------------
@@ -2175,8 +2194,8 @@ const connections: ConnDef[] = [
   // --- migration -------------------------------------------------------------
   { from: "H-supply-lagged", to: "R-migration", relation: "SUPPORTS", strength: "DECISIVE", reason: "Housing pressure is the central argument for a cap; without a supply shortfall the case largely dissolves.", votes: [6, 3, 1] },
   { from: "M-nom-double", to: "R-migration", relation: "SUPPORTS", strength: "RELEVANT", reason: "Shows the recent intake was far above the proposed cap, which is the problem the proposal names.", votes: [2, 4, 1] },
-  { from: "M-entitled-to-decide", to: "R-migration", relation: "SUPPORTS", strength: "TANGENTIAL", reason: "Establishes that a cap is legitimate, not that this cap is right; it does little work for the specific number.", votes: [2, 2, 5] },
-  { from: "M-take-jobs", to: "R-migration", relation: "SUPPORTS", strength: "TANGENTIAL", reason: "Widely made, but it does not engage with how labour markets actually absorb migrants.", votes: [1, 2, 4] },
+  { from: "M-entitled-to-decide", to: "R-migration", relation: "SUPPORTS", strength: "TANGENTIAL", reason: "Supports the right to set a cap, without saying what the number should be.", votes: [2, 2, 5] },
+  { from: "M-take-jobs", to: "R-migration", relation: "SUPPORTS", strength: "TANGENTIAL", reason: "If it is true, a cap would leave more jobs for local workers.", votes: [1, 2, 4] },
   { from: "M-catch-up", to: "R-migration", relation: "CONTRADICTS", strength: "RELEVANT", reason: "If the record year corrects itself, a permanent cap is a response to a temporary condition.", votes: [3, 4, 2] },
   { from: "M-cap-needs-student-cuts", to: "R-migration", relation: "CONTRADICTS", strength: "DECISIVE", contentiousAsOf: "2026-11-14", reason: "Names the cost of the proposal; whether it is acceptable is what the debate actually turns on.", votes: [4, 3, 1] },
   { from: "M-shortages", to: "R-migration", relation: "CONTRADICTS", strength: "RELEVANT", reason: "A cap that reached skilled migration would worsen shortages; whether it need reach them is argued below.", votes: [2, 4, 2] },

@@ -21,21 +21,11 @@
 
 .heading[data-of='supports'] {
   grid-column: 2;
+  color: var(--supports-ink);
 }
 
-.heading[data-of='supports'],
-.tab[data-of='supports'] {
-  --side-ink: var(--supports-ink);
-}
-
-.heading[data-of='contradicts'],
-.tab[data-of='contradicts'] {
-  --side-ink: var(--contradicts-ink);
-}
-
-.heading,
-.tab {
-  color: var(--side-ink);
+.heading[data-of='contradicts'] {
+  color: var(--contradicts-ink);
 }
 
 .count {
@@ -74,10 +64,6 @@
   padding-top: 2px;
 }
 
-.tabs {
-  display: none;
-}
-
 .none {
   border-top: 2px solid var(--text);
   padding-top: 16px;
@@ -92,51 +78,7 @@
 }
 
 @media (max-width: 720px) {
-  .headings {
+  .wide {
     display: none;
-  }
-
-  /* Sits under the compact title bar once that has slid in. */
-  .tabs {
-    position: sticky;
-    top: var(--sticky-bar);
-    z-index: 20;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin: 0 -16px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .tab {
-    min-height: 52px;
-    font-size: 16px;
-    font-weight: 700;
-    background: none;
-    border: none;
-    border-bottom: 4px solid transparent;
-  }
-
-  .tab[aria-pressed='true'] {
-    border-bottom-color: var(--side-ink);
-  }
-
-  .hint {
-    margin: 14px 0 0;
-  }
-
-  .sheet[data-side='supports'] .cell[data-of='contradicts'],
-  .sheet[data-side='contradicts'] .cell[data-of='supports'] {
-    display: none;
-  }
-
-  .tier {
-    display: block;
-    padding: 18px 0 6px;
-    border-top: none;
-  }
-
-  .tierHeading {
-    margin-bottom: 10px;
   }
 }

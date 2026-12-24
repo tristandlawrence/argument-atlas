@@ -10,7 +10,7 @@ This is the single source of truth for the product. Sections are marked **(build
 
 **Revision note, 15 November 2026 (second prototype review).** The permanent crux flag becomes a dated **currently contentious** mark, re-checked every 90 days. An argument coverage rubric is added so related arguments are generated across lenses rather than clustering on one mechanism; the environment-law debate is restructured by it. Type and topic badges are differentiated, explain themselves on hover, and open classification pages on click. Rows click through to their claim. The gas export-tax claim is split into proposal and effect.
 
-**Revision note, 24 December 2026 (design review).** The debate page becomes a **weighing sheet**: arguments sit in rows by strength with the two sides facing each other, and they move above the background. The homepage leads with the debates. Phones get a bottom tab bar, one side of the argument at a time, and touch-sized controls. Text has a 12px floor and muted text is darkened to meet contrast, which adds two ink tokens to the palette.
+**Revision note, 24 December 2026 (design review).** The debate page becomes a **weighing sheet**: arguments sit in rows by strength with the two sides facing each other, and they move above the background. The homepage leads with the debates. Phones get a bottom tab bar, both sides of the argument at once with a swipe to zoom in on either, and touch-sized controls. Text has a 12px floor and muted text is darkened to meet contrast, which adds two ink tokens to the palette.
 
 ---
 
@@ -420,7 +420,7 @@ The former "Debates" scope was really "proposals that are contentious", so it be
 - Rated **on the connection, not the claim** — the same claim can be decisive in one debate and tangential in another. The rating is per parent–child pair.
 - Rendered in list rows as a horizontal bar whose **thickness** encodes the value: decisive 7px, relevant 4px (65% opacity), tangential 2px (40% opacity). Bar colour follows the relation.
 - **Weighing sheet** *(shipped)*: on the claim page, arguments sit in rows by strength (decisive, relevant, tangential), supports and contradicts facing each other, with the thickness drawn as each card's top edge. A side with nothing at a strength says so, because the gap is information. A strength neither side uses is left out.
-- On phones the sheet shows one side at a time, chosen by two tabs with counts that stay in view while scrolling. It opens on Supports, or on Contradicts when nothing supports the claim.
+- **On phones both sides show by default**, side by side, with every title in full and no side preferred. Swiping right zooms in on what supports the claim and left on what contradicts it: that side's cards grow into summaries (title, one-line description, type and scores) while the other side folds to its coloured card edges at the screen's edge, still in view and in order. One swipe moves one step, so the way across is always through both sides. Tapping a card or a heading does the same as a swipe, the card under the finger keeps its place on screen, and the movement is skipped when the reader asks for reduced motion.
 - The same 7/4/2px thicknesses are reused for the distribution bars inside the hover card, so the row mark and the chart are one visual language.
 - **No standalone legend.** The explanation lives in the hover card attached to the bar it describes.
 
@@ -465,11 +465,11 @@ Two labelled bands, answering two different questions:
 
 **Rows click through.** Hovering a row previews the claim in the card; clicking the row opens the claim's page. On touch, the first tap expands the inline card, which carries the link. Nobody should have to open the card to reach the claim. Phase 2 adds thresholds: when challenges exceed a share of strength votes the row is flagged and the edit panel prompts a re-parent or flip; challenges then count toward contested status.
 
-**Sheet hint** — one line above the arguments: "Hover or tap an argument to rate how much it does for this claim. Open it to rate the argument itself." Rows themselves stay clean.
+**Sheet hint** — one line above the arguments: "Hover over an argument to rate how much it does for this claim. Open it to rate the argument itself." Phones say how to swipe instead. Rows themselves stay clean.
 
 The two bands must remain visually distinct. Their job is to keep apart "is this claim any good?" and "how much does it do for the claim it's attached to?" — these are independent judgements and the UI must never blur them.
 
-**Mobile** *(build status: `useIsNarrow` fallback shipped)* — hover cards fall back to tap-to-expand inline instead of a floating card on touch/narrow viewports; the weighing sheet shows one side at a time (below). The inline card leaves out the miniature plot and the claim's own arguments, which are one tap away on its page.
+**Mobile** *(build status: `useIsNarrow` fallback shipped)* — hover cards fall back to tap-to-expand inline instead of a floating card on touch/narrow viewports; the weighing sheet has its own swipe layout (see Connection strength), and a zoomed argument opens its card on tap. The inline card leaves out the miniature plot and the claim's own arguments, which are one tap away on its page.
 
 **Accessibility:** everything on hover must also work on keyboard focus and tap.
 

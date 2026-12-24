@@ -136,7 +136,7 @@ export function ConnectionRowList({
   );
 }
 
-function RowMarks({ row }: { row: ConnectionRow }) {
+export function RowMarks({ row }: { row: ConnectionRow }) {
   if (!row.contentious && row.challenges.total === 0) return null;
   return (
     <>

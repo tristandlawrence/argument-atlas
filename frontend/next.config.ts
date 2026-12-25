@@ -13,6 +13,8 @@ const apiOrigin = process.env.API_ORIGIN;
 const allowedDevOrigins = process.env.ALLOWED_DEV_ORIGINS?.split(",").filter(Boolean) ?? [];
 
 const nextConfig: NextConfig = {
+  // Otherwise "next dev" adds upgrade reminders to AGENTS.md, leaving a change to commit.
+  experimental: { agentUpgrade: false },
   ...(isStatic
     ? {
         output: "export",

@@ -1,5 +1,5 @@
 import { betterAuth } from "better-auth";
-import { APIError } from "better-auth/api";
+import { APIError, getOAuthState } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { genericOAuth, twoFactor } from "better-auth/plugins";
 import { passkey } from "@better-auth/passkey";
@@ -57,15 +57,22 @@ export const auth = betterAuth({
     encryptOAuthTokens: true,
     accountLinking: {
       enabled: true,
-      // Someone could put another person's address on a Discord or Microsoft account, so a
-      // matching address alone never opens an account. Its owner links it from the account
-      // page, where they are already signed in, so the address needn't match or be confirmed.
-      disableImplicitLinking: true,
+      // Signing in with a provider joins the account that has the same email, if both sides
+      // have confirmed it: the account here (this setting) and the provider (validateUserInfo).
+      requireLocalEmailVerified: !skipEmailVerification,
+      // Linking from the account page needs neither, because the owner is already signed in.
       allowDifferentEmails: true,
       trustedProviders: OAUTH_PROVIDERS,
     },
   },
   user: {
+    // Someone could put another person's address on a Discord or Microsoft account and get into
+    // theirs here, so an address the provider hasn't confirmed never joins an account by itself.
+    validateUserInfo: async ({ user, source }) => {
+      if (source.action !== "link-account" || user.emailVerified) return;
+      const fromAccountPage = (await getOAuthState())?.link;
+      if (!fromAccountPage) return { error: "account_not_linked" };
+    },
     additionalFields: {
       postcode: { type: "string", required: false },
       state: { type: "string", required: false },

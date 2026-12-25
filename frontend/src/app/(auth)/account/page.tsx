@@ -31,17 +31,14 @@ export default function AccountPage() {
     );
   }
 
-  // Reddit, and sometimes X, share no address, so the account has a made-up one.
-  const noEmail = session.user.email.endsWith(".invalid");
-
   return (
     <main className={formStyles.pageWide}>
       <div className={styles.masthead}>
         <div>
           <h1 className={formStyles.heading}>Your account</h1>
           <p className={styles.identity}>
-            {noEmail ? "No email address" : session.user.email}
-            {!noEmail && !session.user.emailVerified && <span className={formStyles.error}> Email not verified</span>}
+            {session.user.email}
+            {!session.user.emailVerified && <span className={formStyles.error}> Email not verified</span>}
           </p>
         </div>
         <button

@@ -76,7 +76,5 @@ export const OAUTH_PROVIDER_LABELS: Record<string, string> = {
   microsoft: "Microsoft",
   apple: "Apple",
   facebook: "Facebook",
-  twitter: "X (Twitter)",
   discord: "Discord",
-  reddit: "Reddit",
 };

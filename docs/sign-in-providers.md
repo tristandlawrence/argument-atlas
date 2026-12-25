@@ -1,6 +1,6 @@
 # Setting up sign-in providers
 
-The code for all seven providers is in place. A provider is offered once its settings are in `backend/.env` and the API has restarted. No code change is needed.
+The code for all five providers is in place. A provider is offered once its settings are in `backend/.env` and the API has restarted. No code change is needed.
 
 ## Until then
 
@@ -33,9 +33,7 @@ Console rules change. These were checked in December 2026, except where marked.
 | Microsoft | `microsoft` | [Microsoft Entra](https://entra.microsoft.com) | [Needs an Azure account](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app). Choose "Any Entra ID Tenant + Personal Microsoft accounts". Secrets expire, so note the date (not checked) |
 | Apple | `apple` | [Apple Developer](https://developer.apple.com/account/resources/identifiers/list/serviceId) | See below |
 | Facebook | `facebook` | [Meta for Developers](https://developers.facebook.com/apps) | Before the public can use it, switch `email` and `public_profile` to [Advanced Access](https://developers.facebook.com/docs/graph-api/overview/access-levels) and put the app in Live mode. Meta may ask for business verification |
-| X | `twitter` | [X developer console](https://console.x.com) | [Paid per use](https://docs.x.com/x-api/getting-started/pricing), with no free tier listed. Reading a user is $0.01, and each sign-in reads twice. Turn on "Request email from users" (not checked) |
 | Discord | `discord` | [Discord developers](https://discord.com/developers/applications) | Add the callback under OAuth2 (not checked) |
-| Reddit | `reddit` | [Reddit apps](https://www.reddit.com/prefs/apps) | Choose "web app". New apps are [reported to need Reddit's approval](https://www.activepieces.com/blog/reddit-api-access-in-2026-how-to-get-started). Shares no email |
 
 ### Apple
 
@@ -49,7 +47,14 @@ Apple has no fixed secret. The API signs a new one from the key each time, so no
 
 ## How accounts behave
 
-- **Same email, different provider:** signing in never joins an existing account just because the email matches. Someone could put another person's address on a provider account. The person signs in as usual and links the provider from their account page.
-- **Unconfirmed emails:** Microsoft, Facebook and Discord can send one, so the person confirms it by email first.
-- **No email:** Reddit shares none, and X may not. Those accounts get a made-up address that is never emailed or shown. If the person loses that Reddit or X account, they lose this one unless they linked another way in.
+- **Same email:** signing in with a provider joins the account that already has that email, if both sides have confirmed it. If either hasn't, the person signs in as usual and links the provider once from their account page. Otherwise someone could put another person's address on a provider account and get into theirs here.
+- **Unconfirmed emails:** Microsoft, Facebook and Discord can send one, so a new account made that way has to confirm it by email first.
+
+| Provider | Joins by matching email |
+|---|---|
+| Google, Apple | Yes |
+| Discord | Yes, if they confirmed their email with Discord |
+| Microsoft | Only if the token says the email is confirmed. Add the [optional claims](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims-reference) `verified_primary_email` and `verified_secondary_email` to the ID token to allow it. Microsoft's page doesn't say whether personal accounts get them, so test one |
+| Facebook | No, it never says whether an email is confirmed. They link it once |
+
 - **Provider tokens** are encrypted in the database. We use them only to find out who someone is.

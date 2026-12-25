@@ -765,8 +765,8 @@ Real accounts via **Better Auth** (Prisma-adapted, self-hosted) replace the orig
 - Forgotten-password reset by email link
 - App-based 2FA (TOTP: QR enrolment + backup codes), optional, enabled from account settings
 - Passkeys (WebAuthn), any number per account, added from account settings
-- OAuth2: Google, Microsoft, Apple, Facebook, Twitter/X, Discord and Reddit are built and appear, in a fixed order, only once their credentials are configured (see `docs/sign-in-providers.md`). On one computer, a marked test version stands in for each that has none. The email form comes first and the providers follow it, so turning one on does not move the form
-- Account linking is enabled across all methods (email-password counts as a linkable method), so a person can add e.g. Google to an account they first created with a password. It is always done from the account page: signing in with a provider never joins an existing account because the email matches
+- OAuth2: Google, Microsoft, Apple, Facebook and Discord are built and appear, in a fixed order, only once their credentials are configured (see `docs/sign-in-providers.md`). On one computer, a marked test version stands in for each that has none. The email form comes first and the providers follow it, so turning one on does not move the form
+- Account linking is enabled across all methods (email-password counts as a linkable method), so a person can add e.g. Google to an account they first created with a password. Signing in with a provider joins the account with the same email when both sides have confirmed that email. Otherwise the person links it from the account page
 - Sign-up asks for name, email and password; the demographic fields sit folded under "About you (optional)", and the same fields are on the account page
 
 **Demographic fields, collected at sign-up (all optional)** — supersedes the original "age range / region / political orientation" placeholder fields:

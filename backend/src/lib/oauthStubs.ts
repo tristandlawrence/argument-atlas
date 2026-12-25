@@ -17,9 +17,6 @@ function decodePerson(code: string): StubPerson {
   return { email: typeof email === "string" ? email : null, emailVerified: emailVerified === true };
 }
 
-// Better Auth makes up an address of this kind for X and Reddit accounts that come without one.
-const NO_EMAIL_IS_FINE = ["twitter", "reddit"];
-
 export function stubProvider(id: string, requireEmailVerification: boolean): GenericOAuthConfig {
   return {
     providerId: id,
@@ -33,7 +30,7 @@ export function stubProvider(id: string, requireEmailVerification: boolean): Gen
       return {
         id: `stub-${email ?? "no-email"}`,
         name: `Test person (${id})`,
-        email: email ?? (NO_EMAIL_IS_FINE.includes(id) ? `stub@${id}.placeholder.invalid` : undefined),
+        email,
         emailVerified: email !== null && emailVerified,
       };
     },

@@ -12,9 +12,7 @@ const SETTINGS = {
   microsoft: ["MICROSOFT_CLIENT_ID", "MICROSOFT_CLIENT_SECRET"],
   apple: ["APPLE_CLIENT_ID", "APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_PRIVATE_KEY"],
   facebook: ["FACEBOOK_CLIENT_ID", "FACEBOOK_CLIENT_SECRET"],
-  twitter: ["TWITTER_CLIENT_ID", "TWITTER_CLIENT_SECRET"],
   discord: ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET"],
-  reddit: ["REDDIT_CLIENT_ID", "REDDIT_CLIENT_SECRET"],
 } as const;
 
 export type OAuthProvider = keyof typeof SETTINGS;
@@ -34,8 +32,8 @@ export function providerStatus(id: OAuthProvider): "live" | "stub" | "off" {
 
 /**
  * These can hand over an address its owner never confirmed, so it is confirmed
- * by email before the account can be used. Google, Apple and X only give
- * confirmed ones, and Reddit gives none.
+ * by email before the account can be used. Google and Apple only
+ * give confirmed ones.
  */
 export const mustConfirmEmail = (id: OAuthProvider) => !skipEmailVerification && ["microsoft", "facebook", "discord"].includes(id);
 

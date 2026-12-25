@@ -24,13 +24,8 @@ oauthStubRouter.get("/oauth-stub/:provider", (req, res, next) => {
     return res.redirect(back.href);
   }
 
-  // Reddit never shares an address, so a stand-in that did would mislead.
-  const withEmail =
-    provider === "reddit"
-      ? ""
-      : `<label>Email <input name="email" type="email" value="${provider}.person@example.com"></label>
-         <button name="choice" value="confirmed">Continue with this email</button>
-         <button name="choice" value="unconfirmed">Continue, but ${provider} hasn’t confirmed the email</button>`;
+  // Facebook never says an address is confirmed, so a stand-in that did would mislead.
+  const confirmed = provider === "facebook" ? "" : `<button name="choice" value="confirmed">Continue with this email</button>`;
   res.type("html").send(`<!doctype html>
 <html lang="en">
 <meta name="viewport" content="width=device-width">
@@ -44,7 +39,9 @@ oauthStubRouter.get("/oauth-stub/:provider", (req, res, next) => {
 <p>This stands in for ${provider} until its credentials are set. Nothing is sent to ${provider}.</p>
 <form>
   <input type="hidden" name="state" value="${escape(state)}">
-  ${withEmail}
+  <label>Email <input name="email" type="email" value="${provider}.person@example.com"></label>
+  ${confirmed}
+  <button name="choice" value="unconfirmed">Continue, but ${provider} hasn’t confirmed the email</button>
   <button name="choice" value="no-email">Continue without sharing an email</button>
   <button name="choice" value="cancel">Cancel</button>
 </form>

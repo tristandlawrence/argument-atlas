@@ -19,7 +19,7 @@ The design philosophy is closer to Wikipedia than a social network: the argument
 - Next.js 16 (App Router) + React 19
 - TypeScript, CSS Modules with design-token custom properties
 - Prisma ORM with Postgres (`npm run local` starts one for you)
-- Better Auth for authentication (email/password, seven sign-in providers, TOTP, passkeys)
+- Better Auth for authentication (email/password, five sign-in providers, TOTP, passkeys)
 - Standalone Express 5 API
 
 ## Getting started

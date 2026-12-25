@@ -34,5 +34,5 @@ test("a provider is live only with all of its settings", (t) => {
   assert.notEqual(providerStatus("google"), "live");
   process.env.GOOGLE_CLIENT_SECRET = "secret";
   assert.equal(providerStatus("google"), "live");
-  assert.equal(OAUTH_PROVIDERS.length, 7);
+  assert.equal(OAUTH_PROVIDERS.length, 5);
 });

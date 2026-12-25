@@ -89,7 +89,7 @@ export function DemographicUses({ value, onChange, each }: FieldsProps & { each?
     ...[...BASIC, ...MORE].filter((q) => value[q.key]),
     ...SENSITIVE.filter((q) => value[q.key]).map((q) => ({ ...q, sensitive: true })),
   ];
-  return <DataUseFields value={value.dataUses} details={each ? details : []} onChange={(dataUses) => onChange({ ...value, dataUses })} />;
+  return <DataUseFields value={value.dataUses} details={each ? details : undefined} onChange={(dataUses) => onChange({ ...value, dataUses })} />;
 }
 
 /** The rest of what Australian pollsters ask. On the account page only, so that sign-up stays short. */

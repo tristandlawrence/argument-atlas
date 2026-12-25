@@ -91,3 +91,31 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+.access {
+  width: 100%;
+  margin: 8px 0;
+  font-size: 14px;
+  line-height: 1.4;
+  border-collapse: collapse;
+}
+
+.access th,
+.access td {
+  padding: 8px 10px 8px 0;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--rule);
+}
+
+.access thead th {
+  font-weight: 400;
+  color: var(--text-2);
+  border-top: 0;
+}
+
+.access th:last-child,
+.access td:last-child {
+  width: 36%;
+  padding-right: 0;
+}

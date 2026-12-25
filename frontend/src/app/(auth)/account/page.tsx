@@ -10,6 +10,7 @@ import { Field } from "@/components/Field";
 import { PasswordField } from "@/components/PasswordField";
 import { OAUTH_PROVIDER_LABELS } from "@/lib/demographicOptions";
 import { API_URL } from "@/lib/apiUrl";
+import { signInErrorMessage, useSignInError } from "@/lib/signInError";
 import { FormError } from "../FormNotes";
 import formStyles from "../AuthForm.module.css";
 import styles from "./AccountPage.module.css";
@@ -282,7 +283,9 @@ function PasskeySection() {
 
 function LinkedAccountsSection() {
   const [linked, setLinked] = useState<{ id: string; providerId: string }[]>([]);
-  const [enabledProviders, setEnabledProviders] = useState<{ id: string; enabled: boolean }[]>([]);
+  const [enabledProviders, setEnabledProviders] = useState<{ id: string; enabled: boolean; stub?: boolean }[]>([]);
+  const returned = useSignInError();
+  const [failed, setFailed] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -305,14 +308,21 @@ function LinkedAccountsSection() {
         const account = linked.find((a) => a.providerId === provider.id);
         return (
           <div className={styles.row} key={provider.id}>
-            <span className={styles.rowLabel}>{OAUTH_PROVIDER_LABELS[provider.id]}</span>
+            <span className={styles.rowLabel}>
+              {OAUTH_PROVIDER_LABELS[provider.id]}
+              {provider.stub && " (test)"}
+            </span>
             {account ? (
               <button
                 type="button"
                 className={styles.smallButtonDanger}
                 onClick={async () => {
-                  await authClient.unlinkAccount({ accountId: account.id });
-                  window.location.reload();
+                  const { error } = await authClient.unlinkAccount({ accountId: account.id });
+                  if (error) setFailed(signInErrorMessage(error.code));
+                  else {
+                    window.history.replaceState(null, "", "/account"); // Drops any ?error= from before.
+                    window.location.reload();
+                  }
                 }}
               >
                 Unlink
@@ -321,7 +331,11 @@ function LinkedAccountsSection() {
               <button
                 type="button"
                 className={styles.smallButton}
-                onClick={() => authClient.linkSocial({ provider: provider.id as never, callbackURL: `${window.location.origin}/account` })}
+                onClick={async () => {
+                  const here = `${window.location.origin}/account`;
+                  const { error } = await authClient.linkSocial({ provider: provider.id as never, callbackURL: here, errorCallbackURL: here });
+                  setFailed(error ? signInErrorMessage(error.code) : null);
+                }}
               >
                 Link
               </button>
@@ -329,6 +343,7 @@ function LinkedAccountsSection() {
           </div>
         );
       })}
+      <FormError message={failed ?? returned} />
     </Section>
   );
 }

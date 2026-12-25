@@ -8,6 +8,7 @@ import { groupsRouter } from "./routes/groups.ts";
 import { newsRouter } from "./routes/news.ts";
 import { connectionsRouter } from "./routes/connections.ts";
 import { authInfoRouter } from "./routes/authInfo.ts";
+import { oauthStubRouter } from "./routes/oauthStub.ts";
 import { myVotesRouter } from "./routes/myVotes.ts";
 import { areasRouter } from "./routes/areas.ts";
 
@@ -28,6 +29,7 @@ app.use("/api", newsRouter);
 app.use("/api", groupsRouter);
 app.use("/api", connectionsRouter);
 app.use("/api", authInfoRouter);
+app.use("/api", oauthStubRouter);
 app.use("/api", myVotesRouter);
 app.use("/api", areasRouter);
 

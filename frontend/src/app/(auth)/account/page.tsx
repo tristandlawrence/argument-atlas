@@ -140,6 +140,11 @@ function TwoFactorSection() {
       setError(enableError.message ?? "Couldn't start 2FA setup.");
       return;
     }
+    // Authenticator apps are the only second step set up here.
+    if (data.method !== "totp") {
+      setError("Couldn't start 2FA setup.");
+      return;
+    }
     setTotpUri(data.totpURI);
     setBackupCodes(data.backupCodes);
     setQrDataUrl(await QRCode.toDataURL(data.totpURI));
@@ -281,14 +286,14 @@ function PasskeySection() {
 }
 
 function LinkedAccountsSection() {
-  const [linked, setLinked] = useState<string[]>([]);
+  const [linked, setLinked] = useState<{ id: string; providerId: string }[]>([]);
   const [enabledProviders, setEnabledProviders] = useState<{ id: string; enabled: boolean }[]>([]);
 
   useEffect(() => {
     async function load() {
       const result = await authClient.listAccounts();
       const accounts = result.data ?? [];
-      setLinked(accounts.map((a: { providerId: string }) => a.providerId));
+      setLinked(accounts);
     }
     load();
     fetch(`${API_URL}/auth-info/providers`)
@@ -297,22 +302,22 @@ function LinkedAccountsSection() {
   }, []);
 
   // A provider that is not switched on yet is no use to anyone here.
-  const offered = enabledProviders.filter((p) => p.enabled || linked.includes(p.id));
+  const offered = enabledProviders.filter((p) => p.enabled || linked.some((a) => a.providerId === p.id));
   if (offered.length === 0) return null;
 
   return (
     <Section title="Linked accounts" note="Other accounts you can sign in with.">
       {offered.map((provider) => {
-        const isLinked = linked.includes(provider.id);
+        const account = linked.find((a) => a.providerId === provider.id);
         return (
           <div className={styles.row} key={provider.id}>
             <span className={styles.rowLabel}>{OAUTH_PROVIDER_LABELS[provider.id]}</span>
-            {isLinked ? (
+            {account ? (
               <button
                 type="button"
                 className={styles.smallButtonDanger}
                 onClick={async () => {
-                  await authClient.unlinkAccount({ providerId: provider.id });
+                  await authClient.unlinkAccount({ accountId: account.id });
                   window.location.reload();
                 }}
               >

@@ -756,7 +756,7 @@ This is distinct from the separate, not-yet-designed **Argument Lock** concept (
 - **It never shows a guess for a claim that hasn't been rated**, because that would sway the rating. It suggests which claims to rate next without saying what it expects.
 - Signed-out readers and the read-only copy see a made-up example.
 
-## Accounts and sign-in **(build status: shipped, Google + Microsoft live; identity not yet enforced server-side — see Open Items)**
+## Accounts and sign-in **(build status: shipped, sign-in providers built but none has credentials yet; identity not yet enforced server-side — see Open Items)**
 
 Real accounts via **Better Auth** (Prisma-adapted, self-hosted) replace the original NextAuth-credentials-only plan and the anonymous-only model. Any combination of the methods below can be linked to one account.
 
@@ -765,8 +765,8 @@ Real accounts via **Better Auth** (Prisma-adapted, self-hosted) replace the orig
 - Forgotten-password reset by email link
 - App-based 2FA (TOTP: QR enrolment + backup codes), optional, enabled from account settings
 - Passkeys (WebAuthn), any number per account, added from account settings
-- OAuth2: Google and Microsoft are live; Apple, Facebook, Twitter/X, Discord and Reddit are wired in code and appear, in a fixed order, only once their credentials are configured. The email form comes first and the providers follow it, so turning one on does not move the form
-- Account linking is enabled across all methods (email-password counts as a linkable method), so a person can add e.g. Google to an account they first created with a password
+- OAuth2: Google, Microsoft, Apple, Facebook, Twitter/X, Discord and Reddit are built and appear, in a fixed order, only once their credentials are configured (see `docs/sign-in-providers.md`). On one computer, a marked test version stands in for each that has none. The email form comes first and the providers follow it, so turning one on does not move the form
+- Account linking is enabled across all methods (email-password counts as a linkable method), so a person can add e.g. Google to an account they first created with a password. It is always done from the account page: signing in with a provider never joins an existing account because the email matches
 - Sign-up asks for name, email and password; the demographic fields sit folded under "About you (optional)", and the same fields are on the account page
 
 **Demographic fields, collected at sign-up (all optional)** — supersedes the original "age range / region / political orientation" placeholder fields:

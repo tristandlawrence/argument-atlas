@@ -1,4 +1,6 @@
 export async function sendEmail(to: string, subject: string, html: string) {
+  // The made-up address of someone whose sign-in provider shares none.
+  if (to.endsWith(".invalid")) return;
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.log(`\n[email:dev-mode] To: ${to}\nSubject: ${subject}\n${html}\n`);

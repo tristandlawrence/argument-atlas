@@ -1,55 +1,22 @@
-import "dotenv/config";
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { twoFactor } from "better-auth/plugins";
+import { genericOAuth, twoFactor } from "better-auth/plugins";
 import { passkey } from "@better-auth/passkey";
+import { frontendUrl, siteUrl, skipEmailVerification } from "./authEnv.ts";
 import { checkDataUses, SENSITIVE } from "./dataUses.ts";
 import { prisma } from "./prisma.ts";
 import { sendEmail } from "./email.ts";
+import { liveProviders, mustConfirmEmail, OAUTH_PROVIDERS, providerStatus } from "./oauthProviders.ts";
+import { stubProvider } from "./oauthStubs.ts";
 
-const frontendUrl = process.env.FRONTEND_URL ?? "http://localhost:3000";
 // Other addresses the same site is opened at, such as a phone's on the same Wi-Fi.
 const extraOrigins = process.env.EXTRA_ORIGINS?.split(",").filter(Boolean) ?? [];
-// Only for running on one computer, where there is no email to confirm with.
-const skipEmailVerification = process.env.SKIP_EMAIL_VERIFICATION === "true" && process.env.NODE_ENV !== "production";
 
-function envPair(idVar: string, secretVar: string) {
-  const clientId = process.env[idVar];
-  const clientSecret = process.env[secretVar];
-  return clientId && clientSecret ? { clientId, clientSecret } : undefined;
-}
-
-const google = envPair("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET");
-const microsoft = envPair("MICROSOFT_CLIENT_ID", "MICROSOFT_CLIENT_SECRET");
-const facebook = envPair("FACEBOOK_CLIENT_ID", "FACEBOOK_CLIENT_SECRET");
-const twitter = envPair("TWITTER_CLIENT_ID", "TWITTER_CLIENT_SECRET");
-const discord = envPair("DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET");
-const reddit = envPair("REDDIT_CLIENT_ID", "REDDIT_CLIENT_SECRET");
-const apple =
-  process.env.APPLE_CLIENT_ID && process.env.APPLE_TEAM_ID && process.env.APPLE_KEY_ID && process.env.APPLE_PRIVATE_KEY
-    ? {
-        clientId: process.env.APPLE_CLIENT_ID!,
-        teamId: process.env.APPLE_TEAM_ID!,
-        keyId: process.env.APPLE_KEY_ID!,
-        privateKey: process.env.APPLE_PRIVATE_KEY!,
-      }
-    : undefined;
-
-// Every provider we intend to support, in a stable order — used by the
-// frontend to render a full, consistently-ordered list of sign-in options
-// with the not-yet-configured ones shown disabled rather than hidden.
-export const ALL_OAUTH_PROVIDERS = ["google", "microsoft", "apple", "facebook", "twitter", "discord", "reddit"] as const;
-
-export const enabledOAuthProviders = {
-  google: !!google,
-  microsoft: !!microsoft,
-  apple: !!apple,
-  facebook: !!facebook,
-  twitter: !!twitter,
-  discord: !!discord,
-  reddit: !!reddit,
-};
+const socialProviders = liveProviders();
+const stubs = OAUTH_PROVIDERS.filter((id) => providerStatus(id) === "stub").map((id) => stubProvider(id, mustConfirmEmail(id)));
+// Apple sends people back with a form post from its own address.
+const providerOrigins = socialProviders.apple ? ["https://appleid.apple.com"] : [];
 
 /** Refuses a sensitive answer that arrives without consent to it, whatever the page sent. */
 function checkConsent(user: Record<string, unknown>) {
@@ -65,9 +32,9 @@ async function checkDetails(user: Record<string, unknown>) {
 }
 
 export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:4000",
+  baseURL: siteUrl,
   secret: process.env.BETTER_AUTH_SECRET,
-  trustedOrigins: [frontendUrl, ...extraOrigins],
+  trustedOrigins: [frontendUrl, ...extraOrigins, ...providerOrigins],
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: {
     enabled: true,
@@ -82,19 +49,20 @@ export const auth = betterAuth({
     },
     sendOnSignUp: !skipEmailVerification,
   },
-  socialProviders: {
-    ...(google ? { google } : {}),
-    ...(microsoft ? { microsoft } : {}),
-    ...(apple ? { apple } : {}),
-    ...(facebook ? { facebook } : {}),
-    ...(twitter ? { twitter } : {}),
-    ...(discord ? { discord } : {}),
-    ...(reddit ? { reddit } : {}),
-  },
+  socialProviders,
+  // Where a failed sign-in lands if it can't tell which page it started from.
+  onAPIError: { errorURL: `${frontendUrl}/sign-in` },
   account: {
+    // We only use these to find out who someone is, but they'd open their other account if leaked.
+    encryptOAuthTokens: true,
     accountLinking: {
       enabled: true,
-      trustedProviders: ["google", "microsoft", "apple", "facebook", "twitter", "discord", "reddit", "email-password"],
+      // Someone could put another person's address on a Discord or Microsoft account, so a
+      // matching address alone never opens an account. Its owner links it from the account
+      // page, where they are already signed in, so the address needn't match or be confirmed.
+      disableImplicitLinking: true,
+      allowDifferentEmails: true,
+      trustedProviders: OAUTH_PROVIDERS,
     },
   },
   user: {
@@ -134,6 +102,7 @@ export const auth = betterAuth({
     user: { create: { before: checkDetails }, update: { before: checkDetails } },
   },
   plugins: [
+    ...(stubs.length ? [genericOAuth({ config: stubs })] : []),
     twoFactor({ issuer: "Argument Atlas" }),
     passkey({ rpID: process.env.PASSKEY_RP_ID ?? "localhost", rpName: "Argument Atlas" }),
   ],

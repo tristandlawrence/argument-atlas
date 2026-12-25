@@ -19,7 +19,7 @@ The design philosophy is closer to Wikipedia than a social network: the argument
 - Next.js 16 (App Router) + React 19
 - TypeScript, CSS Modules with design-token custom properties
 - Prisma ORM with Postgres (`npm run local` starts one for you)
-- Better Auth for authentication (email/password, Google, Microsoft, TOTP, passkeys)
+- Better Auth for authentication (email/password, seven sign-in providers, TOTP, passkeys)
 - Standalone Express 5 API
 
 ## Getting started
@@ -40,6 +40,7 @@ Then open http://localhost:3000. This installs what it needs, starts a Postgres 
 
 - Your data is in `.local/`, which Git ignores. It is kept when you stop with Ctrl+C.
 - New accounts work straight away, with no email to confirm. Password reset links appear in the terminal.
+- Sign-in providers such as Google show a test version until you add credentials. See [Setting up sign-in providers](docs/sign-in-providers.md).
 - With `local:phone`, anyone on the same Wi-Fi can open and edit your copy while it runs. Use it on a network you trust. Passkeys don't work on the phone, because browsers only allow them on `localhost` or over https.
 - If port 3000 is taken, the next free one is used. The terminal shows the address.
 

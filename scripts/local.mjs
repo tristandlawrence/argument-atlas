@@ -234,6 +234,8 @@ async function main() {
     BETTER_AUTH_SECRET: readNote("secret"),
     // There is no email here, so accounts work as soon as they are made.
     SKIP_EMAIL_VERIFICATION: "true",
+    // Test versions of the sign-in providers without credentials. Never where others on the Wi-Fi could use them.
+    OAUTH_STUBS: phone ? "false" : "true",
   });
   const siteProcess = start("npm", ["run", "--silent", "dev", "--", "-H", phone ? "0.0.0.0" : HERE, "-p", String(sitePort)], FRONTEND, {
     API_ORIGIN: api,

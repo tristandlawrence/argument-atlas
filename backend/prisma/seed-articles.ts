@@ -4,6 +4,26 @@
  * itself, as `newArgument` in the seed files, and shows in the same place.
  */
 export const adds: Record<string, string> = {
+  "https://reneweconomy.com.au/csiro-says-80-pct-renewables-is-best-outcome-if-all-you-care-about-is-cheap-electricity/":
+    "CSIRO says new coal and nuclear plants cannot compete at today's prices for steady power.",
+  "https://www.abc.net.au/news/2026-12-08/renewable-dominant-grid-cheapest-gencost-shows/107462426":
+    "Wind and solar would have to grow 2.6 times by 2050 to reach the cheapest mix.",
+  "https://www.abc.net.au/news/2026-12-02/the-charts-that-tell-the-story-of-falling-house-prices/107448646":
+    "Economists say it is too early to know how much of the price fall comes from tax and how much from interest rates.",
+  "https://www.macrobusiness.com.au/2026/12/australias-rental-market-has-turned/":
+    "More rentals are empty and rents are rising more slowly, despite the tax change.",
+  "https://www.sbs.com.au/news/article/net-overseas-migration-falls/vvq51ekql":
+    "Fewer student visas caused most of the drop, and just over half of people polled want migration cut.",
+  "https://www.datacenterdynamics.com/en/news/new-south-wales-finalizes-rules-requiring-large-data-centers-to-match-demand-with-new-renewables-and-storage/":
+    "Operators must contract new wind, solar and storage, and can't buy certificates from existing projects.",
+  "https://www.premier.vic.gov.au/protecting-communities-labors-high-rise-towers":
+    "The government says councils and residents, not automatic approvals, should decide on tall buildings.",
+  "https://thegoodbuilder.com.au/victoria-plans-to-scrap-activity-centres-what-happens-to-permits-already-in-the-system/":
+    "The government has not said which rules will apply to projects already lodged.",
+  "https://canberradaily.com.au/australia-in-2026-cost-of-living-pressures-political-turmoil-and-the-rise-of-one-nation/":
+    "Every party's muddled migration policy helped One Nation, including its own.",
+  "https://www.crikey.com.au/2026/12/23/nsw-election-2027-one-nation-candidates-policy-polling/":
+    "The party is aiming at regional and outer Sydney seats when New South Wales votes in March.",
   "https://khanlist.com/story/high-density-housing-plans-on-hold-as-activity-centre-plan-53d7990a":
     "The planning minister now decides these applications, but Labor's rules still apply until they are repealed.",
   "https://www.indailysa.com.au/news/just-in/2026/12/17/net-migration-falls-to-lowest-level-since-pandemic":

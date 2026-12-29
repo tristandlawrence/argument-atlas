@@ -16,15 +16,23 @@ const DATA_CENTRES_QA = "https://theconversation.com/data-centres-in-australia-y
 const EDIS = "https://wattclarity.com.au/articles/2026/12/a-plan-to-contain-data-centre-driven-power-price-rises/";
 const NOROOZINEJAD = "https://architectureau.com/articles/australias-backdown-on-data-centres-allows-them-to-use-energy-from-coal-and-gas-heres-what-that-means/";
 const SBS_CABINET = "https://www.sbs.com.au/news/article/australia-wants-more-data-centres-disagreement-over-power-sources/c04rtutv8";
+const SBS_BOOM = "https://www.sbs.com.au/news/article/australias-data-centre-boom-explained/skygplvxm";
+const NSW_RULES = "https://www.datacenterdynamics.com/en/news/new-south-wales-finalizes-rules-requiring-large-data-centers-to-match-demand-with-new-renewables-and-storage/";
+const NSW_RULES_DETAIL = "https://certifiedstrategic.com/insights/nsw-data-centre-rules-renewables-grid-upgrades";
+const AEMC_FACTS = "https://www.aemc.gov.au/sites/default/files/2026-12/FACT%20SHEET%20Data%20Centre%20Reforms%20-%20Dec%202026.pdf";
 const DCA_ASIA = "https://aivy.com.au/news/data-centres-ai-investment-asia/";
 const GLOBAL_VOICES = "https://globalvoices.org/2026/12/08/australias-digital-duty-of-care-laws-censorship-or-safety/";
 const LIGHTHOUSE = "https://lighthouse.mq.edu.au/article/2026/september-2026/australians-opt-out-algorithms-digital-duty-of-care-experts";
+const DUTY_ACT = "https://www.legislation.gov.au/C2026A00117/asmade/2026-12-02/text/original/pdf";
+const DUTY_CLAYTON = "https://www.claytonutz.com/insights/2026/december/safe-by-design-passing-of-australia-s-digital-duty-of-care";
 const TAYLOR_DUTY = "https://www.liberal.org.au/2026/11/25/address-to-the-house-of-representatives-digital-duty-of-care-bill";
 const REBATE_LAW = "https://www.insurancebusinessmag.com/au/news/life-insurance/pensioners-spared-from-health-insurance-rebate-cuts-under-passed-legislation-598990.aspx";
 const REBATE_14_SEP = "https://www.openaustralia.org.au/debates/?id=2026-09-14.111.2&m=826";
 const REBATE_16_SEP = "https://www.openaustralia.org.au/debates/?id=2026-09-16.17.2&m=788";
 const NATIONAL_SENIORS = "https://www.thesenior.com.au/story/9298465/national-seniors-australia-joins-fight-against-health-rebate-cuts/";
 const CENTRES_ON_HOLD = "https://khanlist.com/story/high-density-housing-plans-on-hold-as-activity-centre-plan-53d7990a";
+const VIC_UPPER = "https://www.sbs.com.au/news/article/jess-wilson-victoria-landslide-upper-house-roadblock-christmas-bills-explained/nqhtlflmo";
+const PERMITS = "https://thegoodbuilder.com.au/victoria-plans-to-scrap-activity-centres-what-happens-to-permits-already-in-the-system/";
 const HUNDRED_DAYS = "https://www.thegoodbuilder.com.au/victoria-has-a-new-government-which-building-rules-survive-the-first-100-days/";
 const ELCANO = "https://www.realinstitutoelcano.org/en/analyses/the-2026-us-midterms-a-political-rejection-of-trump-but-not-a-permanent-realignment/";
 const CBS = "https://www.cbsnews.com/live-updates/house-election-results-2026/";
@@ -37,10 +45,14 @@ const ON_CONVERSATION = "https://theconversation.com/one-nation-in-victoria-mana
 const ON_ABC = "https://www.abc.net.au/news/2026-11-29/one-nation-victoria-state-election-performance/107436414";
 const ON_CRIKEY = "https://www.crikey.com.au/2026/12/01/one-nation-victorian-election-2026-results/";
 const ON_NACIONALE = "https://www.nacionale.com/en/articles/why-is-one-nation-so-popular-surge-explained-coalition-voters-migration-victoria-2026";
+const ON_NSW = "https://www.crikey.com.au/2026/12/23/nsw-election-2027-one-nation-candidates-policy-polling/";
+const MORGAN_NSW = "https://www.roymorgan.com/findings/10421-new-south-wales-state-voting-intention-december-2026";
 const ANUPOLL = "https://www.abc.net.au/news/2026-12-14/anupoll-dissatisfaction-grows/107494582";
 const LOWY = "https://www.lowyinstitute.org/publications/2026-lowy-institute-poll/artificial-intelligence-majority-say-risks-outweigh-benefits";
 const TREASURY_AI = "https://theconversation.com/ai-is-set-to-boost-productivity-and-will-have-a-profound-impact-on-the-jobs-market-treasury-290823";
 const HRM_AI = "https://hrmasia.com/australias-ai-job-impact-still-hard-to-find-treasury-report-finds/";
+const DELOITTE_AI = "https://ia.acs.org.au/article/2026/ai-threatens-more-than-a-quarter-of-australian-jobs.html";
+const DELOITTE_BASELINE = "https://www.nacionale.com/en/articles/which-jobs-will-ai-affect-australia-deloitte-147000-fewer-workers-86-occupations";
 const CROAKEY_AI = "https://www.croakey.org/artificial-intelligence-is-a-determinant-of-population-health-australias-policy-is-not-keeping-up/";
 const CHALMERS_AI = "https://ministers.treasury.gov.au/ministers/jim-chalmers-2022/articles/opinion-piece-australia-can-be-big-winner-ai-revolution-if-we";
 const LEIGH_AI = "https://www.miragenews.com/opinion-piece-ai-helping-shape-better-future-1530631/";
@@ -57,13 +69,13 @@ export const newClaims: ClaimDef[] = [
   {
     key: "R-data-centres",
     title: "New data centres should have to fund enough new renewable power to cover their use",
-    oneLiner: "National rules are being written now. A renewables-only version was dropped in August.",
+    oneLiner: "National rules are being written now. New South Wales has already made its own.",
     body: "Data centres use about 3 per cent of the power in the national electricity market. The market operator expects that to reach about 13 per cent by 2035–36. This proposal would make each new centre pay for new wind, solar or other renewable supply that matches what it uses.",
     type: "PROPOSAL",
     evidenceStrength: "MODERATE",
     tags: [...TECH, "ENERGY"],
-    stage: { stage: "DECIDING", note: "Draft national rules were due by the end of 2026, with a law aimed for early 2027.", reviewOn: "2027-03-31" },
-    context: `On 26 August 2026 the national cabinet [agreed on national standards](${SBS_CABINET}) for data centres, but dropped a requirement that new centres run on renewables. Queensland and the Northern Territory had refused to sign up to one. Its [earlier position](${DATA_CENTRES_QA}) was that operators should offset their use with new renewable power. Consultation closed on [9 October 2026](${DCA_ASIA}).`,
+    stage: { stage: "DECIDING", note: "The federal government is aiming for a law in early 2027. New South Wales finalised its own rules in December 2026.", reviewOn: "2027-03-31" },
+    context: `On 26 August 2026 the national cabinet [agreed on national standards](${SBS_CABINET}) for data centres, but dropped a requirement that new centres run on renewables. Queensland and the Northern Territory had refused to sign up to one. Its [earlier position](${DATA_CENTRES_QA}) was that operators should offset their use with new renewable power. A federal proposal in September [went back to that idea](${SBS_BOOM}): large new centres would match all their use with new renewable power. Consultation closed on [9 October 2026](${DCA_ASIA}).\n\nNew South Wales did not wait. In December it [finalised rules](${NSW_RULES}) that make large centres sign contracts for new renewable power and storage. A separate [national proposal](${AEMC_FACTS}) would make operators show that their supply is steady as well as large enough.`,
     disagreement:
       "Supporters say companies that add demand should add supply, or other customers will pay through higher prices and emissions. Opponents say the rule would slow projects down, push investment overseas and rule out gas that could keep the grid steady. A middle position would make operators fund new supply without saying what kind.",
     evidence: [
@@ -73,10 +85,13 @@ export const newClaims: ClaimDef[] = [
       { label: "Mar 2026", text: "The federal government publishes its expectations for data centres, including paying for new power supply." },
       { label: "26 Aug 2026", text: "National cabinet agrees on standards, without the renewables-only requirement." },
       { label: "17 Sep 2026", text: "A federal consultation paper proposes stronger duties for larger centres and none for those under 30 megawatts." },
+      { label: "10 Dec 2026", text: "The body that sets electricity market rules asks for views on making large centres back their use with steady supply. Comments close on 11 February 2027." },
+      { label: "11 Dec 2026", text: "New South Wales finalises rules that make large centres contract new renewable power and storage." },
       { label: "Early 2027", text: "The government aims to pass the law." },
     ],
     positions: [
-      { group: "labor", stance: "MIXED", summary: "Had said operators must bring their own renewable supply. The standards agreed in August do not mention it.", asOf: "2026-08-27", source: "SBS News (AAP)", url: SBS_CABINET },
+      { group: "labor", stance: "SUPPORTS", summary: "Proposed in September that large new centres match all their use with new renewable power. The standards agreed with the states in August did not mention it.", asOf: "2026-12-27", source: "SBS News", url: SBS_BOOM },
+      { group: "nswGov", stance: "SUPPORTS", summary: "Has finalised rules that make large centres contract new renewable power and storage.", asOf: "2026-12-11", source: "Data Center Dynamics", url: NSW_RULES },
       { group: "greens", stance: "SUPPORTS", summary: "Want laws that force operators to use only renewable energy.", asOf: "2026-08-27", source: "Greens", url: "https://greens.org.au/news/media-release/pms-data-centre-backflip-climate-and-energy-disaster" },
       { group: "coalition", stance: "CONTRADICTS", summary: "Called the renewable energy rules unrealistic. Said they could deter investors and raise power bills.", asOf: "2026-08-06", source: "Startup Daily", url: "https://www.startupdaily.net/topic/politics-news-analysis/opposition-calls-labors-ai-data-centres-renewable-energy-rules-unrealistic/" },
       { group: "qldGov", stance: "CONTRADICTS", summary: "Refused to agree to standards that require renewables.", asOf: "2026-08-27", source: "SBS News (AAP)", url: SBS_CABINET },
@@ -85,6 +100,8 @@ export const newClaims: ClaimDef[] = [
       { group: "bca", stance: "CONTRADICTS", summary: "Wants rules that do not favour one technology, with incentives rather than a mandate.", asOf: "2026-05-14", source: "The Australian, via Hancock Energy", url: "https://www.hancockenergy.com.au/business-council-warns-renewable-only-rule-for-data-centres-risks-higher-costs/" },
     ],
     voices: [
+      { title: "The boom powering Australia's digital future — and dividing communities", outlet: "SBS News", author: "Miles Proust", url: SBS_BOOM, kind: "explainer", stance: "MIXED", publishedOn: "2026-12-27", newArgument: "Communities near data centres worry about water and disruption as well as power." },
+      { title: "New South Wales finalizes rules requiring large data centers to match demand with new renewables and storage", outlet: "Data Center Dynamics", author: "Zachary Skidmore", url: NSW_RULES, kind: "news", stance: "MIXED", publishedOn: "2026-12-11" },
       { title: "A plan to contain data centre-driven power price rises", outlet: "WattClarity", author: "Tristan Edis, Green Energy Markets", url: EDIS, kind: "op-ed", stance: "SUPPORTS", publishedOn: "2026-12-17", newArgument: "Operators care more about opening quickly than about power prices, so they will not line up new supply unless they have to.", votes: { n: 5, agree: 4, well: 5, fresh: 4 } },
       { title: "Australia's backdown on data centres allows them to use energy from coal and gas. Here's what that means", outlet: "ArchitectureAU", author: "Ehsan Noroozinejad, Western Sydney University", url: NOROOZINEJAD, kind: "op-ed", stance: "SUPPORTS", publishedOn: "2026-09-07", votes: { n: 3, agree: 2, well: 2, fresh: 1 } },
       { title: "Data centres warn Australia could lose AI investment to Asia", outlet: "aivy.com.au", author: "Monika Tantau", url: DCA_ASIA, kind: "news", stance: "CONTRADICTS", publishedOn: "2026-09-29", votes: { n: 4, agree: 2, well: 3, fresh: 1 } },
@@ -106,6 +123,22 @@ export const newClaims: ClaimDef[] = [
     disagreement: "Some expect demand to run ahead of the forecast. Others warn the boom may slow, which would leave power stations and lines without customers.",
     evidence: [{ type: "Journalism", citation: "Tristan Edis, WattClarity, 17 December 2026 — quoting the market operator's forecast", url: EDIS }],
     votes: { n: 6, agree: 5, well: 5 },
+  },
+  {
+    key: "D-nsw-rules",
+    title: "New South Wales has made rules requiring large data centres to contract new renewable power",
+    oneLiner: "They cover centres of 15 megawatts or more. At least 40 per cent of the power must come from wind.",
+    body: "Large centres must sign contracts of at least ten years for new renewable power equal to what they use each year. They must also contract storage, be able to cut their use when the grid is under strain, and pay for the network upgrades they need. The new supply must be running by the centre's fourth year of operation.",
+    type: "FACT",
+    evidenceStrength: "MODERATE",
+    tags: [...TECH, "ENERGY"],
+    place: "NEW_SOUTH_WALES",
+    context: "The rules were finalised in December 2026 and start in stages. Some still need a regulation or final guidelines before they apply. They cover centres that agreed their grid connection from 3 March 2026.",
+    disagreement: "Supporters say this shows a renewable rule can be written and enforced. Others say it has not been tested, and that it may push projects to states without one.",
+    evidence: [
+      { type: "Journalism", citation: "Zachary Skidmore, Data Center Dynamics, 11 December 2026 — what the rules require", url: NSW_RULES },
+      { type: "Personal / blog", citation: "Certified Strategic, updated 12 December 2026 — which centres are covered and when each rule starts", url: NSW_RULES_DETAIL },
+    ],
   },
   {
     key: "D-others-pay",
@@ -167,19 +200,23 @@ export const newClaims: ClaimDef[] = [
     key: "R-duty-of-care",
     title: "The digital duty of care should stay in law",
     oneLiner: "It makes large online platforms responsible for preventing harms they can foresee. The Coalition has promised to repeal it.",
-    body: "Parliament passed the law in November 2026 with Greens support. Platforms can be fined up to 5 per cent of global revenue, people can sue, and users can opt out of recommendation algorithms. It is due to take effect in late 2027.",
+    body: "Parliament passed the law in November 2026 with Greens support. Platforms can be fined up to 5 per cent of global revenue, people can sue, and users can opt out of recommendation algorithms. The duty takes effect on 2 December 2027.",
     type: "PROPOSAL",
     evidenceStrength: "MODERATE",
     tags: [...TECH, "LAW"],
-    stage: { stage: "DECIDED", note: "The law has passed and is due to take effect in late 2027. The Coalition and One Nation say they would repeal it.", reviewOn: "2027-12-01" },
+    stage: { stage: "DECIDED", note: "The law was signed on 2 December 2026 and the duty starts a year later. The Coalition and One Nation say they would repeal it.", reviewOn: "2027-12-02" },
     context: `The law shifts attention from single posts to how platforms are designed. It [covers](${GLOBAL_VOICES}) risk assessments, protections for people under 18 and a ban on recommended feeds, endless scrolling and likes for people under 16.`,
     disagreement:
       "Supporters compare it to product safety rules for cars or food. Opponents say 'harm' is defined so loosely that platforms will remove lawful speech to be safe. A third group supports the aim but says the law is too weak, because platforms can still build profiles of people who opt out.",
-    evidence: [{ type: "Journalism", citation: "Kevin Rennie, Global Voices, 8 December 2026 — what the law does and responses to it", url: GLOBAL_VOICES }],
+    evidence: [
+      { type: "Legal text", citation: "Online Safety Amendment (Digital Duty of Care) Act 2026 (Cth), No. 117 of 2026 — start dates", url: DUTY_ACT },
+      { type: "Journalism", citation: "Kevin Rennie, Global Voices, 8 December 2026 — what the law does and responses to it", url: GLOBAL_VOICES },
+    ],
     timeline: [
       { label: "Sep 2026", text: "The government releases its bill. The Coalition and One Nation oppose it." },
       { label: "25 Nov 2026", text: "The bill passes after a deal with the Greens that adds a right to sue and larger fines." },
-      { label: "Late 2027", text: "The duty is due to take effect." },
+      { label: "2 Dec 2026", text: "The law is signed. Stronger powers to order content removed start the next day." },
+      { label: "2 Dec 2027", text: "The duty, and the right to sue, take effect." },
     ],
     positions: [
       { group: "labor", stance: "SUPPORTS", summary: "Wrote and passed the law.", asOf: "2026-11-25", source: "Global Voices", url: GLOBAL_VOICES },
@@ -255,8 +292,8 @@ export const newClaims: ClaimDef[] = [
     type: "OPINION",
     evidenceStrength: "WEAK",
     tags: [...TECH, "ECONOMY"],
-    context: "Late changes to the bill [carved out](https://www.sbs.com.au/news/article/greens-strike-deal-with-labor-on-digital-duty-of-care-laws/564pk865q) small businesses and religious organisations. The Opposition says its concerns were not met.",
-    disagreement: "Critics say even the threat of a court case will close small sites. Supporters say the carve-out answers this and that the law is aimed at large platforms.",
+    context: `Late changes were [reported](https://www.sbs.com.au/news/article/greens-strike-deal-with-labor-on-digital-duty-of-care-laws/564pk865q) to leave out small businesses and religious organisations. Lawyers who read the final law say it has [no exemption for small business written into it](${DUTY_CLAYTON}). The minister has promised one for low-risk small businesses, through a separate rule that had not been made in early December 2026.`,
+    disagreement: "Critics say even the threat of a court case will close small sites. Supporters say the promised exemption answers this and that the law is aimed at large platforms.",
     evidence: [{ type: "Primary source", citation: "Angus Taylor, address to the House of Representatives, 25 November 2026", url: TAYLOR_DUTY }],
   },
 
@@ -378,7 +415,7 @@ export const newClaims: ClaimDef[] = [
     tags: ["HOUSING", "LOCAL"],
     place: "VICTORIA",
     stage: { stage: "DECIDING", note: "The new government has promised a law within its first 100 days. Councils no longer have to approve projects in the zones.", reviewOn: "2027-03-08" },
-    context: `The final height maps for 25 centres were set in March 2026. In December 2026 the planning minister [took over decisions](${CENTRES_ON_HOLD}) on at least 50 projects of four storeys or more. Existing permits are not affected.`,
+    context: `The final height maps for 25 centres were set in March 2026. In December 2026 the planning minister [took over decisions](${CENTRES_ON_HOLD}) on at least 50 projects of four storeys or more. Existing permits are not affected.\n\nThe government won a large majority in the lower house but holds [16 of the 40 upper house seats](${VIC_UPPER}). It needs One Nation, the Greens or Labor to pass a law. Those three joined to delay several of its other bills in December 2026. The minister can also [change planning rules without a new law](${PERMITS}).`,
     disagreement:
       "Supporters say established suburbs near trains should take more homes, because most growth has gone to the outskirts. Opponents say the plan overrode councils and allowed buildings out of scale with their streets. Both sides say they want more homes. They disagree about where, and about who decides.",
     evidence: [
@@ -388,7 +425,7 @@ export const newClaims: ClaimDef[] = [
     timeline: [
       { label: "18 Mar 2026", text: "Final height maps are set for the activity centres." },
       { label: "28 Nov 2026", text: "The Coalition wins the state election, having promised to scrap the program." },
-      { label: "19 Dec 2026", text: "The planning minister takes over decisions on at least 50 projects of four storeys or more." },
+      { label: "20 Dec 2026", text: "The government announces that the planning minister will decide projects of four storeys or more in all 60 centres. At least 50 projects are affected." },
       { label: "Early Mar 2027", text: "The government's 100-day target for a law ending the program." },
     ],
     positions: [
@@ -400,6 +437,8 @@ export const newClaims: ClaimDef[] = [
       { group: "bayside", stance: "CONTRADICTS", summary: "Says the plan forced approval of buildings that are too large for their areas.", asOf: "2026-12-19", source: "The Sydney Morning Herald, via KhanList", url: CENTRES_ON_HOLD },
     ],
     voices: [
+      { title: "Protecting communities from Labor's high-rise towers", outlet: "Premier of Victoria", url: "https://www.premier.vic.gov.au/protecting-communities-labors-high-rise-towers", kind: "party", by: "vicCoalition", stance: "CONTRADICTS", publishedOn: "2026-12-20" },
+      { title: "Victoria Plans to Scrap Activity Centres. What Happens to Permits Already in the System?", outlet: "The Good Builder", url: PERMITS, kind: "explainer", stance: "MIXED", publishedOn: "2026-12-02" },
       { title: "High-density housing plans on hold as activity centre plan put on the chopping block", outlet: "The Sydney Morning Herald, via KhanList", url: CENTRES_ON_HOLD, kind: "news", stance: "MIXED", publishedOn: "2026-12-19", votes: { n: 5, agree: 3, well: 4, fresh: 2 } },
       { title: "What the Victorian election actually changes for inner-city apartment owners", outlet: "Dingle Partners", author: "Declan Shaw", url: "https://www.dinglepartners.com.au/victorian-election-2026-inner-city-apartment-owners/", kind: "explainer", stance: "MIXED", publishedOn: "2026-11-16" },
       { title: "Victoria has a new government. Which building rules survive the first 100 days?", outlet: "The Good Builder", url: HUNDRED_DAYS, kind: "explainer", stance: "MIXED", publishedOn: "2026-11-30" },
@@ -586,21 +625,24 @@ export const newClaims: ClaimDef[] = [
     evidenceStrength: "MODERATE",
     tags: POLITICS,
     place: "VICTORIA",
-    stage: { stage: "OPEN", note: "The count is done. New South Wales votes in March 2027, which will test whether the rise lasts.", reviewOn: "2027-03-31" },
-    context: `One Nation won [20.5 per cent of the lower house vote](${VIC_RESULTS}) and the seats of Lara and Eureka, both in areas that used to vote Labor. It ran in every seat for the first time, and several former Liberals had joined it. Labor fell to three seats.`,
+    stage: { stage: "OPEN", note: "The count is done. New South Wales votes on 13 March 2027, which will test whether the rise lasts.", reviewOn: "2027-03-31" },
+    context: `One Nation won [20.5 per cent of the lower house vote](${VIC_RESULTS}) and the seats of Lara and Eureka, both in areas that used to vote Labor. It ran in every seat for the first time, and several former Liberals had joined it. Labor fell to three seats.\n\nNew South Wales is next. December 2026 polls put One Nation between 23 and 27 per cent there, behind Labor. [Roy Morgan](${MORGAN_NSW}) had it at 30 per cent in February. The pollster says the state's Labor government is more popular than the one Victoria voted out.`,
     disagreement:
       "One side points to low trust in politicians, the cost of living and the collapse of Labor's vote. The other points to surveys in which One Nation voters stand out for their views on population and culture, not for money trouble. If the second is right, better services will not win those voters back.",
     evidence: [
       { type: "Official data", citation: "2026 Victorian state election results, compiled by Wikipedia from the electoral commission", url: VIC_RESULTS },
       { type: "Journalism", citation: "Emily Foley and Josh Sunman, The Conversation, 29 November 2026", url: ON_CONVERSATION },
+      { type: "Poll or survey", citation: "Roy Morgan, 11 December 2026 — 2,118 New South Wales voters surveyed by text message", url: MORGAN_NSW },
     ],
     timeline: [
       { label: "2022", text: "One Nation wins 0.2 per cent of the lower house vote and one upper house seat." },
       { label: "Mar 2026", text: "One Nation takes rural seats from the Liberals at the South Australian election." },
       { label: "28 Nov 2026", text: "It wins about 20 per cent in Victoria, two lower house seats and nine in the upper house." },
-      { label: "Mar 2027", text: "New South Wales votes." },
+      { label: "13 Mar 2027", text: "New South Wales votes." },
     ],
     voices: [
+      { title: "Australia in 2026: Cost-of-living pressures, political turmoil and the rise of One Nation", outlet: "Canberra Daily (AAP)", author: "AAP", url: "https://canberradaily.com.au/australia-in-2026-cost-of-living-pressures-political-turmoil-and-the-rise-of-one-nation/", kind: "news", stance: "MIXED", publishedOn: "2026-12-28" },
+      { title: "One Nation has its sights on NSW. Who's on the ballot, and what is the party selling?", outlet: "Crikey", author: "Michael Sainsbury", url: ON_NSW, kind: "news", stance: "MIXED", publishedOn: "2026-12-23" },
       { title: "One Nation in Victoria managed a strong primary vote but few lower house seats to show for it", outlet: "The Conversation", author: "Emily Foley and Josh Sunman", url: ON_CONVERSATION, kind: "explainer", stance: "MIXED", publishedOn: "2026-11-29", votes: { n: 4, agree: 3, well: 4, fresh: 1 } },
       { title: "One Nation support surges in Victoria, as the state turns conservative", outlet: "ABC News", author: "Sian Johnson, Emma D'Agostino and Alex Sinnott", url: ON_ABC, kind: "news", stance: "MIXED", publishedOn: "2026-11-29" },
       { title: "One Nation fared well in Victoria. That may ultimately prove good for the country", outlet: "Crikey", author: "Rachel Withers", url: ON_CRIKEY, kind: "op-ed", stance: "SUPPORTS", publishedOn: "2026-12-01", votes: { n: 4, agree: 3, well: 3, fresh: 2 } },
@@ -717,11 +759,13 @@ export const newClaims: ClaimDef[] = [
       { label: "Nov 2022", text: "ChatGPT is released and brings AI into everyday use." },
       { label: "2024", text: "52 per cent of Australians say the risks of AI outweigh its benefits." },
       { label: "2026", text: "That share reaches 64 per cent. Treasury expects AI to help productivity but finds little effect on jobs so far." },
+      { label: "14 Dec 2026", text: "Deloitte forecasts slower job growth in 86 occupations over five years, and faster growth in others that AI helps." },
     ],
     positions: [
       { group: "labor", stance: "SUPPORTS", summary: "The Treasurer says Australia can be a big winner from AI if it manages the risks.", asOf: "2026-09-01", source: "Treasury", url: "https://ministers.treasury.gov.au/ministers/jim-chalmers-2022/articles/opinion-piece-australia-can-be-big-winner-ai-revolution-if-we" },
     ],
     voices: [
+      { title: "AI threatens more than a quarter of Australian jobs", outlet: "Information Age (Australian Computer Society)", author: "Denham Sadler", url: DELOITTE_AI, kind: "news", stance: "CONTRADICTS", publishedOn: "2026-12-16", newArgument: "People at the start of their careers are losing ground first, before any wider effect shows." },
       { title: "Australia can be big winner from AI revolution, if we get it right", outlet: "Australian Treasury (from The Australian Financial Review)", url: CHALMERS_AI, kind: "party", by: "labor", stance: "SUPPORTS", publishedOn: "2026-09-01", votes: { n: 4, agree: 2, well: 3, fresh: 0 } },
       { title: "AI helping shape a better future", outlet: "Mirage News", author: "Andrew Leigh", url: LEIGH_AI, kind: "party", by: "labor", stance: "SUPPORTS", publishedOn: "2025-09-10", newArgument: "Ageing countries are short of workers, not jobs, so AI fills a gap.", votes: { n: 4, agree: 3, well: 4, fresh: 3 } },
       { title: "Artificial intelligence is a determinant of population health. Australia's policy is not keeping up", outlet: "Croakey", author: "Raffaele F. Ciriello and Kathryn Backholer", url: CROAKEY_AI, kind: "op-ed", stance: "CONTRADICTS", publishedOn: "2026-09-10", newArgument: "AI affects health even outside hospitals, through what people read, buy and confide in.", votes: { n: 5, agree: 4, well: 5, fresh: 4 } },
@@ -764,7 +808,7 @@ export const newClaims: ClaimDef[] = [
     type: "FACT",
     evidenceStrength: "MODERATE",
     tags: ["LABOUR", ...TECH],
-    context: "Few businesses use AI heavily yet, so this is an early reading.",
+    context: "Few businesses use AI heavily yet, so this is an early reading. Deloitte found in December 2026 that jobs for people early in their careers had fallen by about 0.3 per cent a year in the most exposed occupations over three years.",
     disagreement: "Optimists take it as a sign that jobs change more than they vanish. Others say it is too soon to tell, and that young workers may be affected first.",
     evidence: [{ type: "Journalism", citation: "HRM Asia, 23 September 2026 — findings of Treasury and Jobs and Skills Australia", url: HRM_AI }],
     votes: { n: 6, agree: 5, well: 5 },
@@ -781,6 +825,21 @@ export const newClaims: ClaimDef[] = [
     disagreement: "Pessimists say new jobs may not come fast enough. Optimists say most jobs mix tasks AI can do with ones it cannot, so they will be redesigned.",
     evidence: [{ type: "Journalism", citation: "Michelle Grattan, The Conversation, 31 August 2026 — Treasury on exposed occupations", url: TREASURY_AI }],
     votes: { n: 7, agree: 5, well: 5 },
+  },
+  {
+    key: "T-deloitte-forecast",
+    title: "Deloitte forecasts 147,000 fewer workers in the jobs AI disrupts most than there would be without it",
+    oneLiner: "That is the gap after five years, across 86 occupations. It is not a count of people laid off.",
+    body: "Deloitte Access Economics compared two forecasts, one with AI and one without. The 86 occupations employ more than a quarter of workers, and include managers in human resources, engineering and corporate services. It expects about 88,300 more workers in other jobs that AI makes more useful.",
+    type: "FACT",
+    evidenceStrength: "MODERATE",
+    tags: ["LABOUR", ...TECH],
+    context: "This is a forecast, and it depends on how fast businesses take up AI. The report says the overall effect on jobs may be small, because losses in some jobs are partly offset by gains in others.",
+    disagreement: "Some read it as a warning about skilled office work. Others say slower growth is not the same as losing jobs, and that the gains elsewhere matter as much.",
+    evidence: [
+      { type: "Journalism", citation: "Denham Sadler, Information Age, 16 December 2026 — Deloitte Access Economics, Employment Forecasts", url: DELOITTE_AI },
+      { type: "Journalism", citation: "Nacionale, 16 December 2026 — how the 147,000 figure was worked out", url: DELOITTE_BASELINE },
+    ],
   },
   {
     key: "T-misinformation",
@@ -1109,6 +1168,7 @@ export const newConnections: ConnDef[] = [
   { from: "D-others-pay", to: "R-data-centres", relation: "SUPPORTS", strength: "DECISIVE", contentiousAsOf: "2026-12-25", reason: "The case for the rule is that other customers pay if there isn't one.", votes: [4, 2, 1] },
   { from: "D-demand-growth", to: "R-data-centres", relation: "SUPPORTS", strength: "RELEVANT", reason: "Shows the extra demand is large enough to matter.", votes: [2, 3, 0] },
   { from: "D-projects-ready", to: "R-data-centres", relation: "SUPPORTS", strength: "RELEVANT", reason: "Answers the objection that new supply would take too long.", votes: [1, 3, 0] },
+  { from: "D-nsw-rules", to: "R-data-centres", relation: "SUPPORTS", strength: "RELEVANT", reason: "One of the states with the most centres has already adopted the idea, though nobody knows yet how it will work." },
   { from: "D-investment-leaves", to: "R-data-centres", relation: "CONTRADICTS", strength: "DECISIVE", reason: "If the centres go elsewhere, the rule brings neither the investment nor the new power.", votes: [3, 3, 1] },
   { from: "D-technology-neutral", to: "R-data-centres", relation: "CONTRADICTS", strength: "RELEVANT", reason: "Accepts paying for new supply and rejects limiting it to renewables.", votes: [2, 3, 0] },
   { from: "E-data-centres", to: "R-data-centres", relation: "CONTRADICTS", strength: "TANGENTIAL", reason: "If nuclear could supply these centres, a renewables-only rule would shut it out.", votes: [0, 2, 3] },
@@ -1160,6 +1220,7 @@ export const newConnections: ConnDef[] = [
   { from: "T-worker-shortage", to: "R-ai-good", relation: "SUPPORTS", strength: "RELEVANT", reason: "Names a need that AI could meet.", votes: [1, 4, 0] },
   { from: "T-jobs-so-far", to: "R-ai-good", relation: "SUPPORTS", strength: "RELEVANT", reason: "The harm people fear most has not appeared yet.", votes: [1, 4, 1] },
   { from: "T-skilled-jobs", to: "R-ai-good", relation: "CONTRADICTS", strength: "DECISIVE", contentiousAsOf: "2026-12-25", reason: "If displaced workers have nowhere to go, gains elsewhere may not make up for it.", votes: [4, 3, 0] },
+  { from: "T-deloitte-forecast", to: "T-skilled-jobs", relation: "SUPPORTS", strength: "RELEVANT", reason: "Many of the jobs it expects to slow are skilled office jobs." },
   { from: "T-misinformation", to: "R-ai-good", relation: "CONTRADICTS", strength: "RELEVANT", reason: "A harm that is already here.", votes: [2, 4, 0] },
   { from: "T-rules-decide", to: "R-ai-good", relation: "CONTRADICTS", strength: "RELEVANT", reason: "Says good results are possible but not likely by default.", votes: [2, 4, 2] },
   { from: "T-jobs-so-far", to: "T-skilled-jobs", relation: "CONTRADICTS", strength: "RELEVANT", reason: "The predicted losses are not yet in the data." },

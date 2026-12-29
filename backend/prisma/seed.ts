@@ -221,6 +221,7 @@ const originalClaims: ClaimDef[] = [
       { label: "Feb 2025", text: "A House select committee's interim report finds nuclear too expensive and too slow; Coalition members dissent." },
       { label: "May 2025", text: "The Coalition loses the federal election with the nuclear policy on its platform." },
       { label: "Sep 2026", text: "The Coalition's energy plan pledges to repeal all nuclear prohibitions and to underwrite nuclear through the Capacity Investment Scheme, citing data-centre demand." },
+      { label: "8 Dec 2026", text: "CSIRO's draft cost report finds the cheapest power system for 2050 gets about 70 per cent of its power from large-scale renewables. It is open for comment until 4 February 2027." },
     ],
     voices: [
       { title: "Repeal the red tape – switch on the future", outlet: "The Spectator Australia", author: "Fearghus Keogh", url: "https://www.spectator.com.au/2026/09/repeal-the-red-tape-switch-on-the-future/", kind: "op-ed", stance: "SUPPORTS", publishedOn: "2026-09-05" },
@@ -370,14 +371,14 @@ const originalClaims: ClaimDef[] = [
   },
   {
     key: "E-gencost",
-    title: "CSIRO's GenCost report finds firmed renewables the cheapest new-build electricity for Australia and large-scale nuclear the most expensive",
+    title: "CSIRO's GenCost report finds firmed renewables the cheapest new-build electricity for Australia and nuclear among the most expensive",
     oneLiner: "The national science agency's annual cost comparison puts wind and solar with storage and transmission below every other new-build option.",
-    body: "GenCost, produced each year by CSIRO with the market operator, estimates the cost of building and running each generation technology in Australian conditions. Its recent editions find renewables with firming cheaper per megawatt-hour than new coal, gas or nuclear, and put large-scale nuclear at the top of the range because of its capital cost and build time.",
+    body: "GenCost, produced each year by CSIRO with the market operator, estimates the cost of building and running each generation technology in Australian conditions. Its recent editions find renewables with firming cheaper per megawatt-hour than new coal, gas or nuclear. Looking at 2050, the July 2026 report puts small modular reactors at the highest cost, with large-scale nuclear slightly above gas with carbon capture.",
     type: "FACT",
     evidenceStrength: "STRONG",
     tags: ENERGY,
     context:
-      "GenCost is the reference cost study used by the Australian Energy Market Operator in system planning. It has been published annually since 2018 and is revised after public consultation each year. Its nuclear figures have been the most contested part of the report since 2023, and CSIRO has responded by publishing its assumptions and a longer discussion of them.",
+      "GenCost is the reference cost study used by the Australian Energy Market Operator in system planning. It has been published annually since 2018 and is revised after public consultation each year. Its nuclear figures have been the most contested part of the report since 2023, and CSIRO has responded by publishing its assumptions and a longer discussion of them.\n\nThe [draft of the next edition](https://www.csiro.au/en/news/All/News/2026/December/New-GenCost-report-finds-Australias-lowest-cost-2050-electricity-system), released on 8 December 2026, compares whole power systems. It finds the cheapest in 2050 gets about 70 per cent of its power from large wind and solar farms and other large renewables, or about 80 per cent with rooftop solar. Comments close on 4 February 2027.",
     disagreement:
       "Critics accept the report exists and says this, but argue the comparison understates integration costs for renewables and overstates nuclear costs by assuming a first-of-a-kind build. Supporters note that each year's revision has been consulted on and the ranking has not changed.",
     evidence: [
@@ -386,6 +387,15 @@ const originalClaims: ClaimDef[] = [
         citation: "CSIRO and AEMO, GenCost: annual report on the cost of electricity generation technologies in Australia",
         url: "https://www.csiro.au/en/research/technology-space/energy/gencost",
       },
+      {
+        type: "Official report",
+        citation: "CSIRO and AEMO, GenCost 2025–26 final report, July 2026 — cost ranking of nuclear and small modular reactors",
+        url: "https://www.csiro.au/-/media/Energy/GenCost-2025-26-Final/GenCost_2025-26_Final_Report_20260715.pdf",
+      },
+    ],
+    voices: [
+      { title: "CSIRO says 80 pct renewables is best outcome \"if all you care about is cheap electricity\"", outlet: "RenewEconomy", author: "Sophie Vorrath", url: "https://reneweconomy.com.au/csiro-says-80-pct-renewables-is-best-outcome-if-all-you-care-about-is-cheap-electricity/", kind: "news", stance: "SUPPORTS", publishedOn: "2026-12-08" },
+      { title: "Power grid run mostly on renewable energy the cheapest for Australia, CSIRO finds", outlet: "ABC News", author: "Tim Leslie and Nathan Morris", url: "https://www.abc.net.au/news/2026-12-08/renewable-dominant-grid-cheapest-gencost-shows/107462426", kind: "news", stance: "SUPPORTS", publishedOn: "2026-12-08" },
     ],
     votes: { n: 11, agree: 9, well: 10 },
   },
@@ -944,7 +954,7 @@ const originalClaims: ClaimDef[] = [
       { group: "propertyCouncil", stance: "CONTRADICTS", summary: "Says it will shrink investment and the supply of new homes.", asOf: "2026-06-15", source: "Property Council", url: "https://www.propertycouncil.com.au/media-releases/property-council-opening-statement-tax-hikes-will-shrink-investment-confidence-and-new-project-supply" },
     ],
     context:
-      "Australia is unusual in letting rental losses offset wage income without limit. With the capital gains discount introduced in 1999, this made a loss-making rental a tax-effective way to hold an appreciating asset ([Wikipedia](https://en.wikipedia.org/wiki/Negative_gearing_in_Australia)). The concession was quarantined in 1985 and restored in 1987; a new-builds-only policy lost the 2016 and 2019 elections; the prime minister ruled out changes during the 2025 campaign.\n\nIn February 2026 Treasury was [reported to be modelling options](https://www.abc.net.au/news/2026-02-27/labor-not-ruling-out-negative-gearing-changes/106395074). The May budget adopted new-builds-only with grandfathering. Treasury's secretary told the Senate the measures mainly [change who owns housing](https://thenightly.com.au/politics/jenny-wilkinson-says-labor-tax-changes-will-reallocate-housing-as-investors-pull-back-c-22353594) rather than how much is built; the property industry's commissioned modelling forecasts higher rents and fewer homes. The [bill passed](https://www.brokernews.com.au/news/breaking-news/negative-gearing-and-cgt-overhaul-becomes-law-289572.aspx) on 25 June 2026 with Greens support.",
+      "Australia is unusual in letting rental losses offset wage income without limit. With the capital gains discount introduced in 1999, this made a loss-making rental a tax-effective way to hold an appreciating asset ([Wikipedia](https://en.wikipedia.org/wiki/Negative_gearing_in_Australia)). The concession was quarantined in 1985 and restored in 1987; a new-builds-only policy lost the 2016 and 2019 elections; the prime minister ruled out changes during the 2025 campaign.\n\nIn February 2026 Treasury was [reported to be modelling options](https://www.abc.net.au/news/2026-02-27/labor-not-ruling-out-negative-gearing-changes/106395074). The May budget adopted new-builds-only with grandfathering. Treasury's secretary told the Senate the measures mainly [change who owns housing](https://thenightly.com.au/politics/jenny-wilkinson-says-labor-tax-changes-will-reallocate-housing-as-investors-pull-back-c-22353594) rather than how much is built; the property industry's commissioned modelling forecasts higher rents and fewer homes. The [bill passed](https://www.brokernews.com.au/news/breaking-news/negative-gearing-and-cgt-overhaul-becomes-law-289572.aspx) on 25 June 2026 with Greens support.\n\nThe market has turned since the budget. The government's [December 2026 update](https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf) says house prices have fallen 8.5 per cent from their peak earlier in the year. The Reserve Bank raised interest rates five times in the same year, and most economists say it is [too early to separate the two effects](https://www.abc.net.au/news/2026-12-02/the-charts-that-tell-the-story-of-falling-house-prices/107448646).",
     disagreement:
       "Supporters say the concession favours investors over first-home buyers; Grattan estimated in 2016 that winding it back alongside the capital gains discount would lower prices by about 2 per cent. Opponents say investors will leave and rents will rise. Treasury puts the rent rise at under $2 a week, the property industry's modelling at about $9. Some reformers also object that existing investors keep the concession indefinitely.",
     evidence: [
@@ -979,9 +989,12 @@ const originalClaims: ClaimDef[] = [
       { label: "12 May 2026", text: "The budget restricts negative gearing to new builds from 1 July 2027 and replaces the 50 per cent CGT discount, grandfathering existing investors." },
       { label: "Jun 2026", text: "The bill is debated in the House and examined by a Senate inquiry; industry modelling and Treasury disagree on rents." },
       { label: "25 Jun 2026", text: "Parliament passes the bill with Greens support." },
+      { label: "Dec 2026", text: "House prices are 8.5 per cent below their peak earlier in the year. New loans to investors fell by almost a third in the September quarter." },
       { label: "1 Jul 2027", text: "The negative gearing and capital gains changes are due to take effect." },
     ],
     voices: [
+      { title: "The charts that tell the story of a 40-year record drop in house prices", outlet: "ABC News", author: "Tom Crowley and Madi Chwasta", url: "https://www.abc.net.au/news/2026-12-02/the-charts-that-tell-the-story-of-falling-house-prices/107448646", kind: "explainer", stance: "MIXED", publishedOn: "2026-12-02" },
+      { title: "Voters back what economists know: Chalmers' tax changes are working", outlet: "The New Daily", author: "Matt Grudnoff", url: "https://www.thenewdaily.com.au/federal-budget/2026/12/10/voters-support-house-price-fall", kind: "op-ed", stance: "SUPPORTS", publishedOn: "2026-12-10", newArgument: "Most people want house prices to fall, so a fall is the policy working and not a cost of it." },
       { title: "Negative gearing tax breaks could finally be tightened in the May budget. What options are on the table?", outlet: "The Conversation", author: "Rachel Ong ViforJ", url: "https://theconversation.com/negative-gearing-tax-breaks-could-finally-be-tightened-in-the-may-budget-what-options-are-on-the-table-281020", kind: "explainer", stance: "SUPPORTS", publishedOn: "2026-04-27" },
       { title: "Negative gearing reforms expose a new housing trap", outlet: "Independent Australia", author: "Ha Nguyen", url: "https://independentaustralia.net/politics/politics-display/negative-gearing-reforms-expose-a-new-housing-trap,21392", kind: "op-ed", stance: "MIXED", publishedOn: "2026-08-06", newArgument: "Letting existing investors keep the concession gives them a reason never to sell.", votes: { n: 4, agree: 3, well: 3, fresh: 3 } },
       { title: "Labor not ruling out negative gearing changes", outlet: "ABC News", author: "Tom Crowley", url: "https://www.abc.net.au/news/2026-02-27/labor-not-ruling-out-negative-gearing-changes/106395074", kind: "report", stance: "MIXED", publishedOn: "2026-02-27" },
@@ -1025,7 +1038,7 @@ const originalClaims: ClaimDef[] = [
     evidenceStrength: "MODERATE",
     tags: HOUSING,
     context:
-      "This is the claim most proponents actually care about. It is separated here from the proposal itself because one can support the proposal on fairness grounds while accepting the price effect would be small.",
+      "This is the claim most proponents actually care about. It is separated here from the proposal itself because one can support the proposal on fairness grounds while accepting the price effect would be small. Prices have fallen since the May 2026 budget by much more than Treasury or Grattan predicted, but interest rates rose five times in the same year.",
     disagreement:
       "The best available modelling finds a price effect of a few per cent. Whether that is 'material' is partly a judgement, and partly depends on whether one counts the effect on who buys rather than just on price.",
     evidence: [
@@ -1067,11 +1080,59 @@ const originalClaims: ClaimDef[] = [
     evidenceStrength: "NONE",
     tags: HOUSING,
     context:
-      "This was the central argument of the campaigns against reform in 2016 and 2019, and the main reason governments have not touched the concession since 1987.",
+      "This was the central argument of the campaigns against reform in 2016 and 2019, and the main reason governments left the concession alone from 1987 until 2026. The new law starts on 1 July 2027, so what has happened to rents so far is an early sign and not a test.",
     disagreement:
       "Reform advocates answer that a home sold by an investor is usually bought by an owner-occupier who was renting, so the rental stock and the number of renters fall together. The empirical record from 1985–87 is read differently by each side.",
     evidence: [],
     votes: { n: 9, agree: 4, well: 5 },
+  },
+  {
+    key: "H-investor-loans-fell",
+    title: "New loans to property investors fell by almost a third in the September 2026 quarter",
+    oneLiner: "It was the largest quarterly fall on record. Loans to first-home buyers fell much less.",
+    body: "The number of new loans to investors fell 30.6 per cent, to 35,301. Loans to first-home buyers fell 8.6 per cent, and their share of new loans rose to 23.7 per cent, from 20.4 per cent at the end of 2025.",
+    type: "FACT",
+    evidenceStrength: "MODERATE",
+    tags: [...HOUSING, "TAX"],
+    context: `The Reserve Bank governor said the tax changes were [part of the reason](https://khanlist.com/story/investor-activity-through-the-floor-says-bullock-a460f3cb). Interest rates also rose five times in 2026.`,
+    disagreement: "Nobody disputes the fall. Supporters of the tax change say it leaves more homes for people who will live in them. Opponents say fewer investors will mean fewer homes to rent.",
+    evidence: [
+      { type: "Journalism", citation: "Mina Martin, Australian Broker, 25 November 2026 — Australian Bureau of Statistics lending figures", url: "https://www.brokernews.com.au/news/breaking-news/firsthome-buyer-share-climbs-to-23-7-as-investors-retreat-290375.aspx" },
+      { type: "Primary source", citation: "Cotality, Monthly Housing Chart Pack, December 2026 — value of investor lending, down 32.3 per cent", url: "https://www.cotality.com/au/insights/articles/monthly-housing-chart-pack-december-2026" },
+    ],
+  },
+  {
+    key: "H-rent-growth-slowed",
+    title: "Rents have grown more slowly since the negative gearing change was passed",
+    oneLiner: "Annual growth went from about 6 per cent in mid-2026 to 4.7 per cent in November.",
+    body: "Cotality's figures show rents rose 4.7 per cent in the year to November 2026, down from 6 per cent in the middle of the year. SQM Research counted 1.6 per cent of rentals as vacant in November, the highest since December 2021.",
+    type: "FACT",
+    evidenceStrength: "MODERATE",
+    tags: HOUSING,
+    context: "The change does not start until 1 July 2027, and people who already owned a rental keep the concession. Population growth also slowed over the same months, which reduces demand for rentals.",
+    disagreement: "Supporters of the change say the predicted jump in rents has not come. Opponents say it is too early, because fewer investors buying now means fewer rentals later.",
+    evidence: [
+      { type: "Primary source", citation: "Cotality, Monthly Housing Chart Pack, December 2026 — national rents", url: "https://www.cotality.com/au/insights/articles/monthly-housing-chart-pack-december-2026" },
+      { type: "Journalism", citation: "Landlord Weekly, 20 December 2026 — SQM Research vacancy rates for November", url: "https://www.landlordweekly.com/articles/rental-vacancy-rate-1-6-percent-november-2026" },
+    ],
+    voices: [
+      { title: "Australia's rental market has turned", outlet: "MacroBusiness", author: "Leith van Onselen", url: "https://www.macrobusiness.com.au/2026/12/australias-rental-market-has-turned/", kind: "op-ed", stance: "SUPPORTS", publishedOn: "2026-12-23" },
+    ],
+  },
+  {
+    key: "H-rates-not-tax",
+    title: "Interest rate rises did more than the tax change to bring house prices down in 2026",
+    oneLiner: "The Reserve Bank raised rates five times that year. The government says this was the main cause.",
+    body: "Higher rates cut how much every buyer can borrow, not only investors. The Treasurer says prices began to fall before the budget was announced. Treasury expected the tax change to slow price growth by about 2 per cent over a few years, much less than the fall that followed.",
+    type: "OPINION",
+    evidenceStrength: "MODERATE",
+    tags: [...HOUSING, "ECONOMY"],
+    context: "The cash rate reached 4.85 per cent in November 2026, the highest since 2008. The governor has said both the budget and the bank's decisions played a part.",
+    disagreement: "The government and some economists point to rates. Others say the record fall in lending to investors shows the tax change did much of the work. Most economists say it is too early to tell.",
+    evidence: [
+      { type: "Journalism", citation: "Tom Crowley and Madi Chwasta, ABC News, 2 December 2026 — causes given by the government, economists and the Reserve Bank", url: "https://www.abc.net.au/news/2026-12-02/the-charts-that-tell-the-story-of-falling-house-prices/107448646" },
+      { type: "Journalism", citation: "The Sydney Morning Herald, via KhanList, 4 December 2026 — statements by Jim Chalmers", url: "https://khanlist.com/story/we-want-to-make-it-easier-chalmers-stands-by-budget-changes-08c2ea00" },
+    ],
   },
   {
     key: "H-quarantine-1985",
@@ -1271,7 +1332,7 @@ const originalClaims: ClaimDef[] = [
       { group: "greens", stance: "CONTRADICTS", summary: "Does not propose a cut. Would raise the humanitarian intake to 50,000 a year.", asOf: "2026-06-19", source: "SBS News", url: "https://www.sbs.com.au/news/article/migration-policy-labor-coalition-greens-one-nation/7dsd8r7y9" },
     ],
     context:
-      "Australia sets an annual permanent migration program but does not directly cap [net overseas migration](https://www.abs.gov.au/statistics/people/population/overseas-migration/latest-release), most of which is temporary: students, working-holiday makers and temporary skilled workers. The post-pandemic rebound pushed net migration above 500,000 in 2022–23. At the 2025 election the Coalition pledged to cut it to 160,000. It [now proposes](https://thenightly.com.au/australia/coalition-immigration-policy-what-angus-taylors-migration-cuts-mean-for-you-c-22975122) 100,000 a year for two years, rising to 160,000 by the fourth. One Nation proposes more departures than arrivals for three years, then a cap of 130,000. The [May 2026 budget](https://kpmg.com/xx/en/our-insights/gms-flash-alert/2026/flash-alert-2026-124.html) forecasts 295,000 for 2025–26, 245,000 for 2026–27 and 225,000 a year from 2027–28.\n\nAll three plans rely on fewer international students or their families. A [2026 planning level of 295,000](https://theconversation.com/australias-student-caps-will-ease-up-in-2026-but-times-will-still-be-tough-for-international-education-262521) new students applies through visa-processing 'slow lanes' because the Senate rejected legislated caps in 2024; the Coalition proposes 240,000; and from [2 October 2026](https://www.ed.events/post/international-students-australias-intensifying-migration-debate) most student visa applicants may no longer bring partners or children.",
+      "Australia sets an annual permanent migration program but does not directly cap [net overseas migration](https://www.abs.gov.au/statistics/people/population/overseas-migration/latest-release), most of which is temporary: students, working-holiday makers and temporary skilled workers. The post-pandemic rebound pushed net migration above 500,000 in 2022–23. At the 2025 election the Coalition pledged to cut it to 160,000. It [now proposes](https://thenightly.com.au/australia/coalition-immigration-policy-what-angus-taylors-migration-cuts-mean-for-you-c-22975122) 100,000 a year for two years, rising to 160,000 by the fourth. One Nation proposes more departures than arrivals for three years, then a cap of 130,000. The [May 2026 budget](https://kpmg.com/xx/en/our-insights/gms-flash-alert/2026/flash-alert-2026-124.html) forecasts 295,000 for 2025–26, 245,000 for 2026–27 and 225,000 a year from 2027–28. The [December budget update](https://www.sbs.com.au/news/article/treasurer-jim-chalmers-announces-savings-in-the-mid-year-economic-and-fiscal-outlook/m1dhowkqi) kept the later figures.\n\nAll three plans rely on fewer international students or their families. A [2026 planning level of 295,000](https://theconversation.com/australias-student-caps-will-ease-up-in-2026-but-times-will-still-be-tough-for-international-education-262521) new students applies through visa-processing 'slow lanes' because the Senate rejected legislated caps in 2024; the Coalition proposes 240,000; and from [2 October 2026](https://www.ed.events/post/international-students-australias-intensifying-migration-debate) most student visa applicants may no longer bring partners or children.",
     disagreement: "Supporters of a cut say it would ease pressure on housing and services. Opponents say the number is already falling, and that going further would cost skills, income and export revenue and speed up decline in regional towns. People who want a cut also disagree about its size, and about whether students, other temporary workers or the permanent program should carry it.",
     evidence: [
       {
@@ -1301,6 +1362,7 @@ const originalClaims: ClaimDef[] = [
       { title: "Australia has 3 competing migration policies. The problem? None are based in evidence", outlet: "The Conversation", author: "Peter McDonald", url: "https://theconversation.com/australia-has-3-competing-migration-policies-the-problem-none-are-based-in-evidence-293945", kind: "explainer", stance: "MIXED", publishedOn: "2026-10-14", votes: { n: 5, agree: 4, well: 4, fresh: 2 } },
       { title: "The migration debate has a big blind spot: much of regional Australia is shrinking", outlet: "The Conversation", author: "Stewart Lockie, Nick Osbaldiston and Rana Dadpour", url: "https://theconversation.com/the-migration-debate-has-a-big-blind-spot-much-of-regional-australia-is-shrinking-293692", kind: "explainer", stance: "CONTRADICTS", publishedOn: "2026-10-07", newArgument: "A national cut aimed at city housing would shrink regional towns that already struggle.", votes: { n: 5, agree: 4, well: 5, fresh: 4 } },
       { title: "Net migration falls to lowest level since pandemic", outlet: "InDaily (AAP)", author: "AAP", url: "https://www.indailysa.com.au/news/just-in/2026/12/17/net-migration-falls-to-lowest-level-since-pandemic", kind: "news", stance: "MIXED", publishedOn: "2026-12-17" },
+      { title: "Australia's migration intake has fallen to its lowest level in years", outlet: "SBS News (AAP)", url: "https://www.sbs.com.au/news/article/net-overseas-migration-falls/vvq51ekql", kind: "news", stance: "MIXED", publishedOn: "2026-12-19" },
       { title: "Australia's student caps will ease up in 2026, but times will still be tough for international education", outlet: "The Conversation", author: "Andrew Norton, Monash University", url: "https://theconversation.com/australias-student-caps-will-ease-up-in-2026-but-times-will-still-be-tough-for-international-education-262521", kind: "explainer", stance: "MIXED", publishedOn: "2025-08-05", votes: { n: 3, agree: 2, well: 3 } },
       { title: "Don't blame migrants for the housing crisis", outlet: "Grattan Institute", author: "Brendan Coates", url: "https://grattan.edu.au/news/dont-blame-migrants-for-the-housing-crisis", kind: "op-ed", stance: "CONTRADICTS", publishedOn: "2023-05-22", votes: { n: 4, agree: 2, well: 3 } },
       { title: "Cutting permanent migration may make housing cheaper, but it will definitely make us poorer", outlet: "Grattan Institute", author: "Brendan Coates and Trent Wiltshire", url: "https://grattan.edu.au/news/cutting-permanent-migration-may-make-housing-cheaper-but-it-will-definitely-make-us-poorer/", kind: "op-ed", stance: "CONTRADICTS", publishedOn: "2024-06-11" },
@@ -1477,12 +1539,12 @@ const originalClaims: ClaimDef[] = [
     key: "M-budget-forecast",
     title: "The May 2026 budget forecasts net overseas migration falling to 245,000 in 2026–27 and 225,000 a year from 2027–28",
     oneLiner: "On these forecasts the number returns to its pre-pandemic range.",
-    body: "Budget forecasts put net overseas migration at 295,000 in 2025–26, 245,000 in 2026–27 and 225,000 a year thereafter, roughly the level of the decade before the pandemic. Treasury's long-run assumption is about 235,000.",
+    body: "Budget forecasts put net overseas migration at 295,000 in 2025–26, 245,000 in 2026–27 and 225,000 a year thereafter, roughly the level of the decade before the pandemic. The December 2026 update lowered the first figure to 290,000 and kept the other two. The count for 2025–26 came in at 286,410. Treasury's long-run assumption is about 235,000.",
     type: "FACT",
     evidenceStrength: "STRONG",
     tags: ["IMMIGRATION"],
     context:
-      "Forecasts of net migration have been wrong before, in both directions, which is the main reason sceptics do not take the glide path at face value.",
+      "Forecasts of net migration have been wrong before, in both directions, which is the main reason sceptics do not take the glide path at face value. The statistics bureau's early indicator puts the year to September 2026 at [about 254,400](https://khanlist.com/story/should-have-started-tightening-much-earlier-migration-b13c944b), already close to the 2026–27 forecast.",
     disagreement:
       "Some say the forecast is too low, as earlier ones were. Others say the fall is already visible in the data.",
     evidence: [
@@ -1495,6 +1557,11 @@ const originalClaims: ClaimDef[] = [
         type: "Journalism",
         citation: "AAP, 'Migration plummets from post-pandemic record highs', 2026",
         url: "https://aapnews.aap.com.au/news/migration-plummets-from-post-pandemic-record-highs",
+      },
+      {
+        type: "Official report",
+        citation: "Australian Government, Mid-Year Economic and Fiscal Outlook 2026–27, December 2026 — net overseas migration forecasts",
+        url: "https://budget.gov.au/content/myefo/download/myefo-2026-27.pdf",
       },
     ],
     votes: { n: 6, agree: 5, well: 5 },
@@ -1583,7 +1650,7 @@ const originalClaims: ClaimDef[] = [
     tags: ["ENVIRONMENT", "ECONOMY"],
     stage: { stage: "DECIDED", note: "The faster path opened on 1 December 2026. Early decisions will show whether it is faster.", reviewOn: "2027-12-01" },
     context:
-      "The [Environment Protection and Biodiversity Conservation Act](https://en.wikipedia.org/wiki/Environment_Protection_and_Biodiversity_Conservation_Act_1999) was reviewed twice since 2000 and both reviews, most recently the [2020 Samuel Review](https://epbcactreview.environment.gov.au/), found it slow and failing the environment. A first reform attempt stalled in 2024.\n\nThe second passed in November 2025 with Greens support, in exchange for excluding coal and gas from the streamlined pathway and the national-interest exemption, keeping the water trigger federal, and ending the native-forest logging exemption from July 2027 ([EDO summary](https://www.edo.org.au/2025/11/28/historic-environment-reforms-what-happened-in-parliament-and-what-comes-next/)). A [Senate committee](https://corrs.com.au/insights/epbc-act-reforms-senate-committee-recommendations) reporting in 2026 backed the package but asked for published limits on the national-interest power. The [final stage](https://www.nortonrosefulbright.com/en-au/insights/publications/2026/12/epbc-act-reforms-the-final-tranche-of-the-reforms-is-now-in-force) took effect on 1 December 2026, with four national standards made and a First Nations engagement standard still being developed.",
+      "The [Environment Protection and Biodiversity Conservation Act](https://en.wikipedia.org/wiki/Environment_Protection_and_Biodiversity_Conservation_Act_1999) was reviewed twice since 2000 and both reviews, most recently the [2020 Samuel Review](https://epbcactreview.environment.gov.au/), found it slow and failing the environment. A first reform attempt stalled in 2024.\n\nThe second passed in November 2025 with Greens support, in exchange for excluding coal and gas from the streamlined pathway and the national-interest exemption, keeping the water trigger federal, and ending the native-forest logging exemption from July 2027 ([EDO summary](https://www.edo.org.au/2025/11/28/historic-environment-reforms-what-happened-in-parliament-and-what-comes-next/)). A [Senate committee](https://corrs.com.au/insights/epbc-act-reforms-senate-committee-recommendations) reporting in 2026 backed the package but asked for published limits on the national-interest power. The [final stage](https://www.nortonrosefulbright.com/en-au/insights/publications/2026/12/epbc-act-reforms-the-final-tranche-of-the-reforms-is-now-in-force) took effect on 1 December 2026, with four national standards made and a First Nations engagement standard still being developed.\n\nNew South Wales is the first state to renew its agreement to assess projects for both governments. A [draft of a second agreement](https://www.claytonutz.com/insights/2026/december/one-approval-not-two-nsw-s-draft-approval-bilateral-for-solar-and-battery-projects) would let it also approve large solar and battery projects without a separate federal decision. Comments close on 11 January 2027.",
     disagreement: "The government and renewable developers say shorter time limits and clear standards will bring decisions sooner. Others say much of the delay happens before a project is formally lodged, where no time limit applies, and that the slowest lane now holds the gas projects other policies rely on.",
     evidence: [
       {
@@ -1606,6 +1673,7 @@ const originalClaims: ClaimDef[] = [
       { label: "Apr 2026", text: "A Senate committee backs the package with 14 recommendations, chiefly for published limits on the national-interest power and clearer standards." },
       { label: "1 Jul 2026", text: "The National Environmental Protection Agency and Environment Information Australia are established." },
       { label: "1 Dec 2026", text: "The final stage takes effect, including the streamlined assessment pathway. Four national environmental standards are in place." },
+      { label: "Mid 2027", text: "The government aims to start an agreement that lets New South Wales approve large solar and battery projects for both governments." },
     ],
     positions: [
       { group: "labor", stance: "SUPPORTS", summary: "Says a streamlined pathway will significantly cut the time for projects that give enough information up front.", asOf: "2025-11-27", source: "Labor", url: "https://alp.org.au/news/albanese-government-to-pass-historic-environmental-reforms" },
@@ -1613,6 +1681,7 @@ const originalClaims: ClaimDef[] = [
       { group: "oneNation", stance: "MIXED", summary: "Says it would fast-track renewables by letting projects skip full assessment.", source: "One Nation", url: "https://www.onenation.org.au/environment-protection-bill" },
     ],
     voices: [
+      { title: "One approval, not two: NSW's draft approval bilateral for solar and battery projects", outlet: "Clayton Utz", author: "Claire Smith, Rebecca Hoare, Megan Duane, Lucy Shea and Ross McKinlay", url: "https://www.claytonutz.com/insights/2026/december/one-approval-not-two-nsw-s-draft-approval-bilateral-for-solar-and-battery-projects", kind: "explainer", stance: "SUPPORTS", publishedOn: "2026-12-21", newArgument: "One decision for both governments could save time that shorter deadlines cannot." },
       { title: "Historic environment reforms: what happened in parliament and what comes next", outlet: "Environmental Defenders Office", url: "https://www.edo.org.au/2025/11/28/historic-environment-reforms-what-happened-in-parliament-and-what-comes-next/", kind: "explainer", stance: "MIXED", publishedOn: "2025-11-28", votes: { n: 4, agree: 2, well: 4 } },
       { title: "EPBC Act reforms: Senate committee recommendations", outlet: "Corrs Chambers Westgarth", url: "https://corrs.com.au/insights/epbc-act-reforms-senate-committee-recommendations", kind: "explainer", stance: "MIXED", publishedOn: "2026-04-29" },
       { title: "Environment protection reforms", outlet: "Department of Climate Change, Energy, the Environment and Water", url: "https://www.dcceew.gov.au/environment/epbc/epbc-act-reform", kind: "report", stance: "SUPPORTS" },
@@ -1685,6 +1754,18 @@ const originalClaims: ClaimDef[] = [
       },
     ],
     votes: { n: 7, agree: 6, well: 6 },
+  },
+  {
+    key: "A-one-decision",
+    title: "Letting a state decide for both governments would bring faster approvals",
+    oneLiner: "A large project often needs a state approval and a federal one. The new law allows a single decision.",
+    body: "The federal government can agree to accept a state's decision if the state applies the national environmental standards. A draft agreement with New South Wales would do this for large solar and battery projects. Developers would deal with one process instead of two.",
+    type: "OPINION",
+    evidenceStrength: "WEAK",
+    tags: ["ENVIRONMENT", "GOVERNANCE"],
+    context: "The draft was released on 26 November 2026 and is meant to start in the middle of 2027. The federal government could exclude a project, or suspend or end the agreement.",
+    disagreement: "Supporters say two governments checking the same thing adds time and no protection. Critics of handing over approvals say a state can be too close to the projects it wants built.",
+    evidence: [{ type: "Journalism", citation: "Clayton Utz, 21 December 2026 — terms and timetable of the draft agreement", url: "https://www.claytonutz.com/insights/2026/december/one-approval-not-two-nsw-s-draft-approval-bilateral-for-solar-and-battery-projects" }],
   },
   {
     key: "A-delay-pre-referral",
@@ -2293,12 +2374,18 @@ const originalConnections: ConnDef[] = [
   { from: "H-investor-loans-established", to: "R-negative-gearing", relation: "SUPPORTS", strength: "DECISIVE", reason: "The proposal's core premise is that the concession is not producing new supply; this is the evidence for it.", votes: [5, 3, 1] },
   { from: "H-ng-materially-affordable", to: "R-negative-gearing", relation: "SUPPORTS", strength: "RELEVANT", reason: "The outcome most proponents want from the proposal; it is argued separately because it may be false while the proposal is still justified.", votes: [3, 4, 2] },
   { from: "H-second-home-value", to: "R-negative-gearing", relation: "SUPPORTS", strength: "RELEVANT", reason: "A fairness ground that survives even if the price effect is negligible.", votes: [2, 4, 2] },
-  { from: "H-rents-rise", to: "R-negative-gearing", relation: "CONTRADICTS", strength: "DECISIVE", contentiousAsOf: "2026-11-14", reason: "If true, the proposal harms the renters it is meant to help, which would defeat it.", votes: [4, 3, 2] },
+  { from: "H-rents-rise", to: "R-negative-gearing", relation: "CONTRADICTS", strength: "DECISIVE", contentiousAsOf: "2026-12-29", reason: "If true, the proposal harms the renters it is meant to help, which would defeat it.", votes: [4, 3, 2] },
   { from: "H-supply-lagged", to: "R-negative-gearing", relation: "CONTRADICTS", strength: "RELEVANT", reason: "If supply is the dominant driver, the concession is a second-order factor and the proposal aims at the wrong target.", votes: [4, 3, 2] },
   { from: "H-middle-income", to: "R-negative-gearing", relation: "CONTRADICTS", strength: "TANGENTIAL", reason: "Who benefits bears on fairness, not on whether the concession adds supply or raises prices.", votes: [1, 3, 4] },
   { from: "H-foreign-buyers", to: "R-negative-gearing", relation: "CONTRADICTS", strength: "TANGENTIAL", reason: "Argues the price problem lies elsewhere; even if true it does not bear on what the concession does.", votes: [3, 3, 3] },
   { from: "H-grandfathering-timid", to: "R-negative-gearing", relation: "CONTRADICTS", strength: "TANGENTIAL", reason: "Says the change should go further, not that it should be reversed; counts against leaving the law as it is.", votes: [0, 2, 3] },
   { from: "H-treasury-rent", to: "H-ng-materially-affordable", relation: "CONTRADICTS", strength: "RELEVANT", reason: "Treasury itself says the measures redistribute ownership rather than change supply or prices much.", votes: [1, 3, 1] },
+
+  // --- what has happened since the change ------------------------------------
+  { from: "H-investor-loans-fell", to: "H-ng-materially-affordable", relation: "SUPPORTS", strength: "RELEVANT", reason: "Shows first-home buyers face fewer rival bids from investors, though their own loans fell too." },
+  { from: "H-investor-loans-fell", to: "H-rents-rise", relation: "SUPPORTS", strength: "RELEVANT", reason: "The retreat of investors that the argument predicts has begun." },
+  { from: "H-rent-growth-slowed", to: "H-rents-rise", relation: "CONTRADICTS", strength: "RELEVANT", reason: "Investors have pulled back and rents have not jumped, though the change has not started yet." },
+  { from: "H-rates-not-tax", to: "H-ng-materially-affordable", relation: "CONTRADICTS", strength: "RELEVANT", reason: "If rates caused the fall, it says little about what the tax change can do." },
 
   // --- the affordability claim has evidence against it -------------------------
   { from: "H-grattan-two-percent", to: "H-ng-materially-affordable", relation: "CONTRADICTS", strength: "RELEVANT", reason: "A 2 per cent effect is real but hard to call material against a decade of double-digit growth.", votes: [2, 4, 1] },
@@ -2337,6 +2424,8 @@ const originalConnections: ConnDef[] = [
   { from: "A-timeframes-cut", to: "R-approvals", relation: "SUPPORTS", strength: "RELEVANT", reason: "The quantified speed gain the reforms promise.", votes: [2, 3, 0] },
   { from: "A-delays-hit-renewables", to: "R-approvals", relation: "SUPPORTS", strength: "RELEVANT", reason: "The projects the energy transition depends on are the main beneficiaries of faster decisions.", votes: [1, 3, 1] },
   { from: "A-samuel-slow", to: "R-approvals", relation: "SUPPORTS", strength: "TANGENTIAL", reason: "Establishes the problem the reforms answer; does not show they answer it.", votes: [0, 2, 3] },
+
+  { from: "A-one-decision", to: "R-approvals", relation: "SUPPORTS", strength: "RELEVANT", reason: "Removes a whole step for the projects it covers, but only in states that sign." },
 
   // --- the contentious approvals claim rolls up the discretion facts ---------
   { from: "A-exemption-power", to: "A-minister-final", relation: "SUPPORTS", strength: "DECISIVE", reason: "The exemption is the mechanism by which the minister can route around the standards.", votes: [3, 2, 0] },
